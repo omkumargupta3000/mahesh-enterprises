@@ -39,3 +39,9 @@ test("explicit title aliases group equivalent packs without merging formulas or 
  const groups=groupCatalogue([p("1","Dove Daily Shine Shampoo","75 ml"),p("2","Dove Daily Shine Therapy Shampoo","180 ml"),p("3","Dove Daily Shine Therapy Conditioner","180 ml"),p("4","Dove Daily Shine Shampoo","")]);
  assert.equal(groups.length,3);assert.equal(groups[0].variants.length,2);
 });
+
+test("stock setup accepts verified quantities without wholesale price",()=>{
+ const csv=STOCK_HEADER.join(",")+"\n"+"test,Sample,220 ml,62,SKU-1,,12,3";
+ assert.equal(parseStockSetup(csv)[0].unitPrice,"");
+ assert.equal(parseStockSetup(csv)[0].quantity,"12");
+});

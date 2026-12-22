@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+import {randomUUID} from "node:crypto";
 
 export class OperationsStore {
   #db;
@@ -11,7 +12,7 @@ export class OperationsStore {
     this.#db.exec(`
       CREATE TABLE IF NOT EXISTS inventory (
         id INTEGER PRIMARY KEY, sku TEXT NOT NULL UNIQUE, catalog_id TEXT UNIQUE, name TEXT NOT NULL,
-        unit_paise INTEGER NOT NULL CHECK(unit_paise>0), qty INTEGER NOT NULL DEFAULT 0 CHECK(qty>=0),
+        unit_paise INTEGER CHECK(unit_paise IS NULL OR unit_paise>0), qty INTEGER NOT NULL DEFAULT 0 CHECK(qty>=0),
         reorder_level INTEGER NOT NULL CHECK(reorder_level>=0), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       ) STRICT;
       CREATE TABLE IF NOT EXISTS customers (
@@ -49,6 +50,31 @@ export class OperationsStore {
       CREATE INDEX IF NOT EXISTS receipt_invoice ON receipts(invoice_id);
       CREATE INDEX IF NOT EXISTS stock_item_history ON stock_movements(inventory_id,id);
     `);
+    this.#migrateOptionalPrice(path);
+  }
+  #migrateOptionalPrice(path){
+    const needsMigration=()=>this.#db.prepare("PRAGMA table_info(inventory)").all().find(col=>col.name==="unit_paise")?.notnull===1;
+    if(!needsMigration())return;
+    // Keep a consistent, local, ignored backup before upgrading an existing file.
+    if(path!==":memory:")this.#db.prepare("VACUUM INTO ?").run(path+".pre-price-pending-"+randomUUID()+".sqlite");
+    this.#db.exec("PRAGMA foreign_keys=OFF");
+    try{
+      this.transaction(()=>{
+        if(!needsMigration())return;
+        this.#db.exec(`
+          CREATE TABLE inventory_price_upgrade (
+            id INTEGER PRIMARY KEY, sku TEXT NOT NULL UNIQUE, catalog_id TEXT UNIQUE, name TEXT NOT NULL,
+            unit_paise INTEGER CHECK(unit_paise IS NULL OR unit_paise>0), qty INTEGER NOT NULL DEFAULT 0 CHECK(qty>=0),
+            reorder_level INTEGER NOT NULL CHECK(reorder_level>=0), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+          ) STRICT;
+          INSERT INTO inventory_price_upgrade(id,sku,catalog_id,name,unit_paise,qty,reorder_level,created_at)
+          SELECT id,sku,catalog_id,name,unit_paise,qty,reorder_level,created_at FROM inventory;
+          DROP TABLE inventory;
+          ALTER TABLE inventory_price_upgrade RENAME TO inventory;
+        `);
+        if(this.#db.prepare("PRAGMA foreign_key_check").all().length)throw new Error("Stock database migration failed integrity check; changes rolled back");
+      });
+    }finally{this.#db.exec("PRAGMA foreign_keys=ON");}
   }
   all(sql,...params) { return this.#db.prepare(sql).all(...params); }
   get(sql,...params) { return this.#db.prepare(sql).get(...params); }

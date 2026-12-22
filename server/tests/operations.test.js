@@ -143,7 +143,7 @@ test("bulk catalogue onboarding is preview-only until confirmed and rolls back o
  assert.throws(()=>service.setupInventory([rows[0],{...rows[1],sku:"T-01"}],"admin",false),/already exists/);
  assert.equal(service.listInventory().length,before);
  assert.throws(()=>service.setupInventory([rows[0],{...rows[1],catalogId:"ref-a"}],"admin",false),/Duplicate/);
- assert.throws(()=>service.setupInventory([{...rows[0],unitPrice:""}],"admin",false),/amount/i);
+ assert.throws(()=>service.setupInventory([{...rows[0],unitPrice:"invalid"}],"admin",false),/amount/i);
  assert.equal(service.setupInventory(rows,"admin",false).count,2);
  assert.equal(service.listInventory().length,before+2);
  assert.throws(()=>service.setupInventory(rows,"admin",false),/already exists/);
@@ -205,4 +205,49 @@ test("manual inventory registration checks catalogue identity over HTTP",async()
   const res=await post({...item,catalogId:"known"});
   assert.equal(res.status,200);assert.equal((await res.json()).name,"Known product · 200 ml");
  }finally{await new Promise(resolve=>server.close(resolve));store.close()}
+});
+
+test("verified stock can be entered before a wholesale price without inventing a price",()=>{
+ const store=new OperationsStore(),service=new WholesaleService(store);
+ try{
+  const item=service.addInventory({catalogId:"ref-stock-only",name:"Stock only",quantity:5,reorderLevel:1},"admin");
+  assert.match(item.sku,/^ME-/);assert.equal(item.unit_paise,null);assert.equal(item.qty,5);
+  assert.equal(service.catalogueAvailability().get("ref-stock-only"),"available");
+  const invoice={name:"Test shop",phone:"9999999999",requestKey:"price-pending",lines:[{inventoryId:item.id,quantity:2}]};
+  assert.throws(()=>service.createInvoice(invoice,"admin"),/agreed wholesale price/);
+  assert.equal(service.listInventory()[0].qty,5);
+  const result=service.createInvoice({...invoice,lines:[{inventoryId:item.id,quantity:2,unitPrice:"12.50"}]},"admin");
+  assert.equal(result.total_paise,2500);assert.equal(service.listInventory()[0].qty,3);
+  service.updateInventory(item.id,{unitPrice:"13",reorderLevel:2,reason:"Agreed standard price"},"admin");
+  assert.equal(service.listInventory()[0].unit_paise,1300);
+  assert.equal(service.invoiceDetail(result.id).total_paise,2500);
+ }finally{store.close()}
+});
+test("legacy stock schema is upgraded with an intact backup and preserved foreign keys",async()=>{
+ const {DatabaseSync}=await import("node:sqlite");
+ const {readdirSync}=await import("node:fs");
+ const dir=mkdtempSync(join(tmpdir(),"mahesh-legacy-inventory-")),file=join(dir,"legacy.sqlite");
+ const legacy=new DatabaseSync(file);
+ try{
+  legacy.exec(`
+   PRAGMA foreign_keys=ON;
+   CREATE TABLE inventory(id INTEGER PRIMARY KEY,sku TEXT NOT NULL UNIQUE,catalog_id TEXT UNIQUE,name TEXT NOT NULL,unit_paise INTEGER NOT NULL CHECK(unit_paise>0),qty INTEGER NOT NULL DEFAULT 0 CHECK(qty>=0),reorder_level INTEGER NOT NULL CHECK(reorder_level>=0),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP) STRICT;
+   CREATE TABLE stock_movements(id INTEGER PRIMARY KEY,inventory_id INTEGER NOT NULL REFERENCES inventory(id),delta INTEGER NOT NULL CHECK(delta<>0),invoice_id INTEGER REFERENCES invoices(id),reason TEXT NOT NULL,actor TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP) STRICT;
+   INSERT INTO inventory(id,sku,catalog_id,name,unit_paise,qty,reorder_level) VALUES(77,'LEGACY','old-ref','Old Stock',500,9,2);
+  `);
+  // Insert the old movement after the referenced invoice table exists; first create it as in the old schema.
+  legacy.exec("CREATE TABLE invoices(id INTEGER PRIMARY KEY, number TEXT NOT NULL UNIQUE, customer_id INTEGER NOT NULL REFERENCES customers(id), enquiry_ref TEXT, request_key TEXT NOT NULL UNIQUE, payload_hash TEXT NOT NULL,total_paise INTEGER NOT NULL CHECK(total_paise>0),status TEXT NOT NULL DEFAULT 'ISSUED' CHECK(status IN ('ISSUED','VOID')),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP) STRICT;");
+  legacy.exec("INSERT INTO stock_movements(inventory_id,delta,reason,actor) VALUES(77,9,'Opening','admin');");
+  legacy.close();
+  const store=new OperationsStore(file);
+  try{
+   const service=new WholesaleService(store);
+   assert.equal(service.listInventory()[0].id,77);assert.equal(service.listInventory()[0].unit_paise,500);
+   assert.equal(service.stockHistory()[0].inventory_id,77);assert.equal(store.all("PRAGMA foreign_key_check").length,0);
+   assert.equal(service.addInventory({catalogId:"new-ref",name:"New Stock",quantity:2,reorderLevel:1},"admin").unit_paise,null);
+   const backup=readdirSync(dir).find(n=>n.includes("pre-price-pending"));assert.ok(backup);
+   const copy=new DatabaseSync(join(dir,backup),{readOnly:true});
+   try{assert.equal(copy.prepare("SELECT qty FROM inventory WHERE id=77").get().qty,9);assert.equal(copy.prepare("PRAGMA table_info(inventory)").all().find(c=>c.name==="unit_paise").notnull,1);}finally{copy.close();}
+  }finally{store.close();}
+ }finally{rmSync(dir,{recursive:true,force:true})}
 });

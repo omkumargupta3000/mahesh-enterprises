@@ -49,3 +49,8 @@ Sourced 191 product/pack variants from public HUL-labelled retailer listings and
 - Admin can add a new pack with the same product name/category and independent stock settings. Actual catalogue currently contains Comfort Pink 220 ml only; no unverified 660 ml MRP or stock was invented.
 - Contact page verified the owner-confirmed address, phone/WhatsApp, email and Wednesday closure.
 - 18 backend and four frontend tests passed, including variant identity, privacy boundaries, sold-out transitions and preserved stock; production build succeeded.
+
+## Stock-only setup and migration
+- Admin can register actual stock quantities before agreeing wholesale prices. Generated linked SKU is deterministic; missing default unit price is stored as NULL, not an invented amount. Invoice creation refuses unpriced lines unless staff supply a positive agreed line price.
+- Temporary legacy-schema migration verified existing inventory IDs, amounts, stock movement foreign keys and backup integrity. Applied the same migration on the local real operations database: all table record counts preserved, foreign key check passed, private migration backup confirmed. No actual product quantities, customer, sales or receipt values changed.
+- 20 backend and five frontend tests passed (25 total), including optional price and migration regressions; production build succeeded.

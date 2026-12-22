@@ -58,9 +58,10 @@ export class WholesaleService {
     return new Map(this.#store.all("SELECT catalog_id, CASE WHEN qty>0 THEN 'available' ELSE 'sold-out' END AS status FROM inventory WHERE catalog_id IS NOT NULL").map(r=>[r.catalog_id,r.status]));
   }
   #inventoryInput(input) {
-    return {sku:str(input.sku,"SKU",50).toUpperCase(),name:str(input.name,"item name",265),
-      catalogId:str(input.catalogId,"catalog link",80,true),quantity:whole(input.quantity,"opening quantity"),
-      reorder:whole(input.reorderLevel,"reorder level"),price:paise(input.unitPrice)};
+    const catalogId=str(input.catalogId,"catalog link",80,true);
+    const sku=(input.sku==null||input.sku==="")&&catalogId?"ME-"+createHash("sha256").update(catalogId).digest("hex").slice(0,16).toUpperCase():str(input.sku,"SKU",50).toUpperCase();
+    return {sku,name:str(input.name,"item name",265),catalogId,quantity:whole(input.quantity,"opening quantity"),
+      reorder:whole(input.reorderLevel,"reorder level"),price:input.unitPrice==null||input.unitPrice===""?null:paise(input.unitPrice)};
   }
   #assertNew(v){
     requireValue(!this.#store.get("SELECT id FROM inventory WHERE sku=? OR (catalog_id IS NOT NULL AND catalog_id=?)",v.sku,v.catalogId),"SKU or catalog link already exists: "+v.sku,409);
@@ -116,7 +117,9 @@ export class WholesaleService {
       const prepared=lines.map(l=>{
         const item=this.#item(l.id);requireValue(item,"Unknown stock item",404);
         requireValue(item.qty>=l.qty,`Insufficient stock for ${item.name}`,409);
-        return {...l,item,unit:l.unit??item.unit_paise};
+        const unit=l.unit??item.unit_paise;
+        requireValue(unit!=null&&unit>0,`Set an agreed wholesale price for ${item.name} before issuing the sale`,409);
+        return {...l,item,unit};
       });
       const total=prepared.reduce((n,l)=>n+l.qty*l.unit,0);
       requireValue(Number.isSafeInteger(total)&&total>0&&total<=999999999999,"Invoice total exceeds supported size");

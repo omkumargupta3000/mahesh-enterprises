@@ -19,7 +19,7 @@ export function parseStockSetup(text){
  const result=[];
  rows.forEach((r,i)=>{if(r.length!==8)throw new Error("Wrong column count on row "+(i+2));const [catalogId,,, ,sku,unitPrice,quantity,reorderLevel]=r.map(t=>t.trim());
  if(![sku,unitPrice,quantity,reorderLevel].some(Boolean))return; // blank template rows are not inventory
- if(![catalogId,sku,unitPrice,quantity,reorderLevel].every(Boolean))throw new Error("Complete SKU, price, quantity and reorder level on row "+(i+2)+".");
+ if(![catalogId,sku,quantity,reorderLevel].every(Boolean))throw new Error("Complete SKU, quantity and reorder level on row "+(i+2)+". Wholesale price is optional.");
  result.push({catalogId,sku,unitPrice,quantity,reorderLevel});});
  if(!result.length)throw new Error("Fill at least one row before previewing.");
  return result;
