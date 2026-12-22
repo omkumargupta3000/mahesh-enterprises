@@ -17,7 +17,7 @@ test("stock spreadsheet parser skips blank rows and rejects incomplete ones",()=
  assert.throws(()=>parseStockSetup(head+"a,Dove,180 ml,189,,,,"),/Fill/);
 });
 
-import {groupCatalogue,selectedVariant,canEnquire,statusLabel,quantityValid,variantLabel,cartProductName} from "../src/lib/variants.js";
+import {groupCatalogue,selectedVariant,canEnquire,statusLabel,quantityValid,variantLabel,cartProductName,typeOptions,variantsOfType,chooseTypeVariant} from "../src/lib/variants.js";
 test("same product sizes share one photo but retain distinct ids and prices",()=>{
  const products=[
   {_id:"small",name:"Comfort Fabric Conditioner Pink",category:"Detergent",packSize:"220 ml",price:62,stockStatus:"available",image:"/reference-previews/220.jpg",referencePhoto:true},
@@ -56,9 +56,26 @@ test("Clinic Plus one family retains distinct formula labels, pack IDs and price
  const groups=groupCatalogue(products);
  assert.equal(groups.length,2);assert.equal(groups[0].title,"Clinic Plus Shampoo");
  assert.equal(groups[0].variants.length,3);assert.equal(groups[0].hasTypes,true);
- assert.deepEqual(groups[0].variants.map(variantLabel),["Strong & Long · 80 ml","Type not specified · 175 ml","Strong & Thick · 650 ml"]);
+ assert.deepEqual(new Set(groups[0].variants.map(variantLabel)),new Set(["Strong & Long · 80 ml","Type not specified · 175 ml","Strong & Thick · 650 ml"]));
  const thick=selectedVariant(groups[0],"c650");
  assert.equal(thick.price,815);assert.equal(cartProductName(groups[0],thick),"Clinic Plus Shampoo · Strong & Thick");
  const matched=groupCatalogue(products,filterCatalogue(products,{search:"clinic thick 650"}));
  assert.equal(matched.length,1);assert.equal(matched[0].preferredId,"c650");assert.equal(matched[0].variants.length,3);
+});
+
+test("all Dove shampoo formulas share a family; type selection limits applicable pack sizes",()=>{
+ const p=(id,name,packSize,price)=>({_id:id,name,category:"Hair Care",packSize,price});
+ const pills=[p("fall75","Dove Hair Fall Rescue Shampoo","75 ml",60),p("fall180","Dove Hair Fall Rescue Shampoo","180 ml",189),p("daily75","Dove Daily Shine Shampoo","75 ml",60),p("daily180","Dove Daily Shine Therapy Shampoo","180 ml",189),p("cond","Dove Daily Shine Therapy Conditioner","180 ml",285)];
+ const g=groupCatalogue(pills);assert.equal(g.length,2);assert.equal(g[0].title,"Dove Shampoo");
+ const {variants}=g[0];assert.equal(variants.length,4);
+ assert.deepEqual(new Set(typeOptions(g[0]).map(t=>t.type)),new Set(["Daily Shine","Hair Fall Rescue"]));
+ assert.deepEqual(variantsOfType(g[0],"Hair Fall Rescue").map(v=>v._id),["fall75","fall180"]);
+ assert.equal(chooseTypeVariant(g[0],"Daily Shine",selectedVariant(g[0],"fall180"))._id,"daily180");
+ const search=groupCatalogue(pills,filterCatalogue(pills,{search:"dove daily 180 shampoo"}));assert.equal(search.length,1);assert.equal(search[0].preferredId,"daily180");assert.equal(search[0].variants.length,4);
+});
+
+test("case-only product names share the same type and preserve both sizes",()=>{
+ const items=[{_id:"a",name:"Vaseline HB Gluta Hya Serum",category:"Skin Care",packSize:"70 ml",price:99},{_id:"b",name:"Vaseline Hb Gluta Hya Serum",category:"Skin Care",packSize:"200 ml",price:415}];
+ const [g]=groupCatalogue(items);assert.equal(typeOptions(g).length,1);assert.equal(typeOptions(g)[0].variants.length,2);
+ assert.equal(variantsOfType(g,"hb gluta hya").length,2);
 });

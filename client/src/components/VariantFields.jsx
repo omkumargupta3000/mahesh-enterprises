@@ -1,10 +1,16 @@
-import {statusLabel,canEnquire,variantLabel} from "../lib/variants.js";
+import {statusLabel,canEnquire,variantType,variantTypeKey,typeOptions,variantsOfType,chooseTypeVariant} from "../lib/variants.js";
 export default function VariantFields({group,variant,onSelect,quantity,onQuantity}){
+ const type=variantType(variant),types=typeOptions(group),choices=variantsOfType(group,type);
+ const sizeLabels=v=>v.packSize||"Standard";
  return <div className="variant-fields">
-  {group.variants.length>1?<label>{group.hasTypes?"Select type / size":"Select size"}
-   <select aria-label={"Size for "+group.title} value={variant._id} onChange={e=>onSelect(e.target.value)}>
-    {group.variants.map(v=><option key={v._id} value={v._id}>{variantLabel(v)}{!canEnquire(v)?" · "+statusLabel(v):""}</option>)}
-   </select></label>:variant.packSize?<p className="variant-single">Size: {variantLabel(variant)}</p>:null}
+  {group.hasTypes&&(types.length>1?<label>Type
+    <select aria-label={"Type for "+group.title} value={variantTypeKey(variant)} onChange={e=>{const selected=chooseTypeVariant(group,e.target.value,variant);if(selected)onSelect(selected._id);}}>
+     {types.map(t=><option key={t.key} value={t.key}>{t.type||"Standard"}{t.variants.length===1&&t.variants[0].packSize?" · "+t.variants[0].packSize:""}{!t.variants.some(canEnquire)?" · Unavailable":""}</option>)}
+    </select></label>:<p className="variant-single">Type: {type||"Standard"}</p>)}
+  {variant.packSize||choices.length>1?<label>Size
+    <select aria-label={"Size for "+group.title} value={variant._id} onChange={e=>onSelect(e.target.value)} disabled={choices.length===1}>
+     {choices.map(v=><option key={v._id} value={v._id}>{sizeLabels(v)}{!canEnquire(v)?" · "+statusLabel(v):""}{choices.filter(x=>sizeLabels(x)===sizeLabels(v)).length>1?" · ₹"+v.price:""}</option>)}
+    </select></label>:null}
   <div className="variant-status-price"><span className={"availability-badge "+(variant.stockStatus||"enquire")}>{statusLabel(variant)}</span>
     <strong className="product-price">{typeof variant.price==="number"?(variant.priceKind==="MRP"?"MRP ":"")+"₹"+variant.price:"Price on enquiry"}</strong></div>
   <label>Quantity <input aria-label={"Quantity for "+group.title} type="number" min="1" max="9999" step="1" value={quantity} onChange={e=>onQuantity(e.target.value)} disabled={!canEnquire(variant)}/></label>

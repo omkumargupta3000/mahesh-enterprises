@@ -13,7 +13,7 @@ export default function ProductCard({group}){
  return <article className="product-card">
    <Link to={"/products/"+variant._id} className="product-card-link">
     <img loading="lazy" src={productImage(group.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt={group.title} className="product-image"/>
-    {group.referencePhoto&&<small className="mrp-note">Reference photo · local review</small>}
+    {group.referencePhoto&&<small className="mrp-note">Reference photo · local review</small> }{group.hasTypes&&group.variants.length>1&&<small className="mrp-note">Representative photo; pack may vary</small>}
     <h3>{group.title}</h3><p className="product-category">{group.category}</p>
    </Link>
    <VariantFields group={group} variant={variant} onSelect={changeSize} quantity={quantity} onQuantity={v=>{setQuantity(v);setAdded("");}}/>

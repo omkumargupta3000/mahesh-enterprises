@@ -59,3 +59,9 @@ Sourced 191 product/pack variants from public HUL-labelled retailer listings and
 - Added explicit display families for Clinic Plus Shampoo, Indulekha Bringha Shampoo, Pond’s Cold Cream/Light Moisturiser Cream, and TRESemmé Hair Fall Defense/Keratin Smooth. Different formulas retain their own label, MRP, ID and stock; hair oil and other unrelated product types remain separate.
 - Actual browser search for Clinic Plus Shampoo showed one card with Strong & Long 80 ml, formula-unspecified 175 ml, and Strong & Thick 650 ml. The catalogue now displays 133 product families from the unchanged 196 original pack records.
 - The selected formula is preserved in cart and WhatsApp text, while the enquiry submits the exact catalogue ID. All 26 tests passed; production frontend build succeeded.
+
+## Full catalogue family audit
+- Reviewed all 196 actual catalogue records and consolidated corresponding branded product formats into 72 customer product families. All 196 unique variant IDs remain present, with separate exact names, pack sizes, MRPs and stock statuses; no database records were modified. Checked each multi-pack group and corrected case-only duplicate type labels.
+- Added dependent Type and Size dropdowns, so a formula selection exposes only the packs of that formula. Independent product formats (e.g. shampoo, conditioner and hair oil) remain separate. Representative photo is clearly identified; the chosen type and pack are preserved in cart and enquiry.
+- Browser verified one Dove Shampoo card with five formula types. Hair Fall Rescue selection exposed 75, 180 and 340 ml sizes, selecting 340 ml showed ₹345 MRP. No enquiry submitted or customer cart modified.
+- 20 backend plus 8 frontend tests passed; production build succeeded.
