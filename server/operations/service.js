@@ -54,15 +54,34 @@ export class WholesaleService {
     this.#store.run("INSERT INTO stock_movements(inventory_id,delta,reason,actor,invoice_id) VALUES (?,?,?,?,?)",id,delta,reason,actor,invoiceId);
   }
   listInventory(){return this.#store.all("SELECT * FROM inventory ORDER BY name")}
-  addInventory(input,actor) {
-    const sku=str(input.sku,"SKU",50).toUpperCase(), name=str(input.name,"item name",120);
-    const catalogId=str(input.catalogId,"catalog link",80,true), quantity=whole(input.quantity,"opening quantity"),
-      reorder=whole(input.reorderLevel,"reorder level"), price=paise(input.unitPrice);
+  #inventoryInput(input) {
+    return {sku:str(input.sku,"SKU",50).toUpperCase(),name:str(input.name,"item name",200),
+      catalogId:str(input.catalogId,"catalog link",80,true),quantity:whole(input.quantity,"opening quantity"),
+      reorder:whole(input.reorderLevel,"reorder level"),price:paise(input.unitPrice)};
+  }
+  #assertNew(v){
+    requireValue(!this.#store.get("SELECT id FROM inventory WHERE sku=? OR (catalog_id IS NOT NULL AND catalog_id=?)",v.sku,v.catalogId),"SKU or catalog link already exists: "+v.sku,409);
+  }
+  #insertInventory(v,actor){
+    this.#assertNew(v);
+    const id=Number(this.#store.run("INSERT INTO inventory(sku,catalog_id,name,unit_paise,qty,reorder_level) VALUES (?,?,?,?,?,?)",v.sku,v.catalogId,v.name,v.price,v.quantity,v.reorder).lastInsertRowid);
+    if(v.quantity)this.#movement(id,v.quantity,"Opening stock",actor);
+    this.#audit(actor,"Stock item created",v.sku);return this.#item(id);
+  }
+  addInventory(input,actor){const v=this.#inventoryInput(input);return this.#store.transaction(()=>this.#insertInventory(v,actor));}
+  setupInventory(rows,actor,preview=true){
+    requireValue(Array.isArray(rows)&&rows.length>0&&rows.length<=250,"Provide 1–250 completed stock rows");
+    const prepared=rows.map(r=>this.#inventoryInput(r));const sku=new Set(),catalog=new Set();
+    for(const v of prepared){requireValue(v.catalogId,"Catalogue link required");requireValue(!sku.has(v.sku)&&!catalog.has(v.catalogId),"Duplicate SKU or catalogue row: "+v.sku);sku.add(v.sku);catalog.add(v.catalogId);}
+    const result=()=>{for(const v of prepared)this.#assertNew(v);return {count:prepared.length,items:preview?prepared:prepared.map(v=>this.#insertInventory(v,actor))};};
+    return preview?result():this.#store.transaction(result);
+  }
+  updateInventory(id,input,actor){
+    id=whole(id,"item ID",1);const price=paise(input.unitPrice),reorder=whole(input.reorderLevel,"reorder level"),reason=str(input.reason,"reason",150);
     return this.#store.transaction(()=>{
-      requireValue(!this.#store.get("SELECT id FROM inventory WHERE sku=? OR (catalog_id IS NOT NULL AND catalog_id=?)",sku,catalogId),"SKU or catalog link already exists",409);
-      const id=Number(this.#store.run("INSERT INTO inventory(sku,catalog_id,name,unit_paise,qty,reorder_level) VALUES (?,?,?,?,?,?)",sku,catalogId,name,price,quantity,reorder).lastInsertRowid);
-      if(quantity) this.#movement(id,quantity,"Opening stock",actor);
-      this.#audit(actor,"Stock item created",sku);
+      const item=this.#item(id);requireValue(item,"Item not found",404);
+      this.#store.run("UPDATE inventory SET unit_paise=?,reorder_level=? WHERE id=?",price,reorder,id);
+      this.#audit(actor,"Inventory pricing updated",`${item.sku}: price ${item.unit_paise} → ${price}; reorder ${item.reorder_level} → ${reorder}; ${reason}`);
       return this.#item(id);
     });
   }

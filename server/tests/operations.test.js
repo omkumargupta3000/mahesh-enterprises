@@ -132,3 +132,33 @@ test("two concurrent orders cannot both reserve eight units from ten",async()=>{
     assert.equal(service.listInvoices().length,1);
   }finally{store.close();rmSync(dir,{recursive:true,force:true})}
 });
+
+test("bulk catalogue onboarding is preview-only until confirmed and rolls back on collisions",()=>{
+ const {store,service}=setup();
+ try{
+ const rows=[{sku:"BULK-1",name:"Sample 100 g",catalogId:"ref-a",unitPrice:"40.50",quantity:"7",reorderLevel:"2"},{sku:"BULK-2",name:"Sample 200 g",catalogId:"ref-b",unitPrice:"65",quantity:"0",reorderLevel:"3"}];
+ const before=service.listInventory().length;
+ assert.equal(service.setupInventory(rows,"admin",true).count,2);
+ assert.equal(service.listInventory().length,before);
+ assert.throws(()=>service.setupInventory([rows[0],{...rows[1],sku:"T-01"}],"admin",false),/already exists/);
+ assert.equal(service.listInventory().length,before);
+ assert.throws(()=>service.setupInventory([rows[0],{...rows[1],catalogId:"ref-a"}],"admin",false),/Duplicate/);
+ assert.throws(()=>service.setupInventory([{...rows[0],unitPrice:""}],"admin",false),/amount/i);
+ assert.equal(service.setupInventory(rows,"admin",false).count,2);
+ assert.equal(service.listInventory().length,before+2);
+ assert.throws(()=>service.setupInventory(rows,"admin",false),/already exists/);
+ assert.equal(store.get("SELECT SUM(delta) AS qty FROM stock_movements WHERE inventory_id=(SELECT id FROM inventory WHERE sku='BULK-1')").qty,7);
+ }finally{store.close()}
+});
+test("wholesale price changes are audited without altering historical invoices or stock",()=>{
+ const {store,service,item,invoice}=setup();
+ try{
+ const inv=invoice();
+ const updated=service.updateInventory(item.id,{unitPrice:"99.99",reorderLevel:"4",reason:"Supplier quote"},"admin");
+ assert.equal(updated.unit_paise,9999);assert.equal(updated.qty,15); assert.equal(updated.reorder_level,4);
+ assert.equal(service.invoiceDetail(inv.id).total_paise,60250);
+ assert.equal(invoice({requestKey:"new",enquiryRef:"new"}).total_paise,49995);
+ assert.ok(service.audit().some(r=>r.action==="Inventory pricing updated"));
+ assert.throws(()=>service.updateInventory(item.id,{unitPrice:"0",reorderLevel:"1",reason:"Bad"},"admin"),/positive/);
+ }finally{store.close()}
+});

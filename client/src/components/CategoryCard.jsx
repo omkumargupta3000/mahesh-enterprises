@@ -1,9 +1,2 @@
-function CategoryCard({ name }) {
-  return (
-    <div className="category-card">
-      <p>{name}</p>
-    </div>
-  );
-}
-
-export default CategoryCard;
+import {Link} from "react-router-dom";
+export default function CategoryCard({name}){return <Link className="category-card" to={"/products?category="+encodeURIComponent(name)}>{name}</Link>}

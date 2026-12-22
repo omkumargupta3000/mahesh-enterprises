@@ -49,7 +49,7 @@ app.use("/api/products",productRoutes(catalog));
 app.use("/api/enquiries",enquiryRoutes(enquiries));
 mountImages(app,images);
 app.use((error,req,res,next)=>{if(res.headersSent)return next(error);res.status(error.status===413?413:error.status===404?404:400).json({message:error.status===413?"Image too large":"Request failed"});});
-app.use("/api/operations",operationsRoutes(service));
+app.use("/api/operations",operationsRoutes(service,catalog));
 const server=app.listen(5001,"127.0.0.1",()=>console.log("Local fictional ops demo: http://127.0.0.1:5001 • demo / DemoOnly!2027 • open http://localhost:5173/admin/operations"));
 const shutdown=()=>server.close(()=>{store.close();rmSync(images,{recursive:true,force:true});process.exit(0)});
 process.once("SIGINT",shutdown);process.once("SIGTERM",shutdown);

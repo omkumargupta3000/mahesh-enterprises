@@ -2,14 +2,22 @@ import express from "express";
 import { protect } from "../middleware/authMiddleware.js";
 import { BusinessError } from "./service.js";
 import { parseReceiptCsv } from "./csv.js";
-export function operationsRoutes(service) {
+export function operationsRoutes(service,catalogue) {
   const router=express.Router();
   router.use(protect);
   router.use((req,res,next)=>{ if(typeof req.adminId!=="string"||!req.adminId)return res.status(401).json({message:"Invalid admin identity"});res.set("Cache-Control","no-store");next(); });
-  const route=fn=>(req,res)=>{try{res.json(fn(req));}catch(e){if(e instanceof BusinessError)return res.status(e.status).json({message:e.message});console.error("Operations error:",e.message);res.status(500).json({message:"Unable to complete operation"});}};
+  const route=fn=>async(req,res)=>{try{res.json(await fn(req));}catch(e){if(e instanceof BusinessError)return res.status(e.status).json({message:e.message});console.error("Operations error:",e.message);res.status(500).json({message:"Unable to complete operation"});}};
   router.get("/summary",route(()=>service.summary()));
   router.get("/inventory",route(()=>service.listInventory()));
   router.post("/inventory",route(req=>service.addInventory(req.body,req.adminId)));
+  router.post("/inventory/setup",route(async req=>{
+    if(!catalogue)throw new BusinessError("Catalogue setup unavailable",503);
+    if(typeof req.body.preview!=="boolean"||!Array.isArray(req.body.rows)||req.body.rows.length>250)throw new BusinessError("Invalid stock setup request");
+    const products=await catalogue.find(),byId=new Map(products.map(p=>[String(p._id),p]));
+    const rows=req.body.rows.map(r=>{const p=byId.get(r.catalogId);if(!p)throw new BusinessError("Unknown catalogue product: "+String(r.catalogId).slice(0,80));return {...r,name:p.name+(p.packSize?" · "+p.packSize:"")};});
+    return service.setupInventory(rows,req.adminId,req.body.preview);
+  }));
+  router.post("/inventory/:id/pricing",route(req=>service.updateInventory(req.params.id,req.body,req.adminId)));
   router.post("/inventory/:id/adjust",route(req=>service.adjustStock(req.params.id,req.body,req.adminId)));
   router.get("/stock-history",route(()=>service.stockHistory()));
   router.get("/invoices",route(()=>service.listInvoices()));

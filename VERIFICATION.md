@@ -26,3 +26,9 @@ Added private supplier-draft collection and authenticated CSV preview/import, wi
 
 ## Reference MRP catalogue
 Sourced 191 product/pack variants from public HUL-labelled retailer listings and two directly observed Shikhar packs as of 2026-12-22. Imported without modifying existing products or private supplier drafts. MongoDB verified 191 inserted; repeat inserted 0 and found 191 existing; original catalogue remained five. Ten automated tests passed; React build passed. Browser verified 191 MRP listings render, searching Dove Hair Fall Rescue Shampoo showed 75 ml, 180 ml and 340 ml with separate MRPs, detail navigation and cart preserved pack size; test cart item removed without sending any real enquiry. Full Shikhar range and image rights remain unverified.
+
+### Catalogue and stock onboarding follow-up
+- Real loopback catalogue: 196 variants, 24 per page, brand Dove + search "hair fall 180" returned exactly one 180 ml variant (MRP ₹189); clearing and pagination returned the full catalogue.
+- Isolated fictional demo only: revised notebook wholesale price ₹120 to ₹110; three-unit retailer enquiry became a ₹330 sale; inventory decreased from 90 to 87; fictional ₹100 receipt matched the invoice, showing ₹230 outstanding. No real enquiry or payment was created.
+- Created a fictional unconfigured soap product, opened linked stock setup, previewed a CSV row (₹45 wholesale, 12 units) without changing records, then confirmed the import and verified its registered stock.
+- Automated tests: 13 server tests and two client utility tests passed, including batch preview/atomic failure, audited price changes and preserved historical invoices, and pack-size filtering. Vite build passed.

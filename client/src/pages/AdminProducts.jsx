@@ -1,6 +1,9 @@
 import { useState,useEffect } from "react";
 import { Link,useNavigate } from "react-router-dom";
-import { request,productImage } from "../lib/api.js";
+import { request,productImage,adminApi } from "../lib/api.js";
+
+import {filterCatalogue,brandOf,labelOf} from "../lib/catalogue.js";
+import CatalogueFilters from "../components/CatalogueFilters.jsx";
 
 const blank={name:"",category:"",price:"",description:"",image:"",availability:true};
 export default function AdminProducts(){
@@ -9,9 +12,13 @@ export default function AdminProducts(){
  const [form,setForm]=useState(blank), [edit,setEdit]=useState(null);
  const [file,setFile]=useState(null), [fileKey,setFileKey]=useState(0), [busy,setBusy]=useState(false), [error,setError]=useState(""),[notice,setNotice]=useState("");
  const [statusFilter,setStatusFilter]=useState("All");
+ const [inventory,setInventory]=useState([]),[filters,setFilters]=useState({search:"",brand:"All",category:"All",sort:"name"}),[stockFilter,setStockFilter]=useState("All"),[page,setPage]=useState(1);
+ const linked=new Map(inventory.filter(i=>i.catalog_id).map(i=>[i.catalog_id,i]));
+ const matching=filterCatalogue(products,filters).filter(p=>stockFilter==="All"||(stockFilter==="Configured"?linked.has(p._id):!linked.has(p._id)));
+ const current=Math.min(page,Math.max(1,Math.ceil(matching.length/30)));
  function fail(e){if(e.status===401){localStorage.removeItem("adminToken");navigate("/admin-login");}else setError(e.message);}
  async function load(){
-  try{const [p,e]=await Promise.all([request("/products"),request("/enquiries",{admin:true})]);setProducts(p);setEnquiries(e);}
+  try{const [p,e,i]=await Promise.all([request("/products"),request("/enquiries",{admin:true}),adminApi("/inventory")]);setProducts(p);setEnquiries(e);setInventory(i);}
   catch(e){fail(e);}
  }
  useEffect(()=>{if(!localStorage.getItem("adminToken"))navigate("/admin-login");else load();},[]);
@@ -40,14 +47,14 @@ export default function AdminProducts(){
   <div className="admin-header"><h1>Shop management</h1><Link className="cta-button" to="/admin/operations">Stock, Sales & Payments</Link><Link className="cta-button" to="/admin/supplier-catalogue">Supplier catalogue</Link>
    <button className="logout-button" onClick={()=>{localStorage.removeItem("adminToken");navigate("/admin-login");}}>Log out</button></div>
   <section className="shop-stats" aria-label="Shop dashboard">
-   {[[products.length,"Products"],[products.filter(p=>p.availability!==false).length,"Available"],[enquiries.filter(e=>e.status==="Pending").length,"Pending enquiries"],[enquiries.length,"Total enquiries"]].map(([n,label])=><div key={label}><strong>{n}</strong><span>{label}</span></div>)}
+   {[[products.length,"Products"],[linked.size,"Stock configured"],[enquiries.filter(e=>e.status==="Pending").length,"Pending enquiries"],[enquiries.length,"Total enquiries"]].map(([n,label])=><div key={label}><strong>{n}</strong><span>{label}</span></div>)}
   </section>
   {error && <p role="alert" className="shop-error">{error}</p>}{notice&&<p role="status">{notice}</p>}
   <h2>{edit?"Edit product":"Add a product"}</h2>
   <form className="shop-product-form" onSubmit={save}>
    <label>Name<input required maxLength={160} name="name" value={form.name} onChange={change}/></label>
    <label>Category<input required maxLength={80} name="category" value={form.category} onChange={change}/></label>
-   <label>Price (₹)<input required type="number" min="0" step=".01" name="price" value={form.price} onChange={change}/></label>
+   <label>{edit&&products.find(p=>p._id===edit)?.priceKind==="MRP"?"Listed MRP (₹)":"Listed price (₹)"}<input required type="number" min="0" step=".01" name="price" value={form.price} onChange={change}/></label>
    <label>Description<textarea maxLength={2000} name="description" value={form.description} onChange={change}/></label>
    <label>Product image<input key={fileKey} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files[0]; if(f&&f.size>5*1024*1024){setError("Select a photo smaller than 5 MB");e.target.value="";setFile(null);}else{setError("");setFile(f||null);}}}/><small>JPEG, PNG or WebP, up to 5 MB.</small></label>
    <label>Existing image URL/path (optional)<input name="image" value={form.image} onChange={change}/></label>
@@ -55,8 +62,12 @@ export default function AdminProducts(){
    <div><button className="cta-button" disabled={busy}>{busy?"Saving…":edit?"Save changes":"Add product"}</button>{edit&&<button type="button" onClick={reset}>Cancel</button>}</div>
   </form>
   <h2>Products</h2>
-  <div className="shop-table"><table className="admin-table"><thead><tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th>Available</th><th>Action</th></tr></thead>
-   <tbody>{products.map(p=><tr key={p._id}><td><img width="48" height="48" style={{objectFit:"contain"}} src={productImage(p.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt=""/></td><td>{p.name}</td><td>{p.category}</td><td>{p.priceKind==="MRP"?"MRP ":""}₹{p.price}{p.packSize&&<small> · {p.packSize}</small>}</td><td>{p.availability===false?"No":"Yes"}</td><td><button onClick={()=>startEdit(p)}>Edit</button>{p.availability!==false&&<button onClick={()=>archive(p)}>Mark unavailable</button>}</td></tr>)}</tbody></table></div>
+  <CatalogueFilters products={products} filters={filters} onChange={(k,v)=>{setFilters(f=>({...f,[k]:v}));setPage(1)}}/>
+  <div className="catalogue-results"><p>{matching.length} variants · Page {current} of {Math.max(1,Math.ceil(matching.length/30))}</p><label>Stock setup <select value={stockFilter} onChange={e=>{setStockFilter(e.target.value);setPage(1)}}>{["All","Configured","Not configured"].map(v=><option key={v}>{v}</option>)}</select></label></div>
+  <p>MRP is not the wholesale selling price. Configure stock and your actual wholesale price separately.</p>
+  <div className="shop-table"><table className="admin-table admin-product-table"><thead><tr><th>Photo</th><th>Product / brand</th><th>Category</th><th>Listed price</th><th>Stock / wholesale</th><th>Action</th></tr></thead>
+   <tbody>{matching.slice((current-1)*30,current*30).map(p=><tr key={p._id}><td><img width="48" height="48" style={{objectFit:"contain"}} src={productImage(p.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt=""/></td><td>{labelOf(p)}<small>{brandOf(p)}</small></td><td>{p.category}</td><td>{p.priceKind==="MRP"?"MRP ":""}₹{p.price}{p.packSize&&<small> · {p.packSize}</small>}</td><td>{linked.has(p._id)?<>{linked.get(p._id).qty} units<small>₹{(linked.get(p._id).unit_paise/100).toFixed(2)} wholesale</small></>:<span className="stock-unconfigured">Not configured</span>}</td><td><Link to="/admin/operations" state={{catalogProduct:p._id}}>{linked.has(p._id)?"Manage stock":"Set stock & price"}</Link> <button onClick={()=>{startEdit(p);window.scrollTo({top:0,behavior:"smooth"})}}>Edit</button>{p.availability!==false&&<button onClick={()=>archive(p)}>Mark unavailable</button>}</td></tr>)}</tbody></table></div>
+  <nav className="catalogue-pagination"><button disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button><span>{current} / {Math.max(1,Math.ceil(matching.length/30))}</span><button disabled={current*30>=matching.length} onClick={()=>setPage(current+1)}>Next</button></nav>
   <h2>Customer enquiries</h2>
   <label>Status <select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}>{["All","Pending","Contacted","Closed"].map(x=><option key={x}>{x}</option>)}</select></label>
   <div className="shop-table"><table className="admin-table"><thead><tr><th>Customer</th><th>Product(s)</th><th>Message</th><th>Status</th><th>Action</th></tr></thead>
