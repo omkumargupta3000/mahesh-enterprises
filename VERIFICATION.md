@@ -65,3 +65,9 @@ Sourced 191 product/pack variants from public HUL-labelled retailer listings and
 - Added dependent Type and Size dropdowns, so a formula selection exposes only the packs of that formula. Independent product formats (e.g. shampoo, conditioner and hair oil) remain separate. Representative photo is clearly identified; the chosen type and pack are preserved in cart and enquiry.
 - Browser verified one Dove Shampoo card with five formula types. Hair Fall Rescue selection exposed 75, 180 and 340 ml sizes, selecting 340 ml showed ₹345 MRP. No enquiry submitted or customer cart modified.
 - 20 backend plus 8 frontend tests passed; production build succeeded.
+
+## Storefront visual refresh
+- New dark navy/gold brand system, responsive navigation, searchable hero, illustrated product shelf (not a fabricated shop photo), dynamic category cards and brand links, product cards, wholesale process guide, store details, contact and about pages, mobile navigation and fixed WhatsApp contact.
+- Cart now presents exact selected sizes as separate lines, MRPs and requested quantities, a quotation form, and an optional WhatsApp list link that the customer must send themselves. Successful enquiries display their existing server-issued reference.
+- Browser checked desktop and 390px phone-width homepage and catalogue, cart layout and the selected Dove Hair Fall Rescue 340 ml MRP ₹345. Existing cart remained unchanged; no enquiry submitted or WhatsApp message sent.
+- 28 tests passed and production frontend build completed. Main branch review pending owner feedback; no new live hosting performed.

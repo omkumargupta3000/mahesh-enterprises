@@ -1,18 +1,10 @@
-function About() {
-  return (
-    <div className="about-page">
-      <h1>About Us</h1>
-      <p>
-        Mahesh Enterprises is a wholesale business dealing in cosmetics, toys,
-        stationery, decoration items, and seasonal/festival products. We have
-        been serving retailers and general stores with quality products at
-        wholesale prices.
-      </p>
-      <p>
-        Browse our catalogue and submit a wholesale enquiry. Our team will confirm availability and pricing directly.
-      </p>
-    </div>
-  );
+import {Link} from "react-router-dom";
+import Icon from "../components/Icon.jsx";
+import {shopAddress,shopHours,shopPhone,shopGalleryImages,shopMapUrl,whatsappUrl} from "../lib/shop.js";
+import {productImage} from "../lib/api.js";
+export default function About(){
+ return <main className="about-page storefront-info"><header className="catalogue-heading"><span>ABOUT MAHESH ENTERPRISES</span><h1>Your local wholesale partner.</h1><p>Serving retailers and general stores from Station Road, Silapathar, Assam.</p></header>
+ <div className="about-info-grid"><section className="info-card"><span className="eyebrow">OUR BUSINESS</span><h2>Wholesale essentials in one place.</h2><p>Mahesh Enterprises deals in personal care, cosmetics, toys, stationery, decoration and everyday products. Browse the catalogue to find pack options and send an enquiry for what your shop needs.</p><p>We confirm the actual availability and wholesale quotation directly before a sale.</p><Link to="/products" className="store-btn store-btn-gold">Explore our catalogue <Icon name="arrow" size={18}/></Link></section><section className="info-card"><span className="eyebrow">VISIT US</span><h2>Come to our shop</h2><p><Icon name="pin"/> {shopAddress}</p><p><Icon name="clock"/> {shopHours}</p><p><Icon name="phone"/> {shopPhone}</p><a className="store-btn store-btn-light" href={shopMapUrl} target="_blank" rel="noreferrer">Find on Maps <Icon name="arrow" size={17}/></a></section></div>
+ {!!shopGalleryImages.length&&<section className="info-card"><h2>Our shop</h2><div className="shop-gallery">{shopGalleryImages.map((photo,i)=><img loading="lazy" key={photo} src={productImage(photo)} alt={"Mahesh Enterprises shop view "+(i+1)}/>)}</div></section>}
+ <section className="info-callout"><div><h2>Need a bulk quotation?</h2><p>Our team can help you with your product enquiries.</p></div><a href={whatsappUrl()} target="_blank" rel="noreferrer" className="store-btn store-btn-gold"><Icon name="message" size={18}/> Chat on WhatsApp</a></section></main>
 }
-
-export default About;

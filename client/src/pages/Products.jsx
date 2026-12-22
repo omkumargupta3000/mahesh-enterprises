@@ -17,7 +17,7 @@ export default function Products(){
  const update=(key,value)=>{const next=new URLSearchParams(params);const param=key==="search"?"q":key;if(!value||value==="All"||(key==="sort"&&value==="name"))next.delete(param);else next.set(param,value);setParams(next,{replace:true});setPage(1)};
  const reset=()=>{setParams({},{replace:true});setPage(1)};
  return <main className="products-page catalogue-page">
-   <header className="catalogue-heading"><span>WHOLESALE CATALOGUE</span><h1>Our Products</h1><p>Browse pack sizes, compare listed MRPs and request your shop's wholesale quotation.</p></header>
+   <header className="catalogue-heading"><span>MAHESH ENTERPRISES / CATALOGUE</span><h1>Shop wholesale essentials.</h1><p>Choose the product, then type, size and quantity to build your wholesale enquiry.</p></header>
    <CatalogueFilters products={products} filters={filters} onChange={update}/>
    <div className="catalogue-results"><p role="status">{status||filtered.length+" of "+allGroups.length+" products"}{!status&&filtered.length>0&&" · Page "+current+" of "+totalPages}</p><button type="button" onClick={reset}>Clear filters</button></div>
    <div className="product-grid">{filtered.slice((current-1)*PAGE_SIZE,current*PAGE_SIZE).map(group=><ProductCard key={group.key} group={group}/>)}</div>

@@ -1,106 +1,54 @@
-import { request } from "../lib/api.js";
-import { useState,useRef } from "react";
-import { useCart } from "../context/CartContext.jsx";
-import { Link } from "react-router-dom";
+import {request,productImage} from "../lib/api.js";
+import {whatsappUrl} from "../lib/shop.js";
+import {useState,useRef} from "react";
+import {useCart} from "../context/CartContext.jsx";
+import {Link} from "react-router-dom";
+import Icon from "../components/Icon.jsx";
 
-function Cart() {
-  const { cartItems, removeFromCart, clearCart, updateQuantity } = useCart();
-  const [formData, setFormData] = useState({ name: "", phone: "" });
-  const [submitted, setSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState("");
-  const [busy,setBusy]=useState(false);const submitting=useRef(false);
-
-  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if(submitting.current)return;
-    if(cartItems.length>50){setSubmitError("Submit up to 50 product variants per enquiry.");return;}
-    submitting.current=true;setBusy(true);setSubmitError("");
-
-    request("/enquiries",{method:"POST",body:{
-      name:formData.name,phone:formData.phone,items:cartItems.map(({_id,quantity})=>({productId:_id,quantity}))
-    }}).then(() => {
-      setSubmitted(true);
-      clearCart();
-    }).catch(error => setSubmitError(error.message)).finally(()=>{submitting.current=false;setBusy(false)});
-  };
-
-  if (submitted) {
-    return (
-      <div className="cart-page">
-        <h1>Thank You</h1>
-        <p>Your enquiry has been submitted. We'll contact you soon.</p>
-        <Link to="/products">Continue Browsing</Link>
-      </div>
-    );
-  }
-
-  if (cartItems.length === 0) {
-    return (
-      <div className="cart-page">
-        <h1>Your Enquiry Cart</h1>
-        <p>Your cart is empty.</p>
-        <Link to="/products">Browse Products</Link>
-      </div>
-    );
-  }
-
-  return (
-    <div className="cart-page">
-      <h1>Your Enquiry Cart</h1>
-      {submitError && <p role="alert">{submitError}</p>}
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Size</th>
-            <th>Quantity</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {cartItems.map((item) => (
-            <tr key={item._id}>
-              <td>{item.name}</td>
-              <td>{item.packSize||"Standard"}</td>
-              <td><input aria-label={"Quantity for "+item.name+" "+(item.packSize||"")} type="number" min="1" max="9999" value={item.quantity} onChange={e=>updateQuantity(item._id,Number(e.target.value))} style={{width:75}} /></td>
-              <td>
-                <button className="delete-button" onClick={() => removeFromCart(item._id)}>
-                  Remove
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="cart-total">Total items: {totalItems}</p>
-
-      <form className="admin-form" onSubmit={handleSubmit} style={{ flexDirection: "column", maxWidth: "400px", marginTop: "20px" }}>
-        <input
-          type="text"
-          name="name"
-          placeholder="Your name"
-          value={formData.name}
-          onChange={handleChange}
-          required
-        />
-        <input
-          type="tel"
-          name="phone"
-          placeholder="Your phone number"
-          value={formData.phone}
-          onChange={handleChange}
-          required
-        />
-        <button type="submit" disabled={busy}>{busy?"Submitting…":"Submit Enquiry"}</button>
-      </form>
-    </div>
-  );
+export default function Cart(){
+ const {cartItems,removeFromCart,clearCart,updateQuantity}=useCart();
+ const [formData,setFormData]=useState({name:"",phone:""});
+ const [submitted,setSubmitted]=useState(false),[reference,setReference]=useState(""),[submitError,setSubmitError]=useState(""),[busy,setBusy]=useState(false);
+ const submitting=useRef(false);
+ const totalItems=cartItems.reduce((sum,item)=>sum+item.quantity,0);
+ const cartMessage=["Hello Mahesh Enterprises, I would like a wholesale quotation for:","",...cartItems.map((item,index)=>(index+1)+". "+item.name+(item.packSize?" ("+item.packSize+")":"")+" × "+item.quantity),"","Please confirm availability and bulk pricing."].join("\n");
+ const change=e=>setFormData(p=>({...p,[e.target.name]:e.target.value}));
+ const submit=async e=>{
+   e.preventDefault();
+   if(submitting.current)return;
+   if(cartItems.length>50){setSubmitError("Submit up to 50 product variants per enquiry.");return;}
+   submitting.current=true;setBusy(true);setSubmitError("");
+   try{
+     const result=await request("/enquiries",{method:"POST",body:{...formData,items:cartItems.map(({_id,quantity})=>({productId:_id,quantity}))}});
+     setReference(result.id||"");setSubmitted(true);clearCart();
+   }catch(e){setSubmitError(e.message)}finally{submitting.current=false;setBusy(false)}
+ };
+ if(submitted)return <main className="cart-page"><div className="cart-empty"><span className="cart-empty-icon"><Icon name="check" size={34}/></span><h1>Enquiry received!</h1><p>Thank you. We will contact you to confirm price and availability.</p>{reference&&<p className="enquiry-reference">Reference: <strong>{reference}</strong></p>}<Link className="store-btn store-btn-gold" to="/products">Continue browsing <Icon name="arrow" size={17}/></Link></div></main>;
+ if(!cartItems.length)return <main className="cart-page"><div className="cart-empty"><span className="cart-empty-icon"><Icon name="bag" size={34}/></span><h1>Your enquiry cart is empty</h1><p>Browse the catalogue, choose the products and pack sizes you need, then request a wholesale quote.</p><Link className="store-btn store-btn-gold" to="/products">Browse catalogue <Icon name="arrow" size={17}/></Link></div></main>;
+ return <main className="cart-page customer-cart">
+  <div className="section-heading cart-heading"><div><span className="eyebrow">YOUR WHOLESALE ENQUIRY</span><h1>Review your cart</h1><p>Review the selected sizes and quantities before sending your request.</p></div><Link to="/products" className="section-link">Continue browsing <Icon name="arrow" size={17}/></Link></div>
+  <div className="customer-cart-grid">
+   <section className="cart-list" aria-label="Selected product packs"><div className="cart-list-header"><strong>{cartItems.length} product {cartItems.length===1?"variant":"variants"}</strong><span>{totalItems} requested units</span></div>
+    {cartItems.map(item=><article className="cart-line" key={item._id}>
+     <Link to={"/products/"+item._id} className="cart-image-link"><img alt={item.name} src={productImage(item.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}}/></Link>
+     <div className="cart-product-name"><Link to={"/products/"+item._id}>{item.name}</Link><span>{item.packSize||"Standard pack"}</span>{typeof item.price==="number"&&<small>{item.priceKind==="MRP"?"MRP ":"Listed price "}₹{item.price}</small>}</div>
+     <label className="cart-qty">Quantity<input aria-label={"Quantity for "+item.name+" "+(item.packSize||"")} type="number" min="1" max="9999" value={item.quantity} onChange={e=>updateQuantity(item._id,Number(e.target.value))}/></label>
+     <button type="button" className="cart-remove" aria-label={"Remove "+item.name+" "+(item.packSize||"")} onClick={()=>removeFromCart(item._id)}>Remove</button>
+    </article>)}
+   </section>
+   <aside className="cart-summary"><span className="eyebrow">NEXT STEP</span><h2>Send your enquiry</h2>
+    <p>Our team will confirm the final wholesale prices and availability. No payment is required now.</p>
+    <div className="cart-summary-count"><span>Total requested quantity</span><strong>{totalItems}</strong></div>
+    {submitError&&<p role="alert" className="shop-error">{submitError}</p>}
+    <form className="quote-form" onSubmit={submit}>
+      <label>Your name<input name="name" placeholder="Your name or store name" value={formData.name} onChange={change} required/></label>
+      <label>Phone number<input type="tel" name="phone" placeholder="Contact number" value={formData.phone} onChange={change} required/></label>
+      <button type="submit" className="store-btn store-btn-gold" disabled={busy}>{busy?"Submitting…":"Request wholesale quotation"} <Icon name="arrow" size={17}/></button>
+    </form>
+    <div className="quote-divider"><span>or share directly</span></div>
+    <a className="quote-wa" href={whatsappUrl(cartMessage)} target="_blank" rel="noreferrer"><Icon name="message" size={20}/> Share list on WhatsApp</a>
+    <small>You'll review and send the message in WhatsApp.</small>
+   </aside>
+  </div>
+ </main>
 }
-
-export default Cart;

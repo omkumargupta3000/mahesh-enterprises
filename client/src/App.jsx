@@ -1,4 +1,6 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
+import Icon from "./components/Icon.jsx";
+import {whatsappUrl} from "./lib/shop.js";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import Home from "./pages/Home.jsx";
@@ -14,6 +16,7 @@ import AdminOperations from "./pages/AdminOperations.jsx";
 
 
 function App() {
+  const {pathname}=useLocation();
   return (
     <div className="app">
       <Navbar />
@@ -30,6 +33,7 @@ function App() {
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/cart" element={<Cart />} />
       </Routes>
+      {!pathname.startsWith("/admin")&&<a className="floating-wa" aria-label="Chat with Mahesh Enterprises on WhatsApp" href={whatsappUrl()} target="_blank" rel="noreferrer"><Icon name="message" size={24}/><span>WhatsApp</span></a>}
       <Footer />
     </div>
   );
