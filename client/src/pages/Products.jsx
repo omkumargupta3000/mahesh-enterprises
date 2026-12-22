@@ -1,3 +1,4 @@
+import { API_BASE } from "../lib/api.js";
 import { useState, useEffect } from "react";
 import ProductCard from "../components/ProductCard.jsx";
 
@@ -5,13 +6,15 @@ const categories = ["All", "Cosmetics", "Toys", "Stationery", "Decoration", "Sea
 
 function Products() {
   const [products, setProducts] = useState([]);
+  const [status,setStatus]=useState("Loading products…");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   useEffect(() => {
-    fetch("http://localhost:5001/api/products")
-      .then((res) => res.json())
-      .then((data) => setProducts(data));
+    fetch(API_BASE + "/api/products")
+      .then((res) => { if(!res.ok)throw new Error();return res.json(); })
+      .then((data) => {setProducts(data);setStatus("");})
+      .catch(()=>setStatus("Catalogue unavailable. Try again or contact us."));
   }, []);
 
   const filteredProducts = products.filter((product) => {
@@ -33,7 +36,7 @@ function Products() {
       />
 
       <div className="category-filters">
-        {categories.map((cat) => (
+        {[...new Set([...categories,...products.map(p=>p.category)])].map((cat) => (
           <button
             key={cat}
             className={selectedCategory === cat ? "filter-button active" : "filter-button"}
@@ -50,7 +53,8 @@ function Products() {
         ))}
       </div>
 
-      {filteredProducts.length === 0 && <p className="no-results">No products found.</p>}
+      {status && <p role="status">{status}</p>}
+      {!status && filteredProducts.length === 0 && <p className="no-results">No products found.</p>}
     </div>
   );
 }

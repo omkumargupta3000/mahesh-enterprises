@@ -1,15 +1,20 @@
+import { API_BASE, productImage } from "../lib/api.js";
 import { useState, useEffect } from "react";
+import { useCart } from "../context/CartContext.jsx";
 import { useParams, Link } from "react-router-dom";
 
 function ProductDetails() {
   const { id } = useParams();
+  const {addToCart}=useCart();
   const [product, setProduct] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const [enquiryData, setEnquiryData] = useState({ name: "", phone: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
-    fetch(`http://localhost:5001/api/products/${id}`)
+    setProduct(null); setNotFound(false); setSubmitted(false);
+    fetch(`${API_BASE}/api/products/${id}`)
       .then((res) => {
         if (!res.ok) throw new Error("Not found");
         return res.json();
@@ -24,14 +29,16 @@ function ProductDetails() {
 
   const handleEnquirySubmit = (e) => {
     e.preventDefault();
-    fetch("http://localhost:5001/api/enquiries", {
+    setSubmitError("");
+    fetch(API_BASE + "/api/enquiries", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...enquiryData, productName: product.name }),
-    }).then(() => {
+      body: JSON.stringify({ ...enquiryData, productName: product.name, items:[{productId:product._id,name:product.name,quantity:1}] }),
+    }).then((res) => {
+      if (!res.ok) throw new Error("Unable to submit enquiry. Please try again.");
       setSubmitted(true);
       setEnquiryData({ name: "", phone: "", message: "" });
-    });
+    }).catch(error => setSubmitError(error.message));
   };
 
   if (notFound) {
@@ -49,10 +56,13 @@ function ProductDetails() {
 
   return (
     <div className="product-details-page">
-      <img src={product.image} alt={product.name} className="product-details-image" />
+      <img src={productImage(product.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt={product.name} className="product-details-image" />
       <h1>{product.name}</h1>
       <p className="product-category">{product.category}</p>
       <p className="product-price">₹{product.price}</p>
+      {product.description && <p>{product.description}</p>}
+      <p>{product.availability===false?"Currently unavailable":"Contact us to confirm wholesale price and availability."}</p>
+      <button className="cta-button" disabled={product.availability===false} onClick={()=>addToCart(product)}>Add to enquiry cart</button>
       <Link to="/products">Back to Products</Link>
 
       <a href={`https://wa.me/917002120568?text=${encodeURIComponent(`Hi, I'm interested in ${product.name} (${product.category}, ₹${product.price}). Is it available?`)}`} target="_blank" rel="noreferrer" className="whatsapp-button">
@@ -61,6 +71,7 @@ function ProductDetails() {
 
       <div className="enquiry-box">
         <h2>Enquire About This Product</h2>
+        {submitError && <p role="alert">{submitError}</p>}
         {submitted ? (
           <p className="enquiry-success">Thanks! We'll get back to you soon.</p>
         ) : (

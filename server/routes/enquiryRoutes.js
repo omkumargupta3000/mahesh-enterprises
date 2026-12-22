@@ -1,10 +1,12 @@
 import express from "express";
-import { createEnquiry, getEnquiries } from "../controllers/enquiryController.js";
+import Enquiry from "../models/Enquiry.js";
+import { enquiryControllers } from "../controllers/enquiryController.js";
 import { protect } from "../middleware/authMiddleware.js";
-
-const router = express.Router();
-
-router.post("/", createEnquiry);
-router.get("/", protect, getEnquiries);
-
-export default router;
+export function enquiryRoutes(model=Enquiry){
+ const r=express.Router(), c=enquiryControllers(model);
+ r.post("/",c.createEnquiry);
+ r.get("/",protect,c.getEnquiries);
+ r.patch("/:id/status",protect,c.updateStatus);
+ return r;
+}
+export default enquiryRoutes();

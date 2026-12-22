@@ -5,25 +5,36 @@ import productRoutes from "./routes/productRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import enquiryRoutes from "./routes/enquiryRoutes.js";
 import connectDB from "./config/db.js";
+import { mountImages } from "./routes/imageRoutes.js";
+import { resolve } from "node:path";
+import { OperationsStore } from "./operations/store.js";
+import { WholesaleService } from "./operations/service.js";
+import { operationsRoutes } from "./operations/routes.js";
 
 dotenv.config();
 
-// When we are ready to use MongoDB, uncomment the line below.
- connectDB();
+// Existing catalogue, enquiries and admin records remain in MongoDB.
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 16) throw new Error("Configure a strong JWT_SECRET");
+await connectDB();
 
 const app = express();
 
-app.use(cors());
+const origins=(process.env.CLIENT_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173").split(",").map(s=>s.trim());
+app.use(cors({origin:origins}));
 app.use(express.json());
 
 app.get("/api", (req, res) => {
   res.send("Mahesh Enterprises API is running");
 });
 
+mountImages(app,process.env.UPLOAD_DIR||"data/uploads");
 app.use("/api/products", productRoutes);
 app.use("/api/admin", authRoutes);
 app.use("/api/enquiries", enquiryRoutes);
-const PORT = process.env.PORT || 5000;
+const operations = new WholesaleService(new OperationsStore(resolve(process.env.OPERATIONS_DB || "data/operations.sqlite")));
+app.use("/api/operations", operationsRoutes(operations));
+app.use((error,req,res,next)=>{ if(res.headersSent)return next(error); res.status(error.status===413?413:error.status===404?404:400).json({message:error.status===413?"Image or request too large":"Request could not be processed"}); });
+const PORT = process.env.PORT || 5001;
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);

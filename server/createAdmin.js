@@ -10,10 +10,13 @@ const createAdmin = async () => {
     await mongoose.connect(process.env.MONGO_URI);
     console.log("MongoDB connected");
 
-    const hashedPassword = await bcrypt.hash("changeme123", 10);
+    const username = process.env.ADMIN_USERNAME;
+    const password = process.env.ADMIN_PASSWORD;
+    if (!username || !password || password.length < 12) throw new Error("Set ADMIN_USERNAME and ADMIN_PASSWORD (at least 12 characters) in your private environment.");
+    const hashedPassword = await bcrypt.hash(password, 12);
 
     await Admin.create({
-      username: "admin",
+      username,
       password: hashedPassword,
     });
 

@@ -16,6 +16,7 @@ const enquirySchema = new mongoose.Schema(
     productName: {
       type: String,
     },
+    items: [{ productId: String, name: String, quantity: Number, _id: false }],
     status: {
       type: String,
       enum: ["Pending", "Contacted", "Closed"],

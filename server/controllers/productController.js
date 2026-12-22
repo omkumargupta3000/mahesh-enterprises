@@ -1,56 +1,46 @@
 import Product from "../models/Product.js";
-
-export const getProducts = async (req, res) => {
-  try {
-    const products = await Product.find();
-    res.json(products);
-  } catch (error) {
-    res.status(500).json({ message: "Failed to fetch products" });
-  }
-};
-
-export const getProductById = async (req, res) => {
-  try {
-    const product = await Product.findById(req.params.id);
-    if (!product) {
-      return res.status(404).json({ message: "Product not found" });
+export function validatedProduct(body) {
+  const { name, category, price, description="", image="", availability=true } = body || {};
+  if (typeof name!=="string" || !name.trim() || name.length>160 ||
+      typeof category!=="string" || !category.trim() || category.length>80 ||
+      (typeof price!=="number" && typeof price!=="string") || String(price).trim()==="" ||
+      !Number.isFinite(Number(price)) || Number(price)<0 || Number(price)>1e8 ||
+      typeof description!=="string" || description.length>2000 ||
+      typeof image!=="string" || image.length>1000 ||
+      (image && !/^\/(?:images|uploads)\/[\w .-]+$/.test(image) && !/^https:\/\//.test(image)) ||
+      typeof availability!=="boolean") throw new Error("Invalid product details");
+  return {name:name.trim(),category:category.trim(),price:Number(price),description:description.trim(),image,availability};
+}
+export function productControllers(model) {
+  return {
+    getProducts: async (_req,res) => {
+      try { res.json(await model.find()); } catch { res.status(500).json({message:"Failed to fetch products"}); }
+    },
+    getProductById: async (req,res) => {
+      try {
+        const p=await model.findById(req.params.id);
+        if(!p)return res.status(404).json({message:"Product not found"});
+        res.json(p);
+      } catch { res.status(404).json({message:"Product not found"}); }
+    },
+    createProduct: async (req,res) => {
+      try {res.status(201).json(await model.create(validatedProduct(req.body))); }
+      catch {res.status(400).json({message:"Invalid product details or unable to save."});}
+    },
+    updateProduct: async (req,res) => {
+      try {
+        const p=await model.findByIdAndUpdate(req.params.id,validatedProduct(req.body),{new:true,runValidators:true});
+        if(!p)return res.status(404).json({message:"Product not found"});
+        res.json(p);
+      } catch {res.status(400).json({message:"Invalid product details or unable to save."});}
+    },
+    deleteProduct: async (req,res) => {
+      try {
+        const p=await model.findByIdAndDelete(req.params.id);
+        if(!p)return res.status(404).json({message:"Product not found"});
+        res.json({message:"Product deleted"});
+      }catch{res.status(400).json({message:"Failed to delete product"});}
     }
-    res.json(product);
-  } catch (error) {
-    res.status(500).json({ message: "Failed to fetch product" });
-  }
-};
-export const createProduct = async (req, res) => {
-  try {
-    const newProduct = new Product(req.body);
-    const savedProduct = await newProduct.save();
-    res.status(201).json(savedProduct);
-  } catch (error) {
-    res.status(400).json({ message: "Failed to create product" });
-  }
-};
-export const updateProduct = async (req, res) => {
-  try {
-    const updatedProduct = await Product.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-    });
-    if (!updatedProduct) {
-      return res.status(404).json({ message: "Product not found" });
-    }
-    res.json(updatedProduct);
-  } catch (error) {
-    res.status(400).json({ message: "Failed to update product" });
-  }
-};
-
-export const deleteProduct = async (req, res) => {
-  try {
-    const deletedProduct = await Product.findByIdAndDelete(req.params.id);
-    if (!deletedProduct) {
-      return res.status(404).json({ message: "Product not found" });
-    }
-    res.json({ message: "Product deleted" });
-  } catch (error) {
-    res.status(500).json({ message: "Failed to delete product" });
-  }
-};
+  };
+}
+export const {getProducts,getProductById,createProduct,updateProduct,deleteProduct}=productControllers(Product);

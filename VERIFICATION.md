@@ -1,0 +1,19 @@
+# Verification of the upgrade
+Base GitHub commit: c962cfd (copy only).
+- Node v24.24.0: seven automated tests passed, using actual SQLite, including HTTP API requests.
+- Exact monetary values, atomic order creation, multi-item insufficient-stock rejection, duplicate order requests and enquiry references, negative stock prevention.
+- Concurrent orders: two independent worker threads requested eight units from a shared file database with ten available; one order committed, the other was rejected, and two units remained.
+- Partial payments, exact-reference allocation, duplicate/conflicting UTR protection, invalid dates, overpayment and paid-sale void checks.
+- CSV mixed valid/invalid rows and idempotent reimport; authorization checks.
+- Unpaid invoice void restores stock once, audit events, file DB persistence across close/reopen.
+- Standalone local demo login and seeded sales summary checked over real HTTP.
+- React/Vite production build completed successfully.
+- No live MongoDB credentials were accessed; existing live site and customer data weren't changed. Live website login/production hosting and interactive browser clicks remain unverified. The local demo is provided so the owner can try these flows before integrating real data.
+
+## Shop completion extension
+Additional integration test verifies protected photo uploads, PNG retrieval and byte equality, unsupported/corrupt/oversize rejection, product create/update/availability, price validation, enquiry quantity and status workflow, and public/private access boundaries with isolated fake catalogue models. Production MongoDB not accessed during these checks. All eight Node tests and Vite build passed.
+
+## Local Mac verification
+Node 24.19.0: eight tests passed; Vite production build passed. In the actual browser, fictional customer added a product from Home, set quantity to four and submitted the enquiry; admin dashboard received it, status changed to Contacted, linked SKU and requested quantity populated on sale form, sale for ₹480 reduced stock from 111 to 107, and demo receipt of ₹200 was matched leaving ₹280 outstanding. No real catalogue/customer/payment data changed.
+
+Browser upload and edit also verified: synthetic PNG stored at generated upload path, product then edited successfully in the admin dashboard. The demo server had stopped during an initial attempt; restarting it resolved the issue.

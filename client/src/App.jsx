@@ -9,12 +9,14 @@ import ProductDetails from "./pages/ProductDetails.jsx";
 import AdminProducts from "./pages/AdminProducts.jsx";
 import AdminLogin from "./pages/AdminLogin.jsx";
 import Cart from "./pages/Cart.jsx";
+import AdminOperations from "./pages/AdminOperations.jsx";
 
 
 function App() {
   return (
     <div className="app">
       <Navbar />
+      {import.meta.env.VITE_DEMO_MODE==="1" && <div role="status" style={{background:"#fff3cd",color:"#664d03",padding:"10px 16px",textAlign:"center"}}>LOCAL DEMO • Fictional data only • No real orders or payments</div>}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Products />} />
@@ -22,6 +24,7 @@ function App() {
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/admin" element={<AdminProducts />} />
+        <Route path="/admin/operations" element={<AdminOperations />} />
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/cart" element={<Cart />} />
       </Routes>

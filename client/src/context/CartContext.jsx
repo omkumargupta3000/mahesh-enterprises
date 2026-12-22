@@ -1,9 +1,10 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 
 const CartContext = createContext();
 
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(()=>{try{return JSON.parse(localStorage.getItem("mahesh-cart")||"[]").filter(p=>p._id&&Number.isInteger(p.quantity)&&p.quantity>0);}catch{return []}});
+  useEffect(()=>{localStorage.setItem("mahesh-cart",JSON.stringify(cartItems));},[cartItems]);
 
   const addToCart = (product) => {
     setCartItems((prevItems) => {
@@ -11,13 +12,15 @@ export function CartProvider({ children }) {
 
       if (existingItem) {
         return prevItems.map((item) =>
-          item._id === product._id ? { ...item, quantity: item.quantity + 1 } : item
+          item._id === product._id ? { ...item, quantity: Math.min(9999,item.quantity + 1) } : item
         );
       }
 
       return [...prevItems, { ...product, quantity: 1 }];
     });
   };
+
+  const updateQuantity=(productId,quantity)=>{if(Number.isInteger(quantity)&&quantity>=1&&quantity<=9999)setCartItems(items=>items.map(i=>i._id===productId?{...i,quantity}:i))};
 
   const removeFromCart = (productId) => {
     setCartItems((prevItems) => prevItems.filter((item) => item._id !== productId));
@@ -28,7 +31,7 @@ export function CartProvider({ children }) {
   };
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, clearCart }}>
+    <CartContext.Provider value={{ cartItems, addToCart, updateQuantity, removeFromCart, clearCart }}>
       {children}
     </CartContext.Provider>
   );

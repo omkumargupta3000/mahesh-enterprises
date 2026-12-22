@@ -1,3 +1,4 @@
+import { productImage } from "../lib/api.js";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext.jsx";
 
@@ -12,13 +13,13 @@ function ProductCard({ product }) {
   return (
     <div className="product-card">
       <Link to={`/products/${product._id}`} className="product-card-link">
-        <img src={product.image} alt={product.name} className="product-image" />
+        <img src={productImage(product.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt={product.name} className="product-image" />
         <h3>{product.name}</h3>
         <p className="product-category">{product.category}</p>
         <p className="product-price">₹{product.price}</p>
       </Link>
-      <button className="add-to-cart-button" onClick={handleAddToCart}>
-        Add to Cart
+      <button disabled={product.availability===false} className="add-to-cart-button" onClick={handleAddToCart}>
+        {product.availability===false?"Currently unavailable":"Add to Cart"}
       </button>
     </div>
   );

@@ -1,0 +1,134 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { OperationsStore } from "../operations/store.js";
+import { WholesaleService } from "../operations/service.js";
+import express from "express";
+import jwt from "jsonwebtoken";
+import { operationsRoutes } from "../operations/routes.js";
+import { parseReceiptCsv } from "../operations/csv.js";
+import { mkdtempSync,rmSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+
+function setup(){
+  const store=new OperationsStore();
+  const service=new WholesaleService(store);
+  const item=service.addInventory({sku:"T-01",name:"Test toy",unitPrice:"120.50",quantity:20,reorderLevel:3},"admin");
+  function invoice(overrides={}){return service.createInvoice({name:"Test Shop",phone:"9999999999",requestKey:"test-1",enquiryRef:"E-1",lines:[{inventoryId:item.id,quantity:5}],...overrides},"admin")}
+  return {store,service,item,invoice};
+}
+test("normalized invoice writes, accurate paise, stock decrement and retry safety",()=>{
+  const {store,service,item,invoice}=setup();
+  try{
+    const inv=invoice();
+    assert.equal(inv.total_paise,60250);
+    assert.equal(service.listInventory()[0].qty,15);
+    assert.equal(inv.lines[0].quantity,5);
+    assert.equal(invoice().replayed,true);
+    assert.equal(service.listInventory()[0].qty,15);
+    assert.throws(()=>invoice({lines:[{inventoryId:item.id,quantity:6}]}),/key already used/);
+    assert.throws(()=>invoice({requestKey:"test-2"}),/already has an active invoice/);
+  }finally{store.close()}
+});
+test("multi-product insufficient stock rolls back the whole order and prevents negative stock",()=>{
+  const {store,service,item}=setup();
+  try{
+    const second=service.addInventory({sku:"T-02",name:"Low Stock",unitPrice:"5",quantity:1,reorderLevel:1},"admin");
+    assert.throws(()=>service.createInvoice({name:"Test",phone:"9999999999",requestKey:"bad",lines:[{inventoryId:item.id,quantity:2},{inventoryId:second.id,quantity:2}]},"admin"),/Insufficient stock/);
+    assert.equal(service.listInvoices().length,0);
+    assert.equal(service.listInventory().find(i=>i.id===item.id).qty,20);
+    assert.throws(()=>service.adjustStock(item.id,{delta:-21,reason:"Count"},"admin"),/quantity bounds/);
+    assert.equal(service.listInventory().find(i=>i.id===item.id).qty,20);
+  }finally{store.close()}
+});
+test("partial and exact-reference receipts, duplicate UTR, unmatched review and overpayment prevention",()=>{
+  const {store,service,invoice}=setup();
+  try{
+    const inv=invoice();
+    const r=service.recordReceipt({bankRef:"UTR-1",amount:"200",receivedOn:"2026-12-22",invoiceNumber:inv.number},"admin");
+    assert.equal(r.invoice_id,inv.id);
+    assert.equal(service.invoiceDetail(inv.id).due_paise,40250);
+    assert.equal(service.recordReceipt({bankRef:"utr-1",amount:"200",receivedOn:"2026-12-22",invoiceNumber:inv.number},"admin").replayed,true);
+    assert.throws(()=>service.recordReceipt({bankRef:"UTR-1",amount:"201",receivedOn:"2026-12-22",invoiceNumber:inv.number},"admin"),/conflicting details/);
+    const unmatched=service.recordReceipt({bankRef:"UTR-2",amount:"402.50",receivedOn:"2026-12-22"},"admin");
+    assert.equal(unmatched.invoice_id,null);
+    service.reconcile(unmatched.id,inv.id,"admin");
+    assert.equal(service.invoiceDetail(inv.id).due_paise,0);
+    assert.equal(service.summary().outstanding_paise,0);
+    assert.equal(service.summary().unmatched_paise,0);
+    const excess=service.recordReceipt({bankRef:"UTR-3",amount:"100",receivedOn:"2026-12-22",invoiceNumber:inv.number},"admin");
+    assert.equal(excess.invoice_id,null);
+    assert.throws(()=>service.reconcile(excess.id,inv.id,"admin"),/insufficient outstanding/);
+    assert.throws(()=>service.voidInvoice(inv.id,"admin"),/Paid invoices/);
+    assert.equal(service.summary().unmatched_paise,10000);
+    assert.ok(service.audit().some(a=>a.action==="Receipt reconciled"));
+    assert.throws(()=>service.recordReceipt({bankRef:"BAD",amount:"9",receivedOn:"2026-02-30"},"admin"),/Invalid payment date/);
+  }finally{store.close()}
+});
+test("voiding an unpaid invoice restores stock once, stock ledger reconciles",()=>{
+  const {store,service,item,invoice}=setup();
+  try{
+    const inv=invoice();
+    service.voidInvoice(inv.id,"admin");
+    assert.equal(service.invoiceDetail(inv.id).status,"VOID");
+    assert.equal(service.summary().sales_paise,0);
+    assert.equal(service.listInventory()[0].qty,20);
+    assert.throws(()=>service.voidInvoice(inv.id,"admin"),/already void/);
+    assert.equal(store.get("SELECT SUM(delta) AS qty FROM stock_movements WHERE inventory_id=?",item.id).qty,20);
+  }finally{store.close()}
+});
+test("routes are protected and real HTTP requests use service and database",async()=>{
+  const {store,service,item}=setup();
+  process.env.JWT_SECRET="test-only-secret-for-operations-no-real-data";
+  const app=express();app.use(express.json());app.use("/api/operations",operationsRoutes(service));
+  const server=app.listen(0,"127.0.0.1");
+  try{
+    await new Promise(resolve=>server.once("listening",resolve));
+    const url="http://127.0.0.1:"+server.address().port+"/api/operations";
+    let r=await fetch(url+"/summary");assert.equal(r.status,401);
+    r=await fetch(url+"/summary",{headers:{Authorization:"Bearer bad"}});assert.equal(r.status,401);
+    const headers={Authorization:"Bearer "+jwt.sign({id:"test-admin"},process.env.JWT_SECRET,{expiresIn:"5m"}),"Content-Type":"application/json"};
+    r=await fetch(url+"/invoices",{method:"POST",headers,body:JSON.stringify({name:"Test retailer",phone:"9999999999",requestKey:"http-1",lines:[{inventoryId:item.id,quantity:2}]})});
+    assert.equal(r.status,200);const inv=await r.json();assert.equal(inv.total_paise,24100);
+    r=await fetch(url+"/summary",{headers});assert.equal((await r.json()).outstanding_paise,24100);
+    r=await fetch(url+"/invoices/"+inv.id,{headers});assert.equal((await r.json()).lines.length,1);
+    const csv="bank_ref,amount,received_on,invoice_number\nUTR-CSV,100.50,2026-12-22,"+inv.number+"\nUTR-ERR,not-an-amount,2026-12-22,";
+    r=await fetch(url+"/receipts/import",{method:"POST",headers,body:JSON.stringify({csv})});
+    const imported=await r.json();
+    assert.deepEqual(imported.results.map(r=>r.status),["matched","error"]);
+    r=await fetch(url+"/receipts/import",{method:"POST",headers,body:JSON.stringify({csv})});
+    assert.equal((await r.json()).results[0].status,"duplicate");
+    r=await fetch(url+"/summary",{headers});assert.equal((await r.json()).outstanding_paise,14050);
+    assert.equal(parseReceiptCsv('bank_ref,amount,received_on,invoice_number\r\n"REF,123",5,2026-12-22,')[0].record.bankRef,"REF,123");
+    assert.throws(()=>parseReceiptCsv("bad,header"),/header/);
+  }finally{await new Promise(resolve=>server.close(resolve));store.close()}
+});
+
+test("records persist after closing and reopening the SQL database",()=>{
+  const dir=mkdtempSync(join(tmpdir(),"mahesh-op-test-"));const file=join(dir,"operations.sqlite");
+  let store=new OperationsStore(file);
+  try{
+    new WholesaleService(store).addInventory({sku:"PERSIST",name:"Persistent Item",unitPrice:"9.99",quantity:6,reorderLevel:2},"admin");
+    store.close();store=new OperationsStore(file);
+    assert.equal(new WholesaleService(store).summary().units,6);
+  }finally{store.close();rmSync(dir,{recursive:true,force:true})}
+});
+test("two concurrent orders cannot both reserve eight units from ten",async()=>{
+  const {Worker}=await import("node:worker_threads");
+  const dir=mkdtempSync(join(tmpdir(),"mahesh-concurrent-"));const file=join(dir,"race.sqlite");
+  const store=new OperationsStore(file);
+  try{
+    const service=new WholesaleService(store);
+    const item=service.addInventory({sku:"RACE",name:"Race test",unitPrice:"10",quantity:10,reorderLevel:2},"admin");
+    const worker=key=>new Promise((resolve,reject)=>{
+      const w=new Worker(new URL("./stock-worker.js",import.meta.url),{workerData:{file,key,itemId:item.id}});
+      let result;
+      w.on("message",r=>result=r);w.once("error",reject);w.once("exit",code=>code||!result?reject(new Error("worker failed")):resolve(result));
+    });
+    const results=await Promise.all([worker("race-a"),worker("race-b")]);
+    assert.equal(results.filter(r=>r.ok).length,1);
+    assert.match(results.find(r=>!r.ok).message,/Insufficient stock/);
+    assert.equal(service.listInventory()[0].qty,2);
+    assert.equal(service.listInvoices().length,1);
+  }finally{store.close();rmSync(dir,{recursive:true,force:true})}
+});

@@ -1,75 +1,35 @@
-# Mahesh Enterprises - Website (v0.1)
+# Mahesh Enterprises — Wholesale Business Website & Operations
+Mahesh Enterprises is a wholesaler of cosmetics, toys, stationery, decoration items and general products. This student/business project combines an enquiry-focused MERN catalogue with an admin-only SQL operations workspace.
 
-A basic MERN stack starter website for Mahesh Enterprises, a wholesale business
-that sells cosmetics, toys, stationery, decoration items, and other general products.
+## Features
+- Public catalogue with search/category filters, product detail pages, enquiry cart and WhatsApp enquiry links.
+- Admin login, catalogue CRUD, product photo upload, availability controls, dashboard, and enquiry status (existing MongoDB backend).
+- New inventory registry, stock adjustments, low-stock indicators, and authorized conversion of enquiries to internal wholesale sale records.
+- Atomic inventory deductions, invoice balances, UPI/bank receipt imports, partial payments, idempotent sales and duplicate receipt prevention, manual unmatched payment review and CSV reports.
+- Audit log and stock movement history.
 
-This is an early, in-progress student project. It is being built step by step
-while learning the MERN stack (MongoDB, Express, React, Node.js).
+## Stack
+React + Vite, Node.js + Express, MongoDB/Mongoose for the existing catalogue and admin system, SQLite for the relational operations module. Node >=22.13 (Node 24 recommended).
 
-## Tech Stack
-
-- Frontend: React (Vite), plain CSS
-- Backend: Node.js, Express.js
-- Database: MongoDB with Mongoose (not connected yet in v0.1)
-
-## Current Features (v0.1)
-
-- Home, Products, About, and Contact pages (static, no routing yet)
-- Product list rendered from a local JS array on the frontend
-- Basic Express server with a `/api/products` route returning sample JSON
-- Mongoose `Product` model created, but the database is not wired up yet
-
-## Project Structure
-
-```
-mahesh-enterprises/
-├── client/        React frontend
-├── server/        Express backend
-├── .gitignore
-└── README.md
-```
-
-## How to Install
-
-Clone the repo, then install dependencies separately for client and server.
-
-```bash
-cd client
-npm install
-
-cd ../server
-npm install
-```
-
-## How to Run the Frontend
-
-```bash
-cd client
-npm run dev
-```
-
-This starts the React app (Vite) at http://localhost:5173
-
-## How to Run the Backend
-
-```bash
+## Start the new local demo without live credentials
+On macOS, double-click **Launch Demo.command** to launch a localhost-only demo (requires Node and installed dependencies). Close its Terminal window when finished.
+In one terminal:
+```sh
 cd server
+npm ci
+npm run demo:ops
+```
+In a second terminal:
+```sh
+cd client
+npm ci
 npm run dev
 ```
+Open http://localhost:5173/ for the public shop, and http://localhost:5173/admin for management. Sign in with **demo / DemoOnly!2027**; select **Stock, Sales & Payments** for back-office operations. This standalone local demo uses fictional, resettable data and does not connect to MongoDB or a bank.
 
-This starts the Express server at http://localhost:5000
+For the normal website, use your existing server .env and a client VITE_API_URL matching the API server; start the normal server with npm run dev. Read [OPERATIONS.md](OPERATIONS.md) for full configuration, security/hosting limitations, demo workflow, data model and interview explanations. No live data or deployment was changed by this development work.
 
-## Future Improvements
+Read [SHOP-SETUP.md](SHOP-SETUP.md) for the customer/admin workflow, production checklist and interview concepts.
 
-- Connect MongoDB and use real data instead of the sample array
-- Add React Router (Products, Product Details, About, Contact)
-- Fetch products from the backend API instead of a local array
-- Add product CRUD (create, update, delete) from the backend
-- Add a simple admin section with login
-- Add product search and category filtering
-- Add a customer enquiry system
-- Add WhatsApp enquiry integration
-- Add image upload for products
-- Deploy the site with a custom domain
-
-This project is a work in progress and will be improved gradually.
+## Verification
+From server, run npm test. From client, run npm run build. Read [VERIFICATION.md](VERIFICATION.md).

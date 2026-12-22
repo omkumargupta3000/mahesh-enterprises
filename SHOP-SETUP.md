@@ -1,0 +1,42 @@
+# Mahesh Enterprises — Shop website user guide
+
+## Main purpose
+Customers browse the real public catalogue, find products, add quantities to an enquiry cart, and submit an enquiry or contact the business on WhatsApp. The shop admin can maintain the catalogue without editing code, upload product photos, track enquiries, register stock, confirm wholesale sales, and reconcile verified payments. The public website is not an online-payment gateway.
+
+## Customer workflow
+1. Open Home or Products; both read the same catalogue from the Express API.
+2. Filter by category or search products. Open a product to see its details and availability.
+3. Add products to the enquiry cart and set quantities. The cart is saved on the customer's browser.
+4. Send an enquiry with name and contact number. This does not place an order or reserve inventory; the shop confirms the prices and availability on contact.
+5. Use WhatsApp for direct discussion.
+
+## Shop admin workflow
+1. Sign in (real installation: existing admin account).
+2. Dashboard shows product/available-product and enquiry/pending counts.
+3. Add or edit a product, price, description, category, and availability. Choose an actual JPEG, PNG or WebP photo, up to 5 MB. The server stores the photo with a random name and saves its path in the product record; no manual image-path copying needed. Missing images show a neutral placeholder. You can mark a product unavailable without destroying its history.
+4. Review enquiries and set Pending / Contacted / Closed. An enquiry can contain multiple requested products and quantities.
+5. In Stock, Sales & Payments, register stock with SKU, unit price, quantity and reorder threshold and optionally link each stock item to a catalogue product. Record arrivals and corrections with reasons.
+6. Prepare a sale from the enquiry. Select Load requested quantities if available; linked stock items are preselected. Verify negotiated quantities and prices. Confirm the sale after customer agreement. The system prevents selling more stock than is available.
+7. Record payment received only after confirming it against bank/UPI or cash records. A unique reference prevents duplicate receipts. Use invoice numbers to match or review unmatched receipts. Export CSV for review.
+8. Sales are internal records, not statutory GST invoices. No card details or bank credentials are collected.
+
+## Demonstration (no real customer data)
+Use the local demo from README. Fictional products, stock and enquiries are included. Test photos selected during the demo are written to a temporary folder. Demo resets on restart, and is bound to localhost only. Do not expose the demo publicly or use its demo password for real business.
+
+## Production checklist (before going live)
+- Keep the existing MongoDB catalogue; do not run seed scripts against it.
+- Configure the API URL and permitted frontend origin(s).
+- Configure a strong JWT secret and change any shared/hardcoded original admin credentials. Store secrets only in private environment variables. Do not include .env when publishing source.
+- Set the upload directory and SQL database path on persistent, backed-up storage (same server and disk). The new upload storage intentionally has no Cloudinary account requirement. To host on a stateless/multi-instance backend, migrate to object storage and PostgreSQL first. Public Vercel frontend alone is not the backend.
+- Confirm public address, shop email, hours, price unit and actual category/product images. Configure the public shop contact fields in client/.env or deployment settings. Do not add invented content. Review real inventory with the owner before initializing quantities.
+- Back up MongoDB, uploaded images and SQLite consistently, test restore, use HTTPS, limit login/enquiry request rates at the hosting gateway, and review business permissions. Keep admin access restricted. Publish only after business owner approves the real catalogue/records and target hosting configuration.
+
+## Interview concepts demonstrated
+- React components, hooks, reusable form controls and Context for cart state.
+- Express API, HTTP methods, status codes, input validation, middleware, JWT and bcrypt.
+- MongoDB/Mongoose schema and CRUD; relational operations schema, constraints, indexes, primary/foreign keys.
+- OOP: encapsulated SQL store, service class and explicit/reference payment matching policy implementations.
+- Transactions: all sale stock deductions and sale rows succeed together or roll back; conditional stock update prevents overselling. Two concurrent attempts for the last units are tested. Exact integer paise prevents currency rounding problems.
+- Unique request keys and UTR constraints prevent duplication; receipt allocation checks the outstanding balance; audit logging explains stock changes.
+- File upload: bounded bytes and supported formats, server-generated names, safe static image hosting.
+- Separation of production and isolated demo data; authenticated routes and tests.

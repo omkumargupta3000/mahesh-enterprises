@@ -1,11 +1,13 @@
+import { API_BASE } from "../lib/api.js";
 import { useState } from "react";
 import { useCart } from "../context/CartContext.jsx";
 import { Link } from "react-router-dom";
 
 function Cart() {
-  const { cartItems, removeFromCart, clearCart } = useCart();
+  const { cartItems, removeFromCart, clearCart, updateQuantity } = useCart();
   const [formData, setFormData] = useState({ name: "", phone: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -15,12 +17,13 @@ function Cart() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setSubmitError("");
 
     const productList = cartItems
       .map((item) => `${item.name} (x${item.quantity})`)
       .join(", ");
 
-    fetch("http://localhost:5001/api/enquiries", {
+    fetch(API_BASE + "/api/enquiries", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -28,11 +31,13 @@ function Cart() {
         phone: formData.phone,
         productName: "Multiple Products",
         message: productList,
+        items:cartItems.map(({_id,name,quantity})=>({productId:_id,name,quantity})),
       }),
-    }).then(() => {
+    }).then((res) => {
+      if (!res.ok) throw new Error("Unable to submit enquiry. Please try again.");
       setSubmitted(true);
       clearCart();
-    });
+    }).catch(error => setSubmitError(error.message));
   };
 
   if (submitted) {
@@ -58,6 +63,7 @@ function Cart() {
   return (
     <div className="cart-page">
       <h1>Your Enquiry Cart</h1>
+      {submitError && <p role="alert">{submitError}</p>}
       <table className="admin-table">
         <thead>
           <tr>
@@ -72,7 +78,7 @@ function Cart() {
             <tr key={item._id}>
               <td>{item.name}</td>
               <td>{item.category}</td>
-              <td>{item.quantity}</td>
+              <td><input aria-label={"Quantity for "+item.name} type="number" min="1" max="9999" value={item.quantity} onChange={e=>updateQuantity(item._id,Number(e.target.value))} style={{width:75}} /></td>
               <td>
                 <button className="delete-button" onClick={() => removeFromCart(item._id)}>
                   Remove

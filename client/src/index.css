@@ -384,3 +384,11 @@ h2 {
   font-weight: bold;
   margin-top: 20px;
 }
+.shop-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0}
+.shop-stats>div{border:1px solid #d9dee5;background:#f8fafc;border-radius:10px;padding:16px;display:grid;gap:4px}
+.shop-stats strong{font-size:1.9rem;color:#153852}.shop-stats span{color:#475569}
+.shop-product-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0 28px}
+.shop-product-form label{display:grid;gap:5px;font-size:.96rem;font-weight:600}
+.shop-product-form input:not([type=checkbox]),.shop-product-form textarea,.shop-product-form select{width:100%;border:1px solid #cad3de;border-radius:5px;padding:9px;font:inherit}
+.shop-table{overflow:auto;margin:12px 0 28px}.shop-table table{min-width:650px}.shop-table button{margin:3px;padding:5px 9px;cursor:pointer}
+.shop-error{border-left:4px solid #b91c1c;background:#fff1f2;padding:12px;color:#991b1b}

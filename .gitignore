@@ -4,3 +4,8 @@ dist/
 build/
 .DS_Store
 *.log
+
+server/data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

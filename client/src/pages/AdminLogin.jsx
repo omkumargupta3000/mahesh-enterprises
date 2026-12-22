@@ -1,3 +1,4 @@
+import { API_BASE } from "../lib/api.js";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -11,7 +12,7 @@ function AdminLogin() {
     e.preventDefault();
     setError("");
 
-    fetch("http://localhost:5001/api/admin/login", {
+    fetch(API_BASE + "/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password }),
