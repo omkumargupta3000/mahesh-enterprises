@@ -17,3 +17,6 @@ Additional integration test verifies protected photo uploads, PNG retrieval and 
 Node 24.19.0: eight tests passed; Vite production build passed. In the actual browser, fictional customer added a product from Home, set quantity to four and submitted the enquiry; admin dashboard received it, status changed to Contacted, linked SKU and requested quantity populated on sale form, sale for ₹480 reduced stock from 111 to 107, and demo receipt of ₹200 was matched leaving ₹280 outstanding. No real catalogue/customer/payment data changed.
 
 Browser upload and edit also verified: synthetic PNG stored at generated upload path, product then edited successfully in the admin dashboard. The demo server had stopped during an initial attempt; restarting it resolved the issue.
+
+## Production-mode local smoke check
+Built same-origin frontend, ran Express on a separate loopback port using the existing catalogue read-only and a new isolated operations database. Real catalogue returned five products; SPA refresh at /products returned the application; unauthenticated operations endpoint returned HTTP 401. No live database writes, actual customer enquiries or payment records accessed. Docker configuration added but Docker build not yet tested.

@@ -6,6 +6,8 @@ import authRoutes from "./routes/authRoutes.js";
 import enquiryRoutes from "./routes/enquiryRoutes.js";
 import connectDB from "./config/db.js";
 import { mountImages } from "./routes/imageRoutes.js";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { OperationsStore } from "./operations/store.js";
 import { WholesaleService } from "./operations/service.js";
@@ -33,9 +35,19 @@ app.use("/api/admin", authRoutes);
 app.use("/api/enquiries", enquiryRoutes);
 const operations = new WholesaleService(new OperationsStore(resolve(process.env.OPERATIONS_DB || "data/operations.sqlite")));
 app.use("/api/operations", operationsRoutes(operations));
+// Optional same-origin deployment: Express serves the built React SPA.
+if(process.env.SERVE_CLIENT==="1"){
+ const root=fileURLToPath(new URL("../client/dist/",import.meta.url));
+ if(!existsSync(resolve(root,"index.html")))throw new Error("Build the client before serving it");
+ app.use(express.static(root));
+ app.get("*",(req,res,next)=>{
+  if(req.path.startsWith("/api/")||req.path.startsWith("/uploads/"))return next();
+  res.sendFile(resolve(root,"index.html"));
+ });
+}
 app.use((error,req,res,next)=>{ if(res.headersSent)return next(error); res.status(error.status===413?413:error.status===404?404:400).json({message:error.status===413?"Image or request too large":"Request could not be processed"}); });
 const PORT = process.env.PORT || 5001;
 
-app.listen(PORT, () => {
+app.listen(PORT, process.env.HOST || "127.0.0.1", () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
