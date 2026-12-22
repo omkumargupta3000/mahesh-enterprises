@@ -392,3 +392,5 @@ h2 {
 .shop-product-form input:not([type=checkbox]),.shop-product-form textarea,.shop-product-form select{width:100%;border:1px solid #cad3de;border-radius:5px;padding:9px;font:inherit}
 .shop-table{overflow:auto;margin:12px 0 28px}.shop-table table{min-width:650px}.shop-table button{margin:3px;padding:5px 9px;cursor:pointer}
 .shop-error{border-left:4px solid #b91c1c;background:#fff1f2;padding:12px;color:#991b1b}
+
+.mrp-note{display:block;font-size:.77rem;color:#586676;margin:4px 0 9px}

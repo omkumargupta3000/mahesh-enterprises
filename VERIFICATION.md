@@ -23,3 +23,6 @@ Built same-origin frontend, ran Express on a separate loopback port using the ex
 
 ## Supplier catalogue import
 Added private supplier-draft collection and authenticated CSV preview/import, with validation and non-destructive deduplication. Nine tests and client build pass. A starter batch of eight visibly identified Shikhar product/pack variants was inserted into SupplierProduct on the configured MongoDB; a repeat import inserted zero and found all eight existing, and the original five public products remained unchanged. Full catalogue has not been obtained; prices/stock and photo reuse remain unconfirmed.
+
+## Reference MRP catalogue
+Sourced 191 product/pack variants from public HUL-labelled retailer listings and two directly observed Shikhar packs as of 2026-12-22. Imported without modifying existing products or private supplier drafts. MongoDB verified 191 inserted; repeat inserted 0 and found 191 existing; original catalogue remained five. Ten automated tests passed; React build passed. Browser verified 191 MRP listings render, searching Dove Hair Fall Rescue Shampoo showed 75 ml, 180 ml and 340 ml with separate MRPs, detail navigation and cart preserved pack size; test cart item removed without sending any real enquiry. Full Shikhar range and image rights remain unverified.

@@ -33,7 +33,7 @@ function ProductDetails() {
     fetch(API_BASE + "/api/enquiries", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...enquiryData, productName: product.name, items:[{productId:product._id,name:product.name,quantity:1}] }),
+      body: JSON.stringify({ ...enquiryData, productName: product.name, items:[{productId:product._id,name:product.name+(product.packSize?" "+product.packSize:""),quantity:1}] }),
     }).then((res) => {
       if (!res.ok) throw new Error("Unable to submit enquiry. Please try again.");
       setSubmitted(true);
@@ -58,14 +58,14 @@ function ProductDetails() {
     <div className="product-details-page">
       <img src={productImage(product.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt={product.name} className="product-details-image" />
       <h1>{product.name}</h1>
-      <p className="product-category">{product.category}</p>
-      <p className="product-price">₹{product.price}</p>
+      <p className="product-category">{product.category}{product.packSize?" · "+product.packSize:""}</p>
+      <p className="product-price">{product.priceKind==="MRP"?"MRP ":""}₹{product.price}</p>{product.enquiryOnly&&<p>Reference MRP only. Final price and actual availability are confirmed by Mahesh Enterprises. MRP may vary with product batch.</p>}
       {product.description && <p>{product.description}</p>}
       <p>{product.availability===false?"Currently unavailable":"Contact us to confirm wholesale price and availability."}</p>
       <button className="cta-button" disabled={product.availability===false} onClick={()=>addToCart(product)}>Add to enquiry cart</button>
       <Link to="/products">Back to Products</Link>
 
-      <a href={`https://wa.me/917002120568?text=${encodeURIComponent(`Hi, I'm interested in ${product.name} (${product.category}, ₹${product.price}). Is it available?`)}`} target="_blank" rel="noreferrer" className="whatsapp-button">
+      <a href={`https://wa.me/917002120568?text=${encodeURIComponent(`Hi, I'm interested in ${product.name} (${product.category}, ${product.packSize||""}, ${product.priceKind==="MRP"?"MRP ":""}₹${product.price}). Is it available?`)}`} target="_blank" rel="noreferrer" className="whatsapp-button">
         Enquire on WhatsApp
       </a>
 

@@ -2,7 +2,10 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import supplierRoutes from "./routes/supplierRoutes.js";
-import productRoutes from "./routes/productRoutes.js";
+import {productRoutes} from "./routes/productRoutes.js";
+import Product from "./models/Product.js";
+import ReferenceProduct from "./models/ReferenceProduct.js";
+import {combinedCatalogue} from "./catalogue/reference.js";
 import authRoutes from "./routes/authRoutes.js";
 import enquiryRoutes from "./routes/enquiryRoutes.js";
 import connectDB from "./config/db.js";
@@ -31,7 +34,7 @@ app.get("/api", (req, res) => {
 });
 
 mountImages(app,process.env.UPLOAD_DIR||"data/uploads");
-app.use("/api/products", productRoutes);
+app.use("/api/products", productRoutes(combinedCatalogue(Product,ReferenceProduct)));
 app.use("/api/supplier-catalogue", supplierRoutes);
 app.use("/api/admin", authRoutes);
 app.use("/api/enquiries", enquiryRoutes);

@@ -20,7 +20,7 @@ function Cart() {
     setSubmitError("");
 
     const productList = cartItems
-      .map((item) => `${item.name} (x${item.quantity})`)
+      .map((item) => `${item.name}${item.packSize?" "+item.packSize:""} (x${item.quantity})`)
       .join(", ");
 
     fetch(API_BASE + "/api/enquiries", {
@@ -31,7 +31,7 @@ function Cart() {
         phone: formData.phone,
         productName: "Multiple Products",
         message: productList,
-        items:cartItems.map(({_id,name,quantity})=>({productId:_id,name,quantity})),
+        items:cartItems.map(({_id,name,quantity,packSize})=>({productId:_id,name:name+(packSize?" "+packSize:""),quantity})),
       }),
     }).then((res) => {
       if (!res.ok) throw new Error("Unable to submit enquiry. Please try again.");
@@ -76,7 +76,7 @@ function Cart() {
         <tbody>
           {cartItems.map((item) => (
             <tr key={item._id}>
-              <td>{item.name}</td>
+              <td>{item.name}{item.packSize?" · "+item.packSize:""}</td>
               <td>{item.category}</td>
               <td><input aria-label={"Quantity for "+item.name} type="number" min="1" max="9999" value={item.quantity} onChange={e=>updateQuantity(item._id,Number(e.target.value))} style={{width:75}} /></td>
               <td>
