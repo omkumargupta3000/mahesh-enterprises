@@ -37,7 +37,7 @@ export default function AdminProducts(){
   catch(e){fail(e);}
  }
  return <main className="admin-page" style={{maxWidth:1200}}>
-  <div className="admin-header"><h1>Shop management</h1><Link className="cta-button" to="/admin/operations">Stock, Sales & Payments</Link>
+  <div className="admin-header"><h1>Shop management</h1><Link className="cta-button" to="/admin/operations">Stock, Sales & Payments</Link><Link className="cta-button" to="/admin/supplier-catalogue">Supplier catalogue</Link>
    <button className="logout-button" onClick={()=>{localStorage.removeItem("adminToken");navigate("/admin-login");}}>Log out</button></div>
   <section className="shop-stats" aria-label="Shop dashboard">
    {[[products.length,"Products"],[products.filter(p=>p.availability!==false).length,"Available"],[enquiries.filter(e=>e.status==="Pending").length,"Pending enquiries"],[enquiries.length,"Total enquiries"]].map(([n,label])=><div key={label}><strong>{n}</strong><span>{label}</span></div>)}

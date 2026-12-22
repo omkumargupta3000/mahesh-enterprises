@@ -9,6 +9,7 @@ import ProductDetails from "./pages/ProductDetails.jsx";
 import AdminProducts from "./pages/AdminProducts.jsx";
 import AdminLogin from "./pages/AdminLogin.jsx";
 import Cart from "./pages/Cart.jsx";
+import SupplierCatalogue from "./pages/SupplierCatalogue.jsx";
 import AdminOperations from "./pages/AdminOperations.jsx";
 
 
@@ -24,6 +25,7 @@ function App() {
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/admin" element={<AdminProducts />} />
+        <Route path="/admin/supplier-catalogue" element={<SupplierCatalogue />} />
         <Route path="/admin/operations" element={<AdminOperations />} />
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/cart" element={<Cart />} />

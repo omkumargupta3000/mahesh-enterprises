@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import { mkdtempSync, rmSync } from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import { supplierRoutes } from "./routes/supplierRoutes.js";
 import { productRoutes } from "./routes/productRoutes.js";
 import { enquiryRoutes } from "./routes/enquiryRoutes.js";
 import { mountImages } from "./routes/imageRoutes.js";
@@ -37,6 +38,13 @@ const catalog=new DemoModel([
   {_id:"demo-toy",name:"Demo toy box",category:"Toys",price:250,description:"Fictional sample product",availability:true}
 ]);
 const enquiries=new DemoModel([{_id:"demo-enquiry-1",name:"Sample Retailer",phone:"9999999999",message:"Sample request",productName:"Demo notebook pack",status:"Pending"}]);
+// Private supplier draft sandbox: no production models or credentials.
+const supplierDrafts=new Map();
+const supplierModel={
+ find:()=>({sort:()=>({limit:()=>Promise.resolve([...supplierDrafts.values()])})}),
+ bulkWrite:async commands=>{let upsertedCount=0;for(const command of commands){const row=command.updateOne.update.$setOnInsert;if(!supplierDrafts.has(row.key)){supplierDrafts.set(row.key,row);upsertedCount++;}}return {upsertedCount};}
+};
+app.use("/api/supplier-catalogue",supplierRoutes(supplierModel));
 app.use("/api/products",productRoutes(catalog));
 app.use("/api/enquiries",enquiryRoutes(enquiries));
 mountImages(app,images);

@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import supplierRoutes from "./routes/supplierRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import enquiryRoutes from "./routes/enquiryRoutes.js";
@@ -23,7 +24,7 @@ const app = express();
 
 const origins=(process.env.CLIENT_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173").split(",").map(s=>s.trim());
 app.use(cors({origin:origins}));
-app.use(express.json());
+app.use(express.json({limit:"1mb"}));
 
 app.get("/api", (req, res) => {
   res.send("Mahesh Enterprises API is running");
@@ -31,6 +32,7 @@ app.get("/api", (req, res) => {
 
 mountImages(app,process.env.UPLOAD_DIR||"data/uploads");
 app.use("/api/products", productRoutes);
+app.use("/api/supplier-catalogue", supplierRoutes);
 app.use("/api/admin", authRoutes);
 app.use("/api/enquiries", enquiryRoutes);
 const operations = new WholesaleService(new OperationsStore(resolve(process.env.OPERATIONS_DB || "data/operations.sqlite")));

@@ -20,3 +20,6 @@ Browser upload and edit also verified: synthetic PNG stored at generated upload 
 
 ## Production-mode local smoke check
 Built same-origin frontend, ran Express on a separate loopback port using the existing catalogue read-only and a new isolated operations database. Real catalogue returned five products; SPA refresh at /products returned the application; unauthenticated operations endpoint returned HTTP 401. No live database writes, actual customer enquiries or payment records accessed. Docker configuration added but Docker build not yet tested.
+
+## Supplier catalogue import
+Added private supplier-draft collection and authenticated CSV preview/import, with validation and non-destructive deduplication. Nine tests and client build pass. A starter batch of eight visibly identified Shikhar product/pack variants was inserted into SupplierProduct on the configured MongoDB; a repeat import inserted zero and found all eight existing, and the original five public products remained unchanged. Full catalogue has not been obtained; prices/stock and photo reuse remain unconfirmed.
