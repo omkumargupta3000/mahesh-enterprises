@@ -2,7 +2,7 @@ import {useState,useEffect} from "react";
 import {productImage} from "../lib/api.js";
 import {Link} from "react-router-dom";
 import {useCart} from "../context/CartContext.jsx";
-import {selectedVariant,canEnquire,quantityValid} from "../lib/variants.js";
+import {selectedVariant,canEnquire,quantityValid,cartProductName} from "../lib/variants.js";
 import VariantFields from "./VariantFields.jsx";
 export default function ProductCard({group}){
  const {addToCart}=useCart();
@@ -18,7 +18,7 @@ export default function ProductCard({group}){
    </Link>
    <VariantFields group={group} variant={variant} onSelect={changeSize} quantity={quantity} onQuantity={v=>{setQuantity(v);setAdded("");}}/>
    {variant.enquiryOnly&&<small className="mrp-note">Wholesale price on enquiry</small>}
-   <button type="button" className="add-to-cart-button" disabled={!canEnquire(variant)||!quantityValid(quantity)} onClick={()=>{addToCart({...variant,name:group.title,image:group.image},Number(quantity));setAdded("Added to cart");}}>{!canEnquire(variant)?"Unavailable": "Add to cart"}</button>
+   <button type="button" className="add-to-cart-button" disabled={!canEnquire(variant)||!quantityValid(quantity)} onClick={()=>{addToCart({...variant,name:cartProductName(group,variant),image:group.image},Number(quantity));setAdded("Added to cart");}}>{!canEnquire(variant)?"Unavailable": "Add to cart"}</button>
    <small role="status" className="cart-feedback">{added}</small>
  </article>
 }

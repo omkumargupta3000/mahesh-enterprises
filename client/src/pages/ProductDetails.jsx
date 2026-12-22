@@ -3,7 +3,7 @@ import {whatsappUrl} from "../lib/shop.js";
 import {useState,useEffect,useRef} from "react";
 import {useCart} from "../context/CartContext.jsx";
 import {useParams,Link} from "react-router-dom";
-import {groupCatalogue,selectedVariant,canEnquire,quantityValid} from "../lib/variants.js";
+import {groupCatalogue,selectedVariant,canEnquire,quantityValid,cartProductName,variantLabel} from "../lib/variants.js";
 import VariantFields from "../components/VariantFields.jsx";
 export default function ProductDetails(){
  const {id}=useParams(),{addToCart}=useCart();
@@ -42,9 +42,9 @@ export default function ProductDetails(){
     {variant.description&&<p>{variant.description}</p>}
     <VariantFields group={group} variant={variant} onSelect={select} quantity={quantity} onQuantity={v=>{setQuantity(v);setAdded("");setSubmitted(false);}}/>
     <p className="mrp-note">Wholesale price and requested quantity are confirmed by the shop. MRP may vary by batch.</p>
-    <button className="cta-button" disabled={!valid} onClick={()=>{addToCart({...variant,name:group.title,image:group.image},Number(quantity));setAdded("Added to cart");}}>Add to enquiry cart</button> <Link to="/cart">View cart</Link>
+    <button className="cta-button" disabled={!valid} onClick={()=>{addToCart({...variant,name:cartProductName(group,variant),image:group.image},Number(quantity));setAdded("Added to cart");}}>Add to enquiry cart</button> <Link to="/cart">View cart</Link>
     <p role="status" className="cart-feedback">{added}</p>
-    <a className="whatsapp-button" href={whatsappUrl("Hi, I am interested in "+group.title+(variant.packSize?" ("+variant.packSize+")":"")+". Quantity: "+(quantityValid(quantity)?quantity:1)+". Please confirm price and availability.")} target="_blank" rel="noreferrer">Enquire on WhatsApp</a>
+    <a className="whatsapp-button" href={whatsappUrl("Hi, I am interested in "+group.title+" ("+variantLabel(variant)+")"+". Quantity: "+(quantityValid(quantity)?quantity:1)+". Please confirm price and availability.")} target="_blank" rel="noreferrer">Enquire on WhatsApp</a>
     </div>
    </div>
    <div className="enquiry-box"><h2>Enquire about this size</h2>

@@ -1,4 +1,4 @@
-// Group only variants with the same product identity. Keep every underlying catalogue ID.
+// Group product families for browsing. Keep every underlying pack ID, including formula differences.
 const normalize=value=>String(value||"").normalize("NFKC").toLowerCase().replace(/['’]/g,"").replace(/\s+/g," ").trim();
 // Explicit equivalent labels seen in the catalogue. Never fuzzy-match different formulas, fragrances or SPF.
 const equivalents=[
@@ -14,7 +14,43 @@ const equivalents=[
  ["Vaseline Aloe Fresh Lotion","Vaseline Intensive Body Care Aloe Fresh Lotion"]
 ];
 const names=new Map(equivalents.flatMap(([primary,...aliases])=>[primary,...aliases].map(name=>[normalize(name),primary])));
-export function familyTitle(p){return names.get(normalize(p.name))||p.name;}
+// Explicit retail product families where supplier titles differ. Keep the printed type
+// in the selector and cart; do not imply a different formula is only a bigger bottle.
+const families=[
+ {title:"Clinic Plus Shampoo",types:[
+   ["Clinic Plus Shampoo","Type not specified"],
+   ["Clinic Plus Shampoo Strong & Long","Strong & Long"],
+   ["Clinic Plus Strong & Thick Shampoo","Strong & Thick"]
+ ]},
+ {title:"Indulekha Bringha Shampoo",types:[
+   ["Indulekha Bringha Shampoo","Bringha"],
+   ["Indulekha Bringha Ayurvedic Shampoo","Ayurvedic"],
+   ["Indulekha Bringha Hair Fall Control Shampoo","Hair Fall Control"]
+ ]},
+ {title:"Pond’s Cold Cream",types:[
+   ["Ponds Cold Cream","Cold Cream"],
+   ["Pond's Moisturising Cold Cream","Moisturising Cold Cream"]
+ ]},
+ {title:"Pond’s Light Moisturiser Cream",types:[
+   ["Ponds Light Moist Cream","Light Moist Cream"],
+   ["Ponds Light Moisturiser Cream","Light Moisturiser Cream"]
+ ]},
+ {title:"TRESemmé Hair Fall Defense Shampoo",types:[
+   ["TRESemme Hair Fall Defense Shampoo","Hair Fall Defense"],
+   ["TRESemme Hair Fall Defense + Shampoo","Hair Fall Defense+"],
+   ["TRESemme Pro Collection Hair Fall Defense Shampoo","Pro Collection"]
+ ]},
+ {title:"TRESemmé Keratin Smooth Shampoo",types:[
+   ["Tresemme Keratin Smooth Shampoo","Keratin Smooth"],
+   ["TRESemme Keratin Smooth + Shampoo","Keratin Smooth+"]
+ ]}
+];
+const typeByName=new Map(families.flatMap(({title,types})=>types.map(([name,type])=>[normalize(name),{title,type}])));
+export function familyTitle(p){return typeByName.get(normalize(p.name))?.title||names.get(normalize(p.name))||p.name;}
+export function variantType(p){return typeByName.get(normalize(p.name))?.type||"";}
+export function variantLabel(p){return [variantType(p),p.packSize].filter(Boolean).join(" · ")||"Standard";}
+export function cartProductName(group,p){return group.title+(variantType(p)?" · "+variantType(p):"");}
+
 const keyOf=p=>p.packSize?normalize(p.category)+"|"+normalize(familyTitle(p)):"single|"+p._id;
 const sizeNumber=p=>Number(String(p.packSize||"").match(/\d+(?:\.\d+)?/)?.[0]||0);
 const sizeSort=(a,b)=>sizeNumber(a)-sizeNumber(b)||String(a.packSize).localeCompare(String(b.packSize))||String(a._id).localeCompare(String(b._id));
@@ -39,7 +75,7 @@ export function groupCatalogue(products,matched=products){
    // Prefer a genuine uploaded / authorized photo. A reference photo is only shown when the API allows local previews.
    const imageVariant=variants.find(p=>p.image&&!p.referencePhoto)||variants.find(p=>p.image);
    const preferred=matching.length===1?matching[0]:matching.find(p=>p.stockStatus==="available")||matching.find(canEnquire)||matching[0];
-   return {key,title:familyTitle(variants[0]),category:variants[0].category,variants,image:imageVariant?.image||"",referencePhoto:!!imageVariant?.referencePhoto,preferredId:preferred._id};
+   return {key,title:familyTitle(variants[0]),category:variants[0].category,variants,hasTypes:variants.some(v=>!!variantType(v)),image:imageVariant?.image||"",referencePhoto:!!imageVariant?.referencePhoto,preferredId:preferred._id};
  });
 }
 export const selectedVariant=(group,id)=>group.variants.find(p=>p._id===id)||group.variants.find(p=>p._id===group.preferredId)||group.variants[0];

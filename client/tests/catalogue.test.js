@@ -17,7 +17,7 @@ test("stock spreadsheet parser skips blank rows and rejects incomplete ones",()=
  assert.throws(()=>parseStockSetup(head+"a,Dove,180 ml,189,,,,"),/Fill/);
 });
 
-import {groupCatalogue,selectedVariant,canEnquire,statusLabel,quantityValid} from "../src/lib/variants.js";
+import {groupCatalogue,selectedVariant,canEnquire,statusLabel,quantityValid,variantLabel,cartProductName} from "../src/lib/variants.js";
 test("same product sizes share one photo but retain distinct ids and prices",()=>{
  const products=[
   {_id:"small",name:"Comfort Fabric Conditioner Pink",category:"Detergent",packSize:"220 ml",price:62,stockStatus:"available",image:"/reference-previews/220.jpg",referencePhoto:true},
@@ -44,4 +44,21 @@ test("stock setup accepts verified quantities without wholesale price",()=>{
  const csv=STOCK_HEADER.join(",")+"\n"+"test,Sample,220 ml,62,SKU-1,,12,3";
  assert.equal(parseStockSetup(csv)[0].unitPrice,"");
  assert.equal(parseStockSetup(csv)[0].quantity,"12");
+});
+
+test("Clinic Plus one family retains distinct formula labels, pack IDs and prices",()=>{
+ const products=[
+ {_id:"c80",name:"Clinic Plus Shampoo Strong & Long",category:"Hair Care",packSize:"80 ml",price:49,image:"/reference-previews/front.jpg"},
+ {_id:"c175",name:"Clinic Plus Shampoo",category:"Hair Care",packSize:"175 ml",price:153},
+ {_id:"c650",name:"Clinic Plus Strong & Thick Shampoo",category:"Hair Care",packSize:"650 ml",price:815},
+ {_id:"oil",name:"Clinic Plus Nourishing Hair Oil Non Sticky",category:"Hair Care",packSize:"200 ml",price:124}
+ ];
+ const groups=groupCatalogue(products);
+ assert.equal(groups.length,2);assert.equal(groups[0].title,"Clinic Plus Shampoo");
+ assert.equal(groups[0].variants.length,3);assert.equal(groups[0].hasTypes,true);
+ assert.deepEqual(groups[0].variants.map(variantLabel),["Strong & Long · 80 ml","Type not specified · 175 ml","Strong & Thick · 650 ml"]);
+ const thick=selectedVariant(groups[0],"c650");
+ assert.equal(thick.price,815);assert.equal(cartProductName(groups[0],thick),"Clinic Plus Shampoo · Strong & Thick");
+ const matched=groupCatalogue(products,filterCatalogue(products,{search:"clinic thick 650"}));
+ assert.equal(matched.length,1);assert.equal(matched[0].preferredId,"c650");assert.equal(matched[0].variants.length,3);
 });
