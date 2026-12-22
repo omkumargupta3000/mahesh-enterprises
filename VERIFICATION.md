@@ -32,3 +32,12 @@ Sourced 191 product/pack variants from public HUL-labelled retailer listings and
 - Isolated fictional demo only: revised notebook wholesale price ₹120 to ₹110; three-unit retailer enquiry became a ₹330 sale; inventory decreased from 90 to 87; fictional ₹100 receipt matched the invoice, showing ₹230 outstanding. No real enquiry or payment was created.
 - Created a fictional unconfigured soap product, opened linked stock setup, previewed a CSV row (₹45 wholesale, 12 units) without changing records, then confirmed the import and verified its registered stock.
 - Automated tests: 13 server tests and two client utility tests passed, including batch preview/atomic failure, audited price changes and preserved historical invoices, and pack-size filtering. Vite build passed.
+
+## Dec 22 line-level release audit and hardening
+- Reviewed all maintained application, configuration, test and launch source files; inspected package lock metadata and ran npm security audits. Removed unused hard-coded catalogue and obsolete destructive seed script (no actual MongoDB records deleted).
+- Updated Mongoose 9.13.6 and Vite 8.4.5/plugin-react 6.3.1, replaced nodemon with Node's built-in watch mode. npm audit reported zero known vulnerabilities in both projects, including dev dependencies, at check time.
+- Live MongoDB read-only check using the upgraded driver: 196 catalogue variants (191 reference and 5 existing listings). No writes or access to customer/payment data. Production JWT secret passed length check; no credentials displayed.
+- New protections include HTTP-only SameSite=Strict admin session cookie (Secure under production HTTPS), CSRF custom-header check, protected logout, login/enquiry rate limits, canonical server-side catalogue link/name validation, rejection of unavailable/duplicate enquiry items, and non-destructive product archival.
+- Stock registration validates linked MongoDB catalogue IDs; repeated customer phone with a conflicting name is rejected before creating a sale. A misallocated verified receipt can be unmatched with an audit reason and then reconciled, without deleting the original bank record.
+- Isolated browser demo: login, catalogue dashboard, stock dashboard and payment reconciliation controls opened; logout returned to login. Real admin login and deployment are still to be tested by the owner. No real customer enquiries, payments or inventory records were created in testing.
+- Test commands: server `npm test`, client `node --test tests/*.test.js` and `npm run build`.

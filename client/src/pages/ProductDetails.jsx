@@ -1,5 +1,6 @@
 import { API_BASE, productImage } from "../lib/api.js";
-import { useState, useEffect } from "react";
+import {whatsappUrl} from "../lib/shop.js";
+import { useState, useEffect, useRef } from "react";
 import { useCart } from "../context/CartContext.jsx";
 import { useParams, Link } from "react-router-dom";
 
@@ -11,6 +12,7 @@ function ProductDetails() {
   const [enquiryData, setEnquiryData] = useState({ name: "", phone: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [busy,setBusy]=useState(false);const submitting=useRef(false);
 
   useEffect(() => {
     setProduct(null); setNotFound(false); setSubmitted(false);
@@ -29,7 +31,8 @@ function ProductDetails() {
 
   const handleEnquirySubmit = (e) => {
     e.preventDefault();
-    setSubmitError("");
+    if(submitting.current||product.availability===false)return;
+    submitting.current=true;setBusy(true);setSubmitError("");
     fetch(API_BASE + "/api/enquiries", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -38,7 +41,7 @@ function ProductDetails() {
       if (!res.ok) throw new Error("Unable to submit enquiry. Please try again.");
       setSubmitted(true);
       setEnquiryData({ name: "", phone: "", message: "" });
-    }).catch(error => setSubmitError(error.message));
+    }).catch(error => setSubmitError(error.message)).finally(()=>{submitting.current=false;setBusy(false)});
   };
 
   if (notFound) {
@@ -65,7 +68,7 @@ function ProductDetails() {
       <button className="cta-button" disabled={product.availability===false} onClick={()=>addToCart(product)}>Add to enquiry cart</button>
       <Link to="/products">Back to Products</Link>
 
-      <a href={`https://wa.me/917002120568?text=${encodeURIComponent(`Hi, I'm interested in ${product.name} (${product.category}, ${product.packSize||""}, ${product.priceKind==="MRP"?"MRP ":""}₹${product.price}). Is it available?`)}`} target="_blank" rel="noreferrer" className="whatsapp-button">
+      <a href={whatsappUrl(`Hi, I'm interested in ${product.name} (${product.category}, ${product.packSize||""}, ${product.priceKind==="MRP"?"MRP ":""}₹${product.price}). Is it available?`)} target="_blank" rel="noreferrer" className="whatsapp-button">
         Enquire on WhatsApp
       </a>
 
@@ -99,7 +102,7 @@ function ProductDetails() {
               value={enquiryData.message}
               onChange={handleChange}
             />
-            <button type="submit">Send Enquiry</button>
+            <button type="submit" disabled={busy||product.availability===false}>{busy?"Submitting…":"Send Enquiry"}</button>
           </form>
         )}
       </div>

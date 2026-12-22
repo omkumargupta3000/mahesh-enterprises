@@ -1,12 +1,12 @@
 import {useState,useEffect} from "react";
 import {Link,useNavigate} from "react-router-dom";
-import {request} from "../lib/api.js";
+import {request,clearAdminSession} from "../lib/api.js";
 export default function SupplierCatalogue(){
  const [csv,setCsv]=useState(""),[preview,setPreview]=useState(null),[drafts,setDrafts]=useState([]),[message,setMessage]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
  const navigate=useNavigate();
- const fail=e=>{if(e.status===401){localStorage.removeItem("adminToken");navigate("/admin-login");}else setError(e.message);};
+ const fail=e=>{if(e.status===401){clearAdminSession();navigate("/admin-login");}else setError(e.message);};
  const load=()=>request("/supplier-catalogue",{admin:true}).then(setDrafts).catch(fail);
- useEffect(()=>{if(!localStorage.getItem("adminToken"))navigate("/admin-login");else load();},[]);
+ useEffect(()=>{load();},[]);
  const action=async(mode)=>{setError("");setMessage("");setBusy(true);try{let r=await request("/supplier-catalogue/"+mode,{admin:true,method:"POST",body:{csv}});if(mode==="preview")setPreview(r);else{setMessage(r.imported+" new drafts; "+r.existing+" already existed.");await load();}}catch(e){fail(e);}finally{setBusy(false);}};
  const change=v=>{setCsv(v);setPreview(null);setMessage("");};
  return <main className="admin-page"><div className="admin-header"><h1>Supplier catalogue</h1><Link to="/admin">Back to shop management</Link></div>

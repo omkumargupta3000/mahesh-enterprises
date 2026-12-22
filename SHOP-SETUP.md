@@ -24,12 +24,12 @@ Customers browse the real public catalogue, find products, add quantities to an 
 Use the local demo from README. Fictional products, stock and enquiries are included. Test photos selected during the demo are written to a temporary folder. Demo resets on restart, and is bound to localhost only. Do not expose the demo publicly or use its demo password for real business.
 
 ## Production checklist (before going live)
-- Keep the existing MongoDB catalogue; do not run seed scripts against it.
+- Keep and back up the existing MongoDB catalogue. The obsolete destructive seed script has been removed.
 - Configure the API URL and permitted frontend origin(s).
-- Configure a strong JWT secret and change any shared/hardcoded original admin credentials. Store secrets only in private environment variables. Do not include .env when publishing source.
+- Configure a strong JWT secret (at least 32 characters in production) and change any shared/hardcoded original admin credentials. Store secrets only in private environment variables. Do not include .env when publishing source.
 - Set the upload directory and SQL database path on persistent, backed-up storage (same server and disk). The new upload storage intentionally has no Cloudinary account requirement. To host on a stateless/multi-instance backend, migrate to object storage and PostgreSQL first. Public Vercel frontend alone is not the backend.
 - Confirm public address, shop email, hours, price unit and actual category/product images. Configure the public shop contact fields in client/.env or deployment settings. Do not add invented content. Review real inventory with the owner before initializing quantities.
-- Back up MongoDB, uploaded images and SQLite consistently, test restore, use HTTPS, limit login/enquiry request rates at the hosting gateway, and review business permissions. Keep admin access restricted. Publish only after business owner approves the real catalogue/records and target hosting configuration.
+- Back up MongoDB, uploaded images and SQLite consistently, test restore, use HTTPS, keep the built frontend and API on the same origin so the secure HttpOnly admin cookie works, rate-limit at the hosting gateway in addition to the process-local limiter, and review business permissions. Keep admin access restricted. Publish only after business owner approves the real catalogue/records and target hosting configuration.
 
 ## Interview concepts demonstrated
 - React components, hooks, reusable form controls and Context for cart state.

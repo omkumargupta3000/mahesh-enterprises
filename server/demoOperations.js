@@ -11,6 +11,7 @@ import { enquiryRoutes } from "./routes/enquiryRoutes.js";
 import { mountImages } from "./routes/imageRoutes.js";
 import {DemoModel} from "./demoModels.js";
 import { randomBytes } from "node:crypto";
+import {protect} from "./middleware/authMiddleware.js";
 import { OperationsStore } from "./operations/store.js";
 import { WholesaleService } from "./operations/service.js";
 import { operationsRoutes } from "./operations/routes.js";
@@ -32,6 +33,7 @@ app.post("/api/admin/login",(req,res)=>{
   if(req.body.username!=="demo"||req.body.password!=="DemoOnly!2027")return res.status(401).json({message:"Invalid demo credentials"});
   res.json({token:jwt.sign({id:actor},process.env.JWT_SECRET,{expiresIn:"2h"})});
 });
+app.post("/api/admin/logout",protect,(_req,res)=>res.json({authenticated:false}));
 const images=mkdtempSync(join(tmpdir(),"mahesh-demo-images-"));
 const catalog=new DemoModel([
   {_id:"demo-notebook",name:"Demo notebook pack",category:"Stationery",price:120,description:"Fictional sample product",availability:true},
@@ -46,7 +48,7 @@ const supplierModel={
 };
 app.use("/api/supplier-catalogue",supplierRoutes(supplierModel));
 app.use("/api/products",productRoutes(catalog));
-app.use("/api/enquiries",enquiryRoutes(enquiries));
+app.use("/api/enquiries",enquiryRoutes(enquiries,catalog));
 mountImages(app,images);
 app.use((error,req,res,next)=>{if(res.headersSent)return next(error);res.status(error.status===413?413:error.status===404?404:400).json({message:error.status===413?"Image too large":"Request failed"});});
 app.use("/api/operations",operationsRoutes(service,catalog));

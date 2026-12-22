@@ -34,15 +34,15 @@ npm run demo:ops
 ```sh
 cd client
 npm ci
-npm run dev
+VITE_DEMO_MODE=1 npm run dev
 ```
-Open **http://localhost:5173/admin/operations**. Use username **demo** and password **DemoOnly!2027**. The existing login will take you to the catalogue admin page; click **Wholesale Operations**. The demo uses fictional in-memory SQLite data, listens only on loopback, and resets on restart. It does not support the live catalogue editing or customer enquiry operations.
+Open **http://localhost:5173/admin/operations**. Use username **demo** and password **DemoOnly!2027**. The existing login will take you to the catalogue admin page; click **Wholesale Operations**. The demo uses fictional in-memory SQLite data, listens only on loopback, and resets on restart. It supports fictional catalogue editing and customer enquiry operations without touching live data.
 
 Try:
 - Inspect the two sample SKUs plus existing partial invoice and receipt.
 - Create a new stock item or add stock to an existing SKU.
 - Issue a sale and observe stock and outstanding balance.
-- Record a ₹100 payment using the exact invoice number; observe its reduced outstanding balance.
+- Record a ₹100 payment using the exact invoice number; observe its reduced outstanding balance. If a verified receipt was matched to the wrong invoice, unmatch it with a reason and reallocate; the original receipt remains stored.
 - Repeat the same UTR, amount and date; no duplicate payment is recorded.
 - Import a receipt with no invoice hint; allocate it manually later.
 - Attempt to sell more stock than available. No partial sale or stock change occurs.
@@ -94,7 +94,7 @@ Audit records actor/action/detail
 - ACID: stock decrements, invoice lines, invoice and movements happen within BEGIN IMMEDIATE / COMMIT. A failed stock check rolls back the transaction. SQLite serializes writers; conditional SQL prevents negative stock. Don't claim distributed concurrency or an external payment guarantee.
 - Idempotency: invoice request key + payload hash and unique bank reference; same data can be retried, conflicting data is rejected.
 - SQL: the invoice list uses JOIN, SUM, GROUP BY and CASE to derive due amounts. Separate tables preserve one-to-many relationships and avoid storing multiple products in one field.
-- Protected API: existing admin JWT, parameterized queries, server validation. Demo app never contacts a real database. Production security review, MFA, audit retention, backups and privacy controls still needed.
+- Protected API: signed JWT in an HttpOnly, SameSite=Strict cookie (Secure under production HTTPS), parameterized queries, server validation. Demo app never contacts a real database. Production security review, MFA, audit retention, backups and privacy controls still needed.
 
 ### Example interview explanation
 

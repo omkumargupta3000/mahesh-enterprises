@@ -1,5 +1,5 @@
 import { API_BASE } from "../lib/api.js";
-import { useState } from "react";
+import { useState,useRef } from "react";
 import { useCart } from "../context/CartContext.jsx";
 import { Link } from "react-router-dom";
 
@@ -8,6 +8,7 @@ function Cart() {
   const [formData, setFormData] = useState({ name: "", phone: "" });
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [busy,setBusy]=useState(false);const submitting=useRef(false);
 
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -17,11 +18,9 @@ function Cart() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setSubmitError("");
-
-    const productList = cartItems
-      .map((item) => `${item.name}${item.packSize?" "+item.packSize:""} (x${item.quantity})`)
-      .join(", ");
+    if(submitting.current)return;
+    if(cartItems.length>50){setSubmitError("Submit up to 50 product variants per enquiry.");return;}
+    submitting.current=true;setBusy(true);setSubmitError("");
 
     fetch(API_BASE + "/api/enquiries", {
       method: "POST",
@@ -29,15 +28,13 @@ function Cart() {
       body: JSON.stringify({
         name: formData.name,
         phone: formData.phone,
-        productName: "Multiple Products",
-        message: productList,
         items:cartItems.map(({_id,name,quantity,packSize})=>({productId:_id,name:name+(packSize?" "+packSize:""),quantity})),
       }),
     }).then((res) => {
       if (!res.ok) throw new Error("Unable to submit enquiry. Please try again.");
       setSubmitted(true);
       clearCart();
-    }).catch(error => setSubmitError(error.message));
+    }).catch(error => setSubmitError(error.message)).finally(()=>{submitting.current=false;setBusy(false)});
   };
 
   if (submitted) {
@@ -107,7 +104,7 @@ function Cart() {
           onChange={handleChange}
           required
         />
-        <button type="submit">Submit Enquiry</button>
+        <button type="submit" disabled={busy}>{busy?"Submitting…":"Submit Enquiry"}</button>
       </form>
     </div>
   );

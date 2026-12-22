@@ -36,9 +36,9 @@ export function productControllers(model) {
     },
     deleteProduct: async (req,res) => {
       try {
-        const p=await model.findByIdAndDelete(req.params.id);
+        const p=await model.findByIdAndUpdate(req.params.id,{availability:false},{new:true,runValidators:true});
         if(!p)return res.status(404).json({message:"Product not found"});
-        res.json({message:"Product deleted"});
+        res.json({message:"Product marked unavailable"});
       }catch{res.status(400).json({message:"Failed to delete product"});}
     }
   };

@@ -7,7 +7,8 @@ import Product from "./models/Product.js";
 import ReferenceProduct from "./models/ReferenceProduct.js";
 import {combinedCatalogue} from "./catalogue/reference.js";
 import authRoutes from "./routes/authRoutes.js";
-import enquiryRoutes from "./routes/enquiryRoutes.js";
+import {enquiryRoutes} from "./routes/enquiryRoutes.js";
+import Enquiry from "./models/Enquiry.js";
 import connectDB from "./config/db.js";
 import { mountImages } from "./routes/imageRoutes.js";
 import { existsSync } from "node:fs";
@@ -20,13 +21,23 @@ import { operationsRoutes } from "./operations/routes.js";
 dotenv.config();
 
 // Existing catalogue, enquiries and admin records remain in MongoDB.
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 16) throw new Error("Configure a strong JWT_SECRET");
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < (process.env.NODE_ENV==="production"?32:16)) throw new Error("Configure a strong JWT_SECRET");
 await connectDB();
 
 const app = express();
+app.disable("x-powered-by");
+app.use((_req,res,next)=>{
+  res.set({"X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"strict-origin-when-cross-origin"});
+  next();
+});
+if(process.env.TRUST_PROXY_HOPS){
+  const hops=Number(process.env.TRUST_PROXY_HOPS);
+  if(!Number.isSafeInteger(hops)||hops<1||hops>5)throw new Error("Invalid TRUST_PROXY_HOPS");
+  app.set("trust proxy",hops);
+}
 
 const origins=(process.env.CLIENT_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173").split(",").map(s=>s.trim());
-app.use(cors({origin:origins}));
+app.use(cors({origin:origins,credentials:true}));
 app.use(express.json({limit:"1mb"}));
 
 app.get("/api", (req, res) => {
@@ -40,7 +51,7 @@ const catalogue=combinedCatalogue(Product,ReferenceProduct,localReferencePreview
 app.use("/api/products", productRoutes(catalogue));
 app.use("/api/supplier-catalogue", supplierRoutes);
 app.use("/api/admin", authRoutes);
-app.use("/api/enquiries", enquiryRoutes);
+app.use("/api/enquiries", enquiryRoutes(Enquiry,catalogue));
 const operations = new WholesaleService(new OperationsStore(resolve(process.env.OPERATIONS_DB || "data/operations.sqlite")));
 app.use("/api/operations", operationsRoutes(operations,catalogue));
 // Optional same-origin deployment: Express serves the built React SPA.

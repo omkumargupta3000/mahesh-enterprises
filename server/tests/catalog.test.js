@@ -15,8 +15,9 @@ test("shop catalogue, protected edits, photo upload, enquiry tracking",async()=>
  process.env.JWT_SECRET="integration-test-only-secret";
  const dir=await mkdtemp(join(tmpdir(),"mahesh-test-"));
  const app=express();app.use(express.json());
- app.use("/api/products",productRoutes(new DemoModel()));
- app.use("/api/enquiries",enquiryRoutes(new DemoModel()));
+ const catalogue=new DemoModel();
+ app.use("/api/products",productRoutes(catalogue));
+ app.use("/api/enquiries",enquiryRoutes(new DemoModel(),catalogue));
  mountImages(app,dir);
  app.use((error,req,res,next)=>res.status(error.status||500).json({message:"Request failed"}));
  const server=app.listen(0,"127.0.0.1");await once(server,"listening");
@@ -39,10 +40,20 @@ test("shop catalogue, protected edits, photo upload, enquiry tracking",async()=>
   assert.equal((await (await fetch(base+"/api/products/"+product._id)).json()).price,50.25);
   assert.equal((await fetch(base+"/api/products/"+product._id,json({...p,image,availability:false},"PUT"))).status,200);
   assert.equal((await (await fetch(base+"/api/products")).json())[0].availability,false);
-  result=await fetch(base+"/api/enquiries",json({name:"Fictitious retailer",phone:"0000000000",items:[{productId:product._id,name:p.name,quantity:5}],status:"Closed"},"POST",false));
+  const enquiry={name:"Fictitious retailer",phone:"9999999999",items:[{productId:product._id,name:"Untrusted name",quantity:5}],status:"Closed"};
+  const submit=body=>fetch(base+"/api/enquiries",json(body,"POST",false));
+  assert.equal((await submit(enquiry)).status,400); // unavailable product
+  assert.equal((await fetch(base+"/api/products/"+product._id,json({...p,image,availability:true},"PUT"))).status,200);
+  assert.equal((await submit({...enquiry,phone:"not-a-phone"})).status,400);
+  assert.equal((await submit({...enquiry,items:[{productId:"missing",quantity:1}]})).status,400);
+  assert.equal((await submit({...enquiry,items:[...enquiry.items,...enquiry.items]})).status,400);
+  result=await submit(enquiry);
   assert.equal(result.status,201);const {id}=await result.json();
   assert.equal((await fetch(base+"/api/enquiries")).status,401);
-  assert.equal((await (await fetch(base+"/api/enquiries",{headers:auth})).json())[0].status,"Pending");
+  const saved=(await (await fetch(base+"/api/enquiries",{headers:auth})).json())[0];
+  assert.equal(saved.status,"Pending");assert.equal(saved.items[0].name,p.name);
+  assert.equal((await fetch(base+"/api/products/"+product._id,{method:"DELETE",headers:auth})).status,200);
+  assert.equal((await (await fetch(base+"/api/products/"+product._id)).json()).availability,false);
   assert.equal((await fetch(base+"/api/enquiries/"+id+"/status",json({status:"Contacted"},"PATCH"))).status,200);
   assert.equal((await (await fetch(base+"/api/enquiries",{headers:auth})).json())[0].status,"Contacted");
  }finally{server.close();await once(server,"close");await rm(dir,{recursive:true,force:true});}

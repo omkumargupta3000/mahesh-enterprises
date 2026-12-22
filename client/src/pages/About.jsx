@@ -9,8 +9,7 @@ function About() {
         wholesale prices.
       </p>
       <p>
-        This website is currently under development and is being built and
-        improved step by step.
+        Browse our catalogue and submit a wholesale enquiry. Our team will confirm availability and pricing directly.
       </p>
     </div>
   );

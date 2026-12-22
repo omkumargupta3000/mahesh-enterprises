@@ -162,3 +162,47 @@ test("wholesale price changes are audited without altering historical invoices o
  assert.throws(()=>service.updateInventory(item.id,{unitPrice:"0",reorderLevel:"1",reason:"Bad"},"admin"),/positive/);
  }finally{store.close()}
 });
+
+test("wrong receipt matching can be corrected with audit, without deleting the verified receipt",()=>{
+ const {store,service,invoice}=setup();
+ try{
+  const inv=invoice();
+  const r=service.recordReceipt({bankRef:"CORRECT-ME",amount:"100",receivedOn:"2026-12-22",invoiceNumber:inv.number},"admin");
+  assert.equal(service.invoiceDetail(inv.id).due_paise,50250);
+  assert.throws(()=>service.unmatchReceipt(r.id,"","admin"),/reason/);
+  assert.equal(service.unmatchReceipt(r.id,"Wrong invoice","admin").invoice_id,null);
+  assert.equal(service.invoiceDetail(inv.id).due_paise,60250);
+  assert.equal(service.summary().unmatched_paise,10000);
+  assert.ok(service.audit().some(a=>a.action==="Receipt matching corrected"));
+  assert.throws(()=>service.unmatchReceipt(r.id,"Repeat","admin"),/already unmatched/);
+  service.reconcile(r.id,inv.id,"admin");
+  assert.equal(service.invoiceDetail(inv.id).due_paise,50250);
+ }finally{store.close()}
+});
+test("a new invoice cannot silently use a different customer with the same phone",()=>{
+ const {store,service,invoice}=setup();
+ try{
+  invoice();
+  assert.throws(()=>invoice({requestKey:"different",enquiryRef:"different",name:"Another shop"}),/different customer/);
+  assert.equal(service.listInventory()[0].qty,15);
+ }finally{store.close()}
+});
+
+test("manual inventory registration checks catalogue identity over HTTP",async()=>{
+ const store=new OperationsStore(),service=new WholesaleService(store);
+ process.env.JWT_SECRET="test-only-secret-for-operations-no-real-data";
+ const app=express();app.use(express.json());
+ app.use("/api/operations",operationsRoutes(service,{findById:async id=>id==="known"?{_id:id,name:"Known product",packSize:"200 ml"}:null}));
+ const server=app.listen(0,"127.0.0.1");
+ try{
+  await new Promise(resolve=>server.once("listening",resolve));
+  const url="http://127.0.0.1:"+server.address().port+"/api/operations/inventory";
+  const headers={Authorization:"Bearer "+jwt.sign({id:"test-admin"},process.env.JWT_SECRET),"Content-Type":"application/json"};
+  const item={sku:"LINKED",name:"Fabricated name",unitPrice:"10",quantity:4,reorderLevel:1};
+  const post=data=>fetch(url,{method:"POST",headers,body:JSON.stringify(data)});
+  assert.equal((await post({...item,catalogId:"unknown"})).status,400);
+  assert.equal(service.listInventory().length,0);
+  const res=await post({...item,catalogId:"known"});
+  assert.equal(res.status,200);assert.equal((await res.json()).name,"Known product · 200 ml");
+ }finally{await new Promise(resolve=>server.close(resolve));store.close()}
+});

@@ -9,7 +9,17 @@ export function operationsRoutes(service,catalogue) {
   const route=fn=>async(req,res)=>{try{res.json(await fn(req));}catch(e){if(e instanceof BusinessError)return res.status(e.status).json({message:e.message});console.error("Operations error:",e.message);res.status(500).json({message:"Unable to complete operation"});}};
   router.get("/summary",route(()=>service.summary()));
   router.get("/inventory",route(()=>service.listInventory()));
-  router.post("/inventory",route(req=>service.addInventory(req.body,req.adminId)));
+  router.post("/inventory",route(async req=>{
+    const input=req.body||{};
+    if(input.catalogId){
+      if(!catalogue)throw new BusinessError("Catalogue unavailable",503);
+      if(typeof input.catalogId!=="string")throw new BusinessError("Invalid catalogue ID");
+      const p=await catalogue.findById(input.catalogId).catch(()=>null);
+      if(!p)throw new BusinessError("Unknown catalogue product");
+      return service.addInventory({...input,name:p.name+(p.packSize?" · "+p.packSize:"")},req.adminId);
+    }
+    return service.addInventory(input,req.adminId);
+  }));
   router.post("/inventory/setup",route(async req=>{
     if(!catalogue)throw new BusinessError("Catalogue setup unavailable",503);
     if(typeof req.body.preview!=="boolean"||!Array.isArray(req.body.rows)||req.body.rows.length>250)throw new BusinessError("Invalid stock setup request");
@@ -36,6 +46,7 @@ export function operationsRoutes(service,catalogue) {
     })};
   }));
   router.post("/receipts/:id/reconcile",route(req=>service.reconcile(req.params.id,req.body.invoiceId,req.adminId)));
+  router.post("/receipts/:id/unmatch",route(req=>service.unmatchReceipt(req.params.id,req.body.reason,req.adminId)));
   router.get("/audit",route(()=>service.audit()));
   return router;
 }

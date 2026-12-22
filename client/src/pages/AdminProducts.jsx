@@ -1,6 +1,6 @@
 import { useState,useEffect } from "react";
 import { Link,useNavigate } from "react-router-dom";
-import { request,productImage,adminApi } from "../lib/api.js";
+import { request,productImage,adminApi,clearAdminSession } from "../lib/api.js";
 
 import {filterCatalogue,brandOf,labelOf} from "../lib/catalogue.js";
 import CatalogueFilters from "../components/CatalogueFilters.jsx";
@@ -16,12 +16,12 @@ export default function AdminProducts(){
  const linked=new Map(inventory.filter(i=>i.catalog_id).map(i=>[i.catalog_id,i]));
  const matching=filterCatalogue(products,filters).filter(p=>stockFilter==="All"||(stockFilter==="Configured"?linked.has(p._id):!linked.has(p._id)));
  const current=Math.min(page,Math.max(1,Math.ceil(matching.length/30)));
- function fail(e){if(e.status===401){localStorage.removeItem("adminToken");navigate("/admin-login");}else setError(e.message);}
+ function fail(e){if(e.status===401){clearAdminSession();navigate("/admin-login");}else setError(e.message);}
  async function load(){
   try{const [p,e,i]=await Promise.all([request("/products"),request("/enquiries",{admin:true}),adminApi("/inventory")]);setProducts(p);setEnquiries(e);setInventory(i);}
   catch(e){fail(e);}
  }
- useEffect(()=>{if(!localStorage.getItem("adminToken"))navigate("/admin-login");else load();},[]);
+ useEffect(()=>{load();},[]);
  function change(e){const {name,value,checked,type}=e.target;setForm(f=>({...f,[name]:type==="checkbox"?checked:value}));}
  function startEdit(p){setEdit(p._id);setFile(null);setFileKey(k=>k+1);setForm({...blank,...Object.fromEntries(Object.keys(blank).map(k=>[k,p[k]??blank[k]])),...(p.referencePhoto?{image:""}:{})});setNotice("");}
  function reset(){setEdit(null);setForm(blank);setFile(null);setFileKey(k=>k+1);}
@@ -45,7 +45,7 @@ export default function AdminProducts(){
  }
  return <main className="admin-page" style={{maxWidth:1200}}>
   <div className="admin-header"><h1>Shop management</h1><Link className="cta-button" to="/admin/operations">Stock, Sales & Payments</Link><Link className="cta-button" to="/admin/supplier-catalogue">Supplier catalogue</Link>
-   <button className="logout-button" onClick={()=>{localStorage.removeItem("adminToken");navigate("/admin-login");}}>Log out</button></div>
+   <button className="logout-button" onClick={async()=>{try{await request("/admin/logout",{admin:true,method:"POST",body:{}});}catch(e){if(e.status!==401){setError("Logout failed. Try again.");return;}}clearAdminSession();navigate("/admin-login");}}>Log out</button></div>
   <section className="shop-stats" aria-label="Shop dashboard">
    {[[products.length,"Products"],[linked.size,"Stock configured"],[enquiries.filter(e=>e.status==="Pending").length,"Pending enquiries"],[enquiries.length,"Total enquiries"]].map(([n,label])=><div key={label}><strong>{n}</strong><span>{label}</span></div>)}
   </section>

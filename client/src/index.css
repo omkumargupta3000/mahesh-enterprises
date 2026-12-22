@@ -412,3 +412,11 @@ h2 {
 .admin-product-table td small{display:block;color:#526170}.stock-unconfigured{color:#946013;font-size:12px;font-weight:700}
 @media(max-width:800px){.catalogue-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.catalogue-search{grid-column:1/-1}.catalogue-page{padding:16px 12px 40px}.admin-header{flex-wrap:wrap;gap:10px}.catalogue-page .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-card{padding:10px}.product-image{height:145px}.product-card h3{font-size:14px}}
 @media(max-width:360px){.catalogue-page .product-grid{grid-template-columns:1fr}.catalogue-controls{grid-template-columns:1fr}}
+
+.product-details-page,.cart-page,.contact-page{width:min(100%,960px);margin:0 auto;padding:24px 16px 48px}
+.product-details-page h1,.cart-page h1{margin-bottom:12px}
+.product-details-page>p{margin:10px 0}
+.product-details-page>.cta-button,.product-details-page>.whatsapp-button,.product-details-page>a{margin:6px 10px 6px 0}
+.cart-page{overflow-x:auto}.cart-page table{min-width:440px}
+.navbar-links{flex-wrap:wrap;gap:10px}.admin-form button:disabled,.add-to-cart-button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){.navbar{padding:14px 16px}.navbar-links{gap:8px}.nav-link{font-size:14px}}

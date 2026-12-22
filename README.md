@@ -3,7 +3,7 @@ Mahesh Enterprises is a wholesaler of cosmetics, toys, stationery, decoration it
 
 ## Features
 - Public catalogue with search/category filters, product detail pages, enquiry cart and WhatsApp enquiry links.
-- Admin login, catalogue CRUD, product photo upload, availability controls, dashboard, and enquiry status (existing MongoDB backend).
+- Admin login with protected cookie session, catalogue create/edit/archive, product photo upload, availability controls, dashboard, and enquiry status (existing MongoDB backend).
 - New inventory registry, stock adjustments, low-stock indicators, and authorized conversion of enquiries to internal wholesale sale records.
 - Atomic inventory deductions, invoice balances, UPI/bank receipt imports, partial payments, idempotent sales and duplicate receipt prevention, manual unmatched payment review and CSV reports.
 - Audit log and stock movement history.
@@ -23,7 +23,7 @@ In a second terminal:
 ```sh
 cd client
 npm ci
-npm run dev
+VITE_DEMO_MODE=1 npm run dev
 ```
 Open http://localhost:5173/ for the public shop, and http://localhost:5173/admin for management. Sign in with **demo / DemoOnly!2027**; select **Stock, Sales & Payments** for back-office operations. This standalone local demo uses fictional, resettable data and does not connect to MongoDB or a bank.
 

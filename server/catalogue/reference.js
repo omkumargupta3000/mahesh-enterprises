@@ -14,8 +14,7 @@ export function combinedCatalogue(products,references,showPreview=false){
   async find(){const [p,r]=await Promise.all([products.find(),references.find().lean()]);return [...p,...r.map(item=>serialize(item,showPreview))];},
   async findById(id){return isRef(id)?serialize(await references.findById(String(id).slice(4)).lean(),showPreview):products.findById(id);},
   async create(data){return products.create(data);},
-  async findByIdAndUpdate(id,data,opts){if(!isRef(id))return products.findByIdAndUpdate(id,data,opts);return serialize(await references.findByIdAndUpdate(String(id).slice(4),data,{...opts,new:true}).lean(),showPreview);},
-  async findByIdAndDelete(id){return isRef(id)?references.findByIdAndDelete(String(id).slice(4)):products.findByIdAndDelete(id);}
+  async findByIdAndUpdate(id,data,opts){if(!isRef(id))return products.findByIdAndUpdate(id,data,opts);return serialize(await references.findByIdAndUpdate(String(id).slice(4),data,{...opts,new:true}).lean(),showPreview);}
  };
 }
 export async function importReferences(model,input){

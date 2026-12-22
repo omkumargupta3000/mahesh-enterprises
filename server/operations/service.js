@@ -55,7 +55,7 @@ export class WholesaleService {
   }
   listInventory(){return this.#store.all("SELECT * FROM inventory ORDER BY name")}
   #inventoryInput(input) {
-    return {sku:str(input.sku,"SKU",50).toUpperCase(),name:str(input.name,"item name",200),
+    return {sku:str(input.sku,"SKU",50).toUpperCase(),name:str(input.name,"item name",265),
       catalogId:str(input.catalogId,"catalog link",80,true),quantity:whole(input.quantity,"opening quantity"),
       reorder:whole(input.reorderLevel,"reorder level"),price:paise(input.unitPrice)};
   }
@@ -118,7 +118,8 @@ export class WholesaleService {
       const total=prepared.reduce((n,l)=>n+l.qty*l.unit,0);
       requireValue(Number.isSafeInteger(total)&&total>0&&total<=999999999999,"Invoice total exceeds supported size");
       this.#store.run("INSERT OR IGNORE INTO customers(name,phone) VALUES (?,?)",name,phone);
-      const customer=this.#store.get("SELECT id FROM customers WHERE phone=?",phone);
+      const customer=this.#store.get("SELECT id,name FROM customers WHERE phone=?",phone);
+      requireValue(customer.name.toLowerCase()===name.toLowerCase(),"This phone is already registered to a different customer. Verify the customer name before issuing the sale.",409);
       const number="ME-"+randomUUID().slice(0,13).toUpperCase();
       const id=Number(this.#store.run("INSERT INTO invoices(number,customer_id,enquiry_ref,request_key,payload_hash,total_paise) VALUES (?,?,?,?,?,?)",number,customer.id,enquiryRef,requestKey,hash,total).lastInsertRowid);
       for(const l of prepared){
@@ -189,6 +190,18 @@ export class WholesaleService {
     return this.#store.transaction(()=>{
       const receipt=this.#store.get("SELECT * FROM receipts WHERE id=?",id);requireValue(receipt,"Receipt not found",404);
       this.#allocate(receipt,new ExplicitMatchPolicy(invoiceId),actor,true);
+      return this.#store.get("SELECT * FROM receipts WHERE id=?",id);
+    });
+  }
+  unmatchReceipt(id,reason,actor){
+    id=whole(id,"receipt ID",1);reason=str(reason,"correction reason",150);
+    return this.#store.transaction(()=>{
+      const receipt=this.#store.get("SELECT * FROM receipts WHERE id=?",id);
+      requireValue(receipt,"Receipt not found",404);
+      requireValue(receipt.invoice_id!=null,"Receipt is already unmatched",409);
+      const invoice=this.#invoice(receipt.invoice_id);
+      this.#store.run("UPDATE receipts SET invoice_id=NULL WHERE id=?",id);
+      this.#audit(actor,"Receipt matching corrected",`${receipt.bank_ref}: removed from ${invoice.number}; ${reason}`);
       return this.#store.get("SELECT * FROM receipts WHERE id=?",id);
     });
   }

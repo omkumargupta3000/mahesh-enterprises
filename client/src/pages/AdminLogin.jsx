@@ -1,4 +1,4 @@
-import { API_BASE } from "../lib/api.js";
+import {request,saveDemoSession} from "../lib/api.js";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -6,26 +6,17 @@ function AdminLogin() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [busy,setBusy]=useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError("");
-
-    fetch(API_BASE + "/api/admin/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Invalid credentials");
-        return res.json();
-      })
-      .then((data) => {
-        localStorage.setItem("adminToken", data.token);
-        navigate("/admin");
-      })
-      .catch(() => setError("Invalid username or password"));
+    if(busy)return;
+    setError("");setBusy(true);
+    request("/admin/login",{method:"POST",body:{username,password}})
+      .then(data=>{saveDemoSession(data);navigate("/admin");})
+      .catch(e=>setError(e.status===429?e.message:"Invalid username or password, or login is unavailable."))
+      .finally(()=>setBusy(false));
   };
 
   return (
@@ -46,7 +37,7 @@ function AdminLogin() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-        <button type="submit">Log In</button>
+        <button type="submit" disabled={busy}>{busy?"Signing in…":"Log In"}</button>
       </form>
       {error && <p className="admin-error">{error}</p>}
     </div>

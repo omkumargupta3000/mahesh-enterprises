@@ -1,8 +1,6 @@
 import mongoose from "mongoose";
 
-// This is the shape of a product in our database.
-// We are not saving anything to MongoDB yet in v0.1,
-// but this model is ready for when we connect the database.
+// Shop-owned catalogue records persisted in MongoDB.
 
 const productSchema = new mongoose.Schema({
   name: {

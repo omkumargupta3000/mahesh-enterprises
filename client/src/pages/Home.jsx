@@ -4,6 +4,7 @@ import { useState,useEffect } from "react";
 import { request } from "../lib/api.js";
 import { Link } from "react-router-dom";
 import { categoryOptions } from "../lib/catalogue.js";
+import {whatsappUrl} from "../lib/shop.js";
 
 const categories = ["Cosmetics", "Toys", "Stationery", "Decoration", "Seasonal"];
 
@@ -55,7 +56,7 @@ function Home() {
         <p>Have a query? Contact us directly on WhatsApp.</p>
         <a
           className="whatsapp-button"
-          href="https://wa.me/917002120568"
+          href={whatsappUrl()}
           target="_blank"
           rel="noreferrer"
         >
