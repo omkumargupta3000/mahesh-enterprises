@@ -1,4 +1,4 @@
-import { API_BASE } from "../lib/api.js";
+import { request } from "../lib/api.js";
 import { useState,useRef } from "react";
 import { useCart } from "../context/CartContext.jsx";
 import { Link } from "react-router-dom";
@@ -22,16 +22,9 @@ function Cart() {
     if(cartItems.length>50){setSubmitError("Submit up to 50 product variants per enquiry.");return;}
     submitting.current=true;setBusy(true);setSubmitError("");
 
-    fetch(API_BASE + "/api/enquiries", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: formData.name,
-        phone: formData.phone,
-        items:cartItems.map(({_id,name,quantity,packSize})=>({productId:_id,name:name+(packSize?" "+packSize:""),quantity})),
-      }),
-    }).then((res) => {
-      if (!res.ok) throw new Error("Unable to submit enquiry. Please try again.");
+    request("/enquiries",{method:"POST",body:{
+      name:formData.name,phone:formData.phone,items:cartItems.map(({_id,quantity})=>({productId:_id,quantity}))
+    }}).then(() => {
       setSubmitted(true);
       clearCart();
     }).catch(error => setSubmitError(error.message)).finally(()=>{submitting.current=false;setBusy(false)});
@@ -65,7 +58,7 @@ function Cart() {
         <thead>
           <tr>
             <th>Product</th>
-            <th>Category</th>
+            <th>Size</th>
             <th>Quantity</th>
             <th>Action</th>
           </tr>
@@ -73,9 +66,9 @@ function Cart() {
         <tbody>
           {cartItems.map((item) => (
             <tr key={item._id}>
-              <td>{item.name}{item.packSize?" · "+item.packSize:""}</td>
-              <td>{item.category}</td>
-              <td><input aria-label={"Quantity for "+item.name} type="number" min="1" max="9999" value={item.quantity} onChange={e=>updateQuantity(item._id,Number(e.target.value))} style={{width:75}} /></td>
+              <td>{item.name}</td>
+              <td>{item.packSize||"Standard"}</td>
+              <td><input aria-label={"Quantity for "+item.name+" "+(item.packSize||"")} type="number" min="1" max="9999" value={item.quantity} onChange={e=>updateQuantity(item._id,Number(e.target.value))} style={{width:75}} /></td>
               <td>
                 <button className="delete-button" onClick={() => removeFromCart(item._id)}>
                   Remove

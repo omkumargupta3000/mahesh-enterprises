@@ -41,3 +41,11 @@ Sourced 191 product/pack variants from public HUL-labelled retailer listings and
 - Stock registration validates linked MongoDB catalogue IDs; repeated customer phone with a conflicting name is rejected before creating a sale. A misallocated verified receipt can be unmatched with an audit reason and then reconciled, without deleting the original bank record.
 - Isolated browser demo: login, catalogue dashboard, stock dashboard and payment reconciliation controls opened; logout returned to login. Real admin login and deployment are still to be tested by the owner. No real customer enquiries, payments or inventory records were created in testing.
 - Test commands: server `npm test`, client `node --test tests/*.test.js` and `npm run build`.
+
+## Grouped products and private stock availability (Dec 22)
+- Real catalogue: 196 preserved pack records displayed as 142 customer product families. 34 families contain multiple packs. Grouping is a view, not destructive database deduplication; known equivalent titles are mapped explicitly, without fuzzy matching distinct fragrances/formulas.
+- Browser verified Dove Hair Fall Rescue Shampoo appears once with 75/180/340 ml choices and one photo. Selected 340 ml ×3 (MRP ₹345) and 75 ml ×2 (MRP ₹60) from the same card; cart contained both distinct lines, five units total. Test cart cleared, no live enquiry submitted.
+- Public API returns Available, Sold out, Not available or Check availability only. The last item sold changes only that pack to Sold out; new stock changes it back. Admin inventory stays protected and retains actual SKU, stock count, wholesale rates, and reorder levels. Unconfigured stock is not falsely claimed available.
+- Admin can add a new pack with the same product name/category and independent stock settings. Actual catalogue currently contains Comfort Pink 220 ml only; no unverified 660 ml MRP or stock was invented.
+- Contact page verified the owner-confirmed address, phone/WhatsApp, email and Wednesday closure.
+- 18 backend and four frontend tests passed, including variant identity, privacy boundaries, sold-out transitions and preserved stock; production build succeeded.

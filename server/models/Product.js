@@ -14,6 +14,8 @@ const productSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  packSize: {type:String,default:""},
+  priceKind: {type:String,enum:["Listed","MRP"],default:"Listed"},
   price: {
     type: Number,
     required: true,

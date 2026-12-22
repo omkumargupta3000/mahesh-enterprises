@@ -58,3 +58,46 @@ test("shop catalogue, protected edits, photo upload, enquiry tracking",async()=>
   assert.equal((await (await fetch(base+"/api/enquiries",{headers:auth})).json())[0].status,"Contacted");
  }finally{server.close();await once(server,"close");await rm(dir,{recursive:true,force:true});}
 });
+
+import {OperationsStore} from "../operations/store.js";
+import {WholesaleService} from "../operations/service.js";
+import {publicCatalogue} from "../catalogue/public.js";
+import {operationsRoutes} from "../operations/routes.js";
+test("public API returns only stock status, private sizes remain independently adjustable",async()=>{
+ process.env.JWT_SECRET="test-only-secret-for-catalogue-variants";
+ const store=new OperationsStore(),service=new WholesaleService(store);
+ const productModel=new DemoModel([
+ {_id:"small",name:"Fictional conditioner",category:"Detergent",packSize:"220 ml",price:62,priceKind:"MRP",qty:999,sku:"PRIVATE"},
+ {_id:"large",name:"Fictional conditioner",category:"Detergent",packSize:"660 ml",price:150,priceKind:"MRP"},
+ {_id:"unknown",name:"Other product",category:"Detergent",packSize:"50 ml",price:10},
+ {_id:"disabled",name:"Unavailable product",category:"Detergent",packSize:"50 ml",price:10,availability:false}
+ ]);
+ const small=service.addInventory({sku:"PRIVATE-S",catalogId:"small",name:"Small",quantity:2,unitPrice:"41",reorderLevel:1},"test");
+ const large=service.addInventory({sku:"PRIVATE-L",catalogId:"large",name:"Large",quantity:0,unitPrice:"99",reorderLevel:1},"test");
+ const app=express();app.use(express.json());
+ app.use("/api/products",productRoutes(productModel,service));
+ app.use("/api/enquiries",enquiryRoutes(new DemoModel(),publicCatalogue(productModel,service)));
+ app.use("/api/operations",operationsRoutes(service,productModel));
+ const server=app.listen(0,"127.0.0.1");await once(server,"listening");
+ const base="http://127.0.0.1:"+server.address().port+"/api";
+ const auth={Authorization:"Bearer "+jwt.sign({id:"test-admin"},process.env.JWT_SECRET),"Content-Type":"application/json"};
+ const view=async()=>await (await fetch(base+"/products")).json();
+ try{
+  const rows=await view();
+  assert.deepEqual(rows.map(x=>x.stockStatus),["available","sold-out","enquire","unavailable"]);
+  for(const p of rows){for(const k of ["qty","sku","unit_paise","reorder_level","catalog_id"])assert.equal(p[k],undefined)}
+  assert.equal((await fetch(base+"/products/admin")).status,401);
+  assert.equal((await fetch(base+"/operations/inventory")).status,401);
+  const privateRows=await (await fetch(base+"/operations/inventory",{headers:auth})).json();
+  assert.equal(privateRows.find(i=>i.id===small.id).qty,2);
+  const enquire=productId=>fetch(base+"/enquiries",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"Test retailer",phone:"9999999999",items:[{productId,quantity:1}]})});
+  assert.equal((await enquire("large")).status,400);
+  assert.equal((await enquire("small")).status,201);
+  service.createInvoice({name:"Test retailer",phone:"9999999999",requestKey:"last-units",lines:[{inventoryId:small.id,quantity:2}]},"test");
+  assert.equal((await view()).find(p=>p._id==="small").stockStatus,"sold-out");
+  service.adjustStock(large.id,{delta:3,reason:"Fictional delivery"},"test");
+  assert.equal((await view()).find(p=>p._id==="large").stockStatus,"available");
+  assert.equal((await enquire("large")).status,201);
+  assert.equal((await (await fetch(base+"/products/small")).json()).stockStatus,"sold-out");
+ }finally{await new Promise(resolve=>server.close(resolve));store.close()}
+});

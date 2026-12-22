@@ -1,14 +1,11 @@
-import {shopPhone,whatsappUrl} from "../lib/shop.js";
-const address=import.meta.env.VITE_SHOP_ADDRESS;
-const email=import.meta.env.VITE_SHOP_EMAIL;
-const hours=import.meta.env.VITE_SHOP_HOURS;
-const phone=shopPhone;
+import {shopPhone,shopAddress,shopEmail,shopHours,whatsappUrl} from "../lib/shop.js";
 export default function Contact(){
- return <div className="contact-page"><h1>Contact Us</h1>
+ return <main className="contact-page"><h1>Contact Us</h1>
  <p>For wholesale orders, product availability and quotations, contact Mahesh Enterprises.</p>
- {address&&<p>Shop address: {address}</p>}
- <p>Phone / WhatsApp: <a href={"tel:"+phone.replace(/\s/g,"")}>{phone}</a></p>
- {email&&<p>Email: <a href={"mailto:"+email}>{email}</a></p>}
- {hours&&<p>Opening hours: {hours}</p>}
- <a className="whatsapp-button" href={whatsappUrl()} target="_blank" rel="noreferrer">Chat on WhatsApp</a></div>;
+ <div className="contact-details">
+ <p><strong>Shop address:</strong> {shopAddress}</p>
+ <p><strong>Phone / WhatsApp:</strong> <a href={"tel:"+shopPhone.replace(/\s/g,"")}>{shopPhone}</a></p>
+ <p><strong>Email:</strong> <a href={"mailto:"+shopEmail}>{shopEmail}</a></p>
+ <p><strong>Opening hours:</strong> {shopHours}</p></div>
+ <a className="whatsapp-button" href={whatsappUrl()} target="_blank" rel="noreferrer">Chat on WhatsApp</a></main>;
 }

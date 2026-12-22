@@ -6,6 +6,7 @@ import {productRoutes} from "./routes/productRoutes.js";
 import Product from "./models/Product.js";
 import ReferenceProduct from "./models/ReferenceProduct.js";
 import {combinedCatalogue} from "./catalogue/reference.js";
+import {publicCatalogue} from "./catalogue/public.js";
 import authRoutes from "./routes/authRoutes.js";
 import {enquiryRoutes} from "./routes/enquiryRoutes.js";
 import Enquiry from "./models/Enquiry.js";
@@ -48,11 +49,11 @@ mountImages(app,process.env.UPLOAD_DIR||"data/uploads");
 const localReferencePreviews=process.env.NODE_ENV!=="production"&&["127.0.0.1","localhost"].includes(process.env.HOST||"127.0.0.1");
 if(localReferencePreviews)app.use("/reference-previews",express.static(resolve("data/reference-previews"),{index:false,dotfiles:"deny",fallthrough:false,setHeaders:res=>res.setHeader("X-Content-Type-Options","nosniff")}));
 const catalogue=combinedCatalogue(Product,ReferenceProduct,localReferencePreviews);
-app.use("/api/products", productRoutes(catalogue));
+const operations = new WholesaleService(new OperationsStore(resolve(process.env.OPERATIONS_DB || "data/operations.sqlite")));
+app.use("/api/products", productRoutes(catalogue,operations));
 app.use("/api/supplier-catalogue", supplierRoutes);
 app.use("/api/admin", authRoutes);
-app.use("/api/enquiries", enquiryRoutes(Enquiry,catalogue));
-const operations = new WholesaleService(new OperationsStore(resolve(process.env.OPERATIONS_DB || "data/operations.sqlite")));
+app.use("/api/enquiries", enquiryRoutes(Enquiry,publicCatalogue(catalogue,operations)));
 app.use("/api/operations", operationsRoutes(operations,catalogue));
 // Optional same-origin deployment: Express serves the built React SPA.
 if(process.env.SERVE_CLIENT==="1"){

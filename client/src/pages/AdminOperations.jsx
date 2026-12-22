@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link,useLocation,useNavigate } from "react-router-dom";
-import { API_BASE,adminApi,clearAdminSession } from "../lib/api.js";
+import { request,adminApi,clearAdminSession } from "../lib/api.js";
 import "./operations.css";
 import {brandOf,labelOf} from "../lib/catalogue.js";
 import {STOCK_HEADER,parseStockSetup} from "../lib/stockSetup.js";
@@ -43,7 +43,7 @@ function AdminOperations(){
   };
   useEffect(()=>{if(initialProduct&&!initialized&&catalog.length&&summary.skus!==undefined){const existing=inventory.find(i=>i.catalog_id===initialProduct);if(existing){choosePricing(String(existing.id));setAdjust(p=>({...p,id:String(existing.id)}));}else chooseProduct(initialProduct);setInitialized(true)}},[initialProduct,initialized,catalog,inventory,summary.skus]);
   const fail=e=>{if(e.status===401){clearAdminSession();navigate("/admin-login");return}setError(e.message||"Unable to load operations");};
-  useEffect(()=>{refresh().catch(fail);fetch(API_BASE+"/api/products").then(r=>r.ok?r.json():[]).then(v=>setCatalog(Array.isArray(v)?v:[])).catch(()=>{});},[]);
+  useEffect(()=>{refresh().catch(fail);request("/products/admin",{admin:true}).then(v=>setCatalog(Array.isArray(v)?v:[])).catch(fail);},[]);
   const work=(fn,message)=>async(e)=>{e?.preventDefault();if(busy)return;setBusy(true);setError("");setFeedback("");try{await fn();setFeedback(message);try{await refresh()}catch(refreshError){fail(refreshError);}}catch(ex){fail(ex)}finally{setBusy(false)}};
   const set=(setter,key)=>(e)=>setter(prev=>({...prev,[key]:e.target.value}));
   const setLine=(index,key,value)=>setInvoice(prev=>({...prev,lines:prev.lines.map((l,i)=>i===index?{...l,[key]:value}:l)}));

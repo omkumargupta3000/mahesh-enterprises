@@ -5,7 +5,7 @@ import { request,productImage,adminApi,clearAdminSession } from "../lib/api.js";
 import {filterCatalogue,brandOf,labelOf} from "../lib/catalogue.js";
 import CatalogueFilters from "../components/CatalogueFilters.jsx";
 
-const blank={name:"",category:"",price:"",description:"",image:"",availability:true};
+const blank={name:"",category:"",packSize:"",priceKind:"MRP",price:"",description:"",image:"",availability:true};
 export default function AdminProducts(){
  const navigate=useNavigate();
  const [products,setProducts]=useState([]), [enquiries,setEnquiries]=useState([]);
@@ -18,12 +18,13 @@ export default function AdminProducts(){
  const current=Math.min(page,Math.max(1,Math.ceil(matching.length/30)));
  function fail(e){if(e.status===401){clearAdminSession();navigate("/admin-login");}else setError(e.message);}
  async function load(){
-  try{const [p,e,i]=await Promise.all([request("/products"),request("/enquiries",{admin:true}),adminApi("/inventory")]);setProducts(p);setEnquiries(e);setInventory(i);}
+  try{const [p,e,i]=await Promise.all([request("/products/admin",{admin:true}),request("/enquiries",{admin:true}),adminApi("/inventory")]);setProducts(p);setEnquiries(e);setInventory(i);}
   catch(e){fail(e);}
  }
  useEffect(()=>{load();},[]);
  function change(e){const {name,value,checked,type}=e.target;setForm(f=>({...f,[name]:type==="checkbox"?checked:value}));}
- function startEdit(p){setEdit(p._id);setFile(null);setFileKey(k=>k+1);setForm({...blank,...Object.fromEntries(Object.keys(blank).map(k=>[k,p[k]??blank[k]])),...(p.referencePhoto?{image:""}:{})});setNotice("");}
+ function startEdit(p){setEdit(p._id);setFile(null);setFileKey(k=>k+1);setForm({...blank,...Object.fromEntries(Object.keys(blank).map(k=>[k,p[k]??blank[k]])),...(p.referencePhoto?{image:""}:{}),priceKind:p.priceKind||"Listed"});setNotice("");}
+ function addSize(p){setEdit(null);setFile(null);setFileKey(k=>k+1);setForm({...blank,name:p.name,category:p.category,description:p.description||"",image:p.referencePhoto?"":p.image||"",priceKind:p.priceKind||"MRP"});setNotice("Enter the new pack size and verified listed price.");window.scrollTo({top:0,behavior:"smooth"});}
  function reset(){setEdit(null);setForm(blank);setFile(null);setFileKey(k=>k+1);}
  async function save(e){
   e.preventDefault(); if(busy)return;
@@ -36,7 +37,7 @@ export default function AdminProducts(){
   }catch(e){fail(e);}finally{setBusy(false);}
  }
  async function archive(p){
-  try{setError("");await request("/products/"+p._id,{admin:true,method:"PUT",body:{...p,...(p.referencePhoto?{image:""}:{}),availability:false}});setNotice("Product marked unavailable");await load();}
+  try{setError("");await request("/products/"+p._id,{admin:true,method:"DELETE"});setNotice("Product marked unavailable");await load();}
   catch(e){fail(e);}
  }
  async function updateStatus(id,status){
@@ -47,14 +48,16 @@ export default function AdminProducts(){
   <div className="admin-header"><h1>Shop management</h1><Link className="cta-button" to="/admin/operations">Stock, Sales & Payments</Link><Link className="cta-button" to="/admin/supplier-catalogue">Supplier catalogue</Link>
    <button className="logout-button" onClick={async()=>{try{await request("/admin/logout",{admin:true,method:"POST",body:{}});}catch(e){if(e.status!==401){setError("Logout failed. Try again.");return;}}clearAdminSession();navigate("/admin-login");}}>Log out</button></div>
   <section className="shop-stats" aria-label="Shop dashboard">
-   {[[products.length,"Products"],[linked.size,"Stock configured"],[enquiries.filter(e=>e.status==="Pending").length,"Pending enquiries"],[enquiries.length,"Total enquiries"]].map(([n,label])=><div key={label}><strong>{n}</strong><span>{label}</span></div>)}
+   {[[products.length,"Pack variants"],[linked.size,"Stock configured"],[enquiries.filter(e=>e.status==="Pending").length,"Pending enquiries"],[enquiries.length,"Total enquiries"]].map(([n,label])=><div key={label}><strong>{n}</strong><span>{label}</span></div>)}
   </section>
   {error && <p role="alert" className="shop-error">{error}</p>}{notice&&<p role="status">{notice}</p>}
   <h2>{edit?"Edit product":"Add a product"}</h2>
   <form className="shop-product-form" onSubmit={save}>
    <label>Name<input required maxLength={160} name="name" value={form.name} onChange={change}/></label>
    <label>Category<input required maxLength={80} name="category" value={form.category} onChange={change}/></label>
-   <label>{edit&&products.find(p=>p._id===edit)?.priceKind==="MRP"?"Listed MRP (₹)":"Listed price (₹)"}<input required type="number" min="0" step=".01" name="price" value={form.price} onChange={change}/></label>
+   <label>Pack size (e.g. 220 ml)<input name="packSize" maxLength={80} value={form.packSize} onChange={change} readOnly={!!edit&&String(edit).startsWith("ref-")}/></label>
+   <label>Price type<select name="priceKind" value={form.priceKind} onChange={change} disabled={!!edit&&String(edit).startsWith("ref-")}><option value="MRP">MRP (reference)</option><option value="Listed">Listed price</option></select></label>
+   <label>{form.priceKind==="MRP"?"Listed MRP (₹)":"Listed price (₹)"}<input required type="number" min="0" step=".01" name="price" value={form.price} onChange={change}/></label>
    <label>Description<textarea maxLength={2000} name="description" value={form.description} onChange={change}/></label>
    <label>Product image<input key={fileKey} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files[0]; if(f&&f.size>5*1024*1024){setError("Select a photo smaller than 5 MB");e.target.value="";setFile(null);}else{setError("");setFile(f||null);}}}/><small>JPEG, PNG or WebP, up to 5 MB.</small></label>
    <label>Existing image URL/path (optional)<input name="image" value={form.image} onChange={change}/></label>
@@ -66,7 +69,7 @@ export default function AdminProducts(){
   <div className="catalogue-results"><p>{matching.length} variants · Page {current} of {Math.max(1,Math.ceil(matching.length/30))}</p><label>Stock setup <select value={stockFilter} onChange={e=>{setStockFilter(e.target.value);setPage(1)}}>{["All","Configured","Not configured"].map(v=><option key={v}>{v}</option>)}</select></label></div>
   <p>MRP is not the wholesale selling price. Configure stock and your actual wholesale price separately.</p>
   <div className="shop-table"><table className="admin-table admin-product-table"><thead><tr><th>Photo</th><th>Product / brand</th><th>Category</th><th>Listed price</th><th>Stock / wholesale</th><th>Action</th></tr></thead>
-   <tbody>{matching.slice((current-1)*30,current*30).map(p=><tr key={p._id}><td><img width="48" height="48" style={{objectFit:"contain"}} src={productImage(p.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt=""/></td><td>{labelOf(p)}<small>{brandOf(p)}</small></td><td>{p.category}</td><td>{p.priceKind==="MRP"?"MRP ":""}₹{p.price}{p.packSize&&<small> · {p.packSize}</small>}</td><td>{linked.has(p._id)?<>{linked.get(p._id).qty} units<small>₹{(linked.get(p._id).unit_paise/100).toFixed(2)} wholesale</small></>:<span className="stock-unconfigured">Not configured</span>}</td><td><Link to="/admin/operations" state={{catalogProduct:p._id}}>{linked.has(p._id)?"Manage stock":"Set stock & price"}</Link> <button onClick={()=>{startEdit(p);window.scrollTo({top:0,behavior:"smooth"})}}>Edit</button>{p.availability!==false&&<button onClick={()=>archive(p)}>Mark unavailable</button>}</td></tr>)}</tbody></table></div>
+   <tbody>{matching.slice((current-1)*30,current*30).map(p=><tr key={p._id}><td><img width="48" height="48" style={{objectFit:"contain"}} src={productImage(p.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt=""/></td><td>{labelOf(p)}<small>{brandOf(p)}</small></td><td>{p.category}</td><td>{p.priceKind==="MRP"?"MRP ":""}₹{p.price}{p.availability===false&&<small>Unavailable (manual)</small>}</td><td>{linked.has(p._id)?<>{linked.get(p._id).qty} units<small>₹{(linked.get(p._id).unit_paise/100).toFixed(2)} wholesale</small></>:<span className="stock-unconfigured">Not configured</span>}</td><td><Link to="/admin/operations" state={{catalogProduct:p._id}}>{linked.has(p._id)?"Manage stock":"Set stock & price"}</Link> <button onClick={()=>{startEdit(p);window.scrollTo({top:0,behavior:"smooth"})}}>Edit</button> <button onClick={()=>addSize(p)}>Add size</button>{p.availability!==false&&<button onClick={()=>archive(p)}>Mark unavailable</button>}</td></tr>)}</tbody></table></div>
   <nav className="catalogue-pagination"><button disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button><span>{current} / {Math.max(1,Math.ceil(matching.length/30))}</span><button disabled={current*30>=matching.length} onClick={()=>setPage(current+1)}>Next</button></nav>
   <h2>Customer enquiries</h2>
   <label>Status <select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}>{["All","Pending","Contacted","Closed"].map(x=><option key={x}>{x}</option>)}</select></label>

@@ -2,7 +2,7 @@
 Mahesh Enterprises is a wholesaler of cosmetics, toys, stationery, decoration items and general products. This student/business project combines an enquiry-focused MERN catalogue with an admin-only SQL operations workspace.
 
 ## Features
-- Public catalogue with search/category filters, product detail pages, enquiry cart and WhatsApp enquiry links.
+- Public catalogue with search/category/brand filters, one product card with independent size and quantity selection, availability-only labels, enquiry cart and WhatsApp enquiry links.
 - Admin login with protected cookie session, catalogue create/edit/archive, product photo upload, availability controls, dashboard, and enquiry status (existing MongoDB backend).
 - New inventory registry, stock adjustments, low-stock indicators, and authorized conversion of enquiries to internal wholesale sale records.
 - Atomic inventory deductions, invoice balances, UPI/bank receipt imports, partial payments, idempotent sales and duplicate receipt prevention, manual unmatched payment review and CSV reports.

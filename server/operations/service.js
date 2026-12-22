@@ -54,6 +54,9 @@ export class WholesaleService {
     this.#store.run("INSERT INTO stock_movements(inventory_id,delta,reason,actor,invoice_id) VALUES (?,?,?,?,?)",id,delta,reason,actor,invoiceId);
   }
   listInventory(){return this.#store.all("SELECT * FROM inventory ORDER BY name")}
+  catalogueAvailability(){
+    return new Map(this.#store.all("SELECT catalog_id, CASE WHEN qty>0 THEN 'available' ELSE 'sold-out' END AS status FROM inventory WHERE catalog_id IS NOT NULL").map(r=>[r.catalog_id,r.status]));
+  }
   #inventoryInput(input) {
     return {sku:str(input.sku,"SKU",50).toUpperCase(),name:str(input.name,"item name",265),
       catalogId:str(input.catalogId,"catalog link",80,true),quantity:whole(input.quantity,"opening quantity"),

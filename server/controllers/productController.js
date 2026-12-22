@@ -1,15 +1,16 @@
 import Product from "../models/Product.js";
 export function validatedProduct(body) {
-  const { name, category, price, description="", image="", availability=true } = body || {};
+  const { name, category, price, packSize="", priceKind="Listed", description="", image="", availability=true } = body || {};
   if (typeof name!=="string" || !name.trim() || name.length>160 ||
       typeof category!=="string" || !category.trim() || category.length>80 ||
+      typeof packSize!=="string" || packSize.length>80 || !["Listed","MRP"].includes(priceKind) ||
       (typeof price!=="number" && typeof price!=="string") || String(price).trim()==="" ||
       !Number.isFinite(Number(price)) || Number(price)<0 || Number(price)>1e8 ||
       typeof description!=="string" || description.length>2000 ||
       typeof image!=="string" || image.length>1000 ||
       (image && !/^\/(?:images|uploads)\/[\w .-]+$/.test(image) && !/^https:\/\//.test(image)) ||
       typeof availability!=="boolean") throw new Error("Invalid product details");
-  return {name:name.trim(),category:category.trim(),price:Number(price),description:description.trim(),image,availability};
+  return {name:name.trim(),category:category.trim(),price:Number(price),packSize:packSize.trim(),priceKind,description:description.trim(),image,availability};
 }
 export function productControllers(model) {
   return {
@@ -29,7 +30,12 @@ export function productControllers(model) {
     },
     updateProduct: async (req,res) => {
       try {
-        const p=await model.findByIdAndUpdate(req.params.id,validatedProduct(req.body),{new:true,runValidators:true});
+        const data=validatedProduct(req.body);
+        const old=await model.findById(req.params.id);
+        if(!old)return res.status(404).json({message:"Product not found"});
+        // Preserve source identity for reference variants; regular products can be edited.
+        if(String(req.params.id).startsWith("ref-")){data.packSize=old.packSize;data.priceKind="MRP";}
+        const p=await model.findByIdAndUpdate(req.params.id,data,{new:true,runValidators:true});
         if(!p)return res.status(404).json({message:"Product not found"});
         res.json(p);
       } catch {res.status(400).json({message:"Invalid product details or unable to save."});}

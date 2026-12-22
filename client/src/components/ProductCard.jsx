@@ -1,28 +1,24 @@
-import { productImage } from "../lib/api.js";
-import { Link } from "react-router-dom";
-import { useCart } from "../context/CartContext.jsx";
-
-function ProductCard({ product }) {
-  const { addToCart } = useCart();
-
-  const handleAddToCart = (e) => {
-    e.preventDefault();
-    addToCart(product);
-  };
-
-  return (
-    <div className="product-card">
-      <Link to={`/products/${product._id}`} className="product-card-link">
-        <img loading="lazy" src={productImage(product.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt={product.name} className="product-image" />
-        {product.referencePhoto&&<small className="mrp-note">Reference photo · local review</small>}<h3>{product.name}</h3>
-        <p className="product-category">{product.category}{product.packSize?" · "+product.packSize:""}</p>
-        <p className="product-price">{product.priceKind==="MRP"?"MRP ":""}₹{product.price}</p>{product.enquiryOnly&&<small className="mrp-note">Enquire for availability and wholesale price</small>}
-      </Link>
-      <button disabled={product.availability===false} className="add-to-cart-button" onClick={handleAddToCart}>
-        {product.availability===false?"Currently unavailable":product.enquiryOnly?"Add to enquiry":"Add to Cart"}
-      </button>
-    </div>
-  );
+import {useState,useEffect} from "react";
+import {productImage} from "../lib/api.js";
+import {Link} from "react-router-dom";
+import {useCart} from "../context/CartContext.jsx";
+import {selectedVariant,canEnquire,quantityValid} from "../lib/variants.js";
+import VariantFields from "./VariantFields.jsx";
+export default function ProductCard({group}){
+ const {addToCart}=useCart();
+ const [id,setId]=useState(group.preferredId),[quantity,setQuantity]=useState("1"),[added,setAdded]=useState("");
+ useEffect(()=>{setId(group.preferredId);setQuantity("1");setAdded("");},[group.preferredId]);
+ const variant=selectedVariant(group,id);
+ const changeSize=value=>{setId(value);setQuantity("1");setAdded("");};
+ return <article className="product-card">
+   <Link to={"/products/"+variant._id} className="product-card-link">
+    <img loading="lazy" src={productImage(group.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt={group.title} className="product-image"/>
+    {group.referencePhoto&&<small className="mrp-note">Reference photo · local review</small>}
+    <h3>{group.title}</h3><p className="product-category">{group.category}</p>
+   </Link>
+   <VariantFields group={group} variant={variant} onSelect={changeSize} quantity={quantity} onQuantity={v=>{setQuantity(v);setAdded("");}}/>
+   {variant.enquiryOnly&&<small className="mrp-note">Wholesale price on enquiry</small>}
+   <button type="button" className="add-to-cart-button" disabled={!canEnquire(variant)||!quantityValid(quantity)} onClick={()=>{addToCart({...variant,name:group.title,image:group.image},Number(quantity));setAdded("Added to cart");}}>{!canEnquire(variant)?"Unavailable": "Add to cart"}</button>
+   <small role="status" className="cart-feedback">{added}</small>
+ </article>
 }
-
-export default ProductCard;

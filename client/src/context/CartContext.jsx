@@ -6,17 +6,18 @@ export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(()=>{try{return JSON.parse(localStorage.getItem("mahesh-cart")||"[]").filter(p=>p._id&&Number.isInteger(p.quantity)&&p.quantity>0);}catch{return []}});
   useEffect(()=>{localStorage.setItem("mahesh-cart",JSON.stringify(cartItems));},[cartItems]);
 
-  const addToCart = (product) => {
+  const addToCart = (product,quantity=1) => {
+    if(!Number.isInteger(quantity)||quantity<1||quantity>9999||product.availability===false)return;
     setCartItems((prevItems) => {
       const existingItem = prevItems.find((item) => item._id === product._id);
 
       if (existingItem) {
         return prevItems.map((item) =>
-          item._id === product._id ? { ...item, quantity: Math.min(9999,item.quantity + 1) } : item
+          item._id === product._id ? { ...item, quantity: Math.min(9999,item.quantity + quantity) } : item
         );
       }
 
-      return [...prevItems, { ...product, quantity: 1 }];
+      return [...prevItems, {_id:product._id,name:product.name,category:product.category,packSize:product.packSize||"",image:product.image||"",price:product.price,priceKind:product.priceKind,quantity}];
     });
   };
 

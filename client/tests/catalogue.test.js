@@ -16,3 +16,26 @@ test("stock spreadsheet parser skips blank rows and rejects incomplete ones",()=
  assert.throws(()=>parseStockSetup(head+"a,Dove,180 ml,189,SKU-1,150,,4"),/Complete/);
  assert.throws(()=>parseStockSetup(head+"a,Dove,180 ml,189,,,,"),/Fill/);
 });
+
+import {groupCatalogue,selectedVariant,canEnquire,statusLabel,quantityValid} from "../src/lib/variants.js";
+test("same product sizes share one photo but retain distinct ids and prices",()=>{
+ const products=[
+  {_id:"small",name:"Comfort Fabric Conditioner Pink",category:"Detergent",packSize:"220 ml",price:62,stockStatus:"available",image:"/reference-previews/220.jpg",referencePhoto:true},
+  {_id:"large",name:"Comfort Fabric Conditioner Pink",category:"Detergent",packSize:"660 ml",price:150,stockStatus:"sold-out",availability:false,image:"/uploads/verified.jpg"},
+  {_id:"blue",name:"Comfort Fabric Conditioner Blue",category:"Detergent",packSize:"220 ml",price:62}
+ ];
+ const groups=groupCatalogue(products);assert.equal(groups.length,2);
+ const group=groups[0];assert.deepEqual(group.variants.map(p=>p._id),["small","large"]);
+ assert.equal(group.image,"/uploads/verified.jpg");assert.equal(group.referencePhoto,false);
+ assert.equal(selectedVariant(group,"large").price,150);
+ assert.equal(statusLabel(selectedVariant(group,"large")),"Sold out");assert.equal(canEnquire(selectedVariant(group,"large")),false);
+ assert.equal(canEnquire(selectedVariant(group,"small")),true);
+ const matched=groupCatalogue(products,filterCatalogue(products,{search:"comfort 660"}));
+ assert.equal(matched.length,1);assert.equal(matched[0].preferredId,"large");assert.equal(matched[0].variants.length,2);
+ assert.equal(quantityValid("12"),true);assert.equal(quantityValid("0"),false);assert.equal(quantityValid("3.5"),false);
+});
+test("explicit title aliases group equivalent packs without merging formulas or unrelated sizes",()=>{
+ const p=(id,name,packSize)=>({_id:id,name,category:"Hair Care",packSize,price:100});
+ const groups=groupCatalogue([p("1","Dove Daily Shine Shampoo","75 ml"),p("2","Dove Daily Shine Therapy Shampoo","180 ml"),p("3","Dove Daily Shine Therapy Conditioner","180 ml"),p("4","Dove Daily Shine Shampoo","")]);
+ assert.equal(groups.length,3);assert.equal(groups[0].variants.length,2);
+});

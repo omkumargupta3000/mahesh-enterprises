@@ -4,6 +4,7 @@ import { useState,useEffect } from "react";
 import { request } from "../lib/api.js";
 import { Link } from "react-router-dom";
 import { categoryOptions } from "../lib/catalogue.js";
+import {groupCatalogue,canEnquire} from "../lib/variants.js";
 import {whatsappUrl} from "../lib/shop.js";
 
 const categories = ["Cosmetics", "Toys", "Stationery", "Decoration", "Seasonal"];
@@ -12,7 +13,7 @@ function Home() {
   const [featuredProducts,setFeatured]=useState([]);
   const [actualCategories,setActualCategories]=useState(categories);
   const [loadError,setLoadError]=useState(false);
-  useEffect(()=>{request("/products").then(items=>(setFeatured(items.filter(p=>p.availability!==false&&p.image).slice(0,3)),setActualCategories(categoryOptions(items)))).catch(()=>setLoadError(true));},[]);
+  useEffect(()=>{request("/products").then(items=>(setFeatured(groupCatalogue(items).filter(g=>g.image&&g.variants.some(canEnquire)).slice(0,3)),setActualCategories(categoryOptions(items)))).catch(()=>setLoadError(true));},[]);
 
   return (
     <div className="home">
@@ -46,7 +47,7 @@ function Home() {
         {loadError && <p>Catalogue temporarily unavailable. Please contact us on WhatsApp.</p>}
         <div className="product-grid">
           {featuredProducts.map((product) => (
-            <ProductCard key={product._id} product={product} />
+            <ProductCard key={product.key} group={product} />
           ))}
         </div>
       </section>
