@@ -7,14 +7,14 @@ export function toReference(row){
  return {name,category,packSize,price,key,description:"",image:"",availability:true,sourceUrl:row.sourceUrl||"",sourceLabel:row.sourceLabel||"",observedAt:"2026-12-22"};
 }
 const isRef=id=>String(id).startsWith("ref-");
-const serialize=r=>r?{...r,_id:"ref-"+String(r._id),priceKind:"MRP",enquiryOnly:true}:null;
+const serialize=(r,showPreview)=>{if(!r)return null;const {previewImage,previewSource,...safe}=r;const canPreview=!!showPreview&&!r.image&&!!previewImage;return {...safe,_id:"ref-"+String(r._id),priceKind:"MRP",enquiryOnly:true,...(canPreview?{image:previewImage,referencePhoto:true}:{})};};
 // Public catalogue reads both collections. Admin edits keep reference price semantics and provenance.
-export function combinedCatalogue(products,references){
+export function combinedCatalogue(products,references,showPreview=false){
  return {
-  async find(){const [p,r]=await Promise.all([products.find(),references.find().lean()]);return [...p,...r.map(serialize)];},
-  async findById(id){return isRef(id)?serialize(await references.findById(String(id).slice(4)).lean()):products.findById(id);},
+  async find(){const [p,r]=await Promise.all([products.find(),references.find().lean()]);return [...p,...r.map(item=>serialize(item,showPreview))];},
+  async findById(id){return isRef(id)?serialize(await references.findById(String(id).slice(4)).lean(),showPreview):products.findById(id);},
   async create(data){return products.create(data);},
-  async findByIdAndUpdate(id,data,opts){if(!isRef(id))return products.findByIdAndUpdate(id,data,opts);return serialize(await references.findByIdAndUpdate(String(id).slice(4),data,{...opts,new:true}).lean());},
+  async findByIdAndUpdate(id,data,opts){if(!isRef(id))return products.findByIdAndUpdate(id,data,opts);return serialize(await references.findByIdAndUpdate(String(id).slice(4),data,{...opts,new:true}).lean(),showPreview);},
   async findByIdAndDelete(id){return isRef(id)?references.findByIdAndDelete(String(id).slice(4)):products.findByIdAndDelete(id);}
  };
 }

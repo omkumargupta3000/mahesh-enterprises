@@ -14,7 +14,7 @@ function ProductCard({ product }) {
     <div className="product-card">
       <Link to={`/products/${product._id}`} className="product-card-link">
         <img src={productImage(product.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt={product.name} className="product-image" />
-        <h3>{product.name}</h3>
+        {product.referencePhoto&&<small className="mrp-note">Reference photo · local review</small>}<h3>{product.name}</h3>
         <p className="product-category">{product.category}{product.packSize?" · "+product.packSize:""}</p>
         <p className="product-price">{product.priceKind==="MRP"?"MRP ":""}₹{product.price}</p>{product.enquiryOnly&&<small className="mrp-note">Enquire for availability and wholesale price</small>}
       </Link>

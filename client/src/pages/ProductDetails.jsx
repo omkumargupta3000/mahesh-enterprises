@@ -57,7 +57,7 @@ function ProductDetails() {
   return (
     <div className="product-details-page">
       <img src={productImage(product.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt={product.name} className="product-details-image" />
-      <h1>{product.name}</h1>
+      {product.referencePhoto&&<p className="mrp-note">Reference photo for local review only; final image pending.</p>}<h1>{product.name}</h1>
       <p className="product-category">{product.category}{product.packSize?" · "+product.packSize:""}</p>
       <p className="product-price">{product.priceKind==="MRP"?"MRP ":""}₹{product.price}</p>{product.enquiryOnly&&<p>Reference MRP only. Final price and actual availability are confirmed by Mahesh Enterprises. MRP may vary with product batch.</p>}
       {product.description && <p>{product.description}</p>}

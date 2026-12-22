@@ -34,7 +34,9 @@ app.get("/api", (req, res) => {
 });
 
 mountImages(app,process.env.UPLOAD_DIR||"data/uploads");
-app.use("/api/products", productRoutes(combinedCatalogue(Product,ReferenceProduct)));
+const localReferencePreviews=process.env.NODE_ENV!=="production"&&["127.0.0.1","localhost"].includes(process.env.HOST||"127.0.0.1");
+if(localReferencePreviews)app.use("/reference-previews",express.static(resolve("data/reference-previews"),{index:false,dotfiles:"deny",fallthrough:false,setHeaders:res=>res.setHeader("X-Content-Type-Options","nosniff")}));
+app.use("/api/products", productRoutes(combinedCatalogue(Product,ReferenceProduct,localReferencePreviews)));
 app.use("/api/supplier-catalogue", supplierRoutes);
 app.use("/api/admin", authRoutes);
 app.use("/api/enquiries", enquiryRoutes);

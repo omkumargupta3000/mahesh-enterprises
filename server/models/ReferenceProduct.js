@@ -4,7 +4,7 @@ const schema=new mongoose.Schema({
  key:{type:String,required:true,unique:true},
  name:{type:String,required:true},category:{type:String,required:true},
  packSize:{type:String,required:true},price:{type:Number,required:true,min:0},
- image:{type:String,default:""},description:{type:String,default:""},
+ image:{type:String,default:""},previewImage:{type:String,default:""},previewSource:{type:String,default:""},description:{type:String,default:""},
  availability:{type:Boolean,default:true}, // available for ENQUIRIES, not physical stock
  sourceUrl:{type:String,default:""},sourceLabel:String,observedAt:String
 },{timestamps:true});

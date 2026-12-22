@@ -16,7 +16,7 @@ export default function AdminProducts(){
  }
  useEffect(()=>{if(!localStorage.getItem("adminToken"))navigate("/admin-login");else load();},[]);
  function change(e){const {name,value,checked,type}=e.target;setForm(f=>({...f,[name]:type==="checkbox"?checked:value}));}
- function startEdit(p){setEdit(p._id);setFile(null);setFileKey(k=>k+1);setForm({...blank,...Object.fromEntries(Object.keys(blank).map(k=>[k,p[k]??blank[k]]))});setNotice("");}
+ function startEdit(p){setEdit(p._id);setFile(null);setFileKey(k=>k+1);setForm({...blank,...Object.fromEntries(Object.keys(blank).map(k=>[k,p[k]??blank[k]])),...(p.referencePhoto?{image:""}:{})});setNotice("");}
  function reset(){setEdit(null);setForm(blank);setFile(null);setFileKey(k=>k+1);}
  async function save(e){
   e.preventDefault(); if(busy)return;
@@ -29,7 +29,7 @@ export default function AdminProducts(){
   }catch(e){fail(e);}finally{setBusy(false);}
  }
  async function archive(p){
-  try{setError("");await request("/products/"+p._id,{admin:true,method:"PUT",body:{...p,availability:false}});setNotice("Product marked unavailable");await load();}
+  try{setError("");await request("/products/"+p._id,{admin:true,method:"PUT",body:{...p,...(p.referencePhoto?{image:""}:{}),availability:false}});setNotice("Product marked unavailable");await load();}
   catch(e){fail(e);}
  }
  async function updateStatus(id,status){
