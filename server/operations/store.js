@@ -46,6 +46,8 @@ export class OperationsStore {
         id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       ) STRICT;
       CREATE INDEX IF NOT EXISTS invoice_customer ON invoices(customer_id);
+      CREATE INDEX IF NOT EXISTS invoice_report_date ON invoices(status,created_at);
+      CREATE INDEX IF NOT EXISTS receipt_report_date ON receipts(received_on);
       CREATE INDEX IF NOT EXISTS invoice_line_fk ON invoice_lines(invoice_id);
       CREATE INDEX IF NOT EXISTS receipt_invoice ON receipts(invoice_id);
       CREATE INDEX IF NOT EXISTS stock_item_history ON stock_movements(inventory_id,id);

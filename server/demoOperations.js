@@ -26,7 +26,7 @@ const toy=service.addInventory({sku:"DEMO-T01",catalogId:"demo-toy",name:"Demo t
 service.addInventory({sku:"DEMO-WASH-220",catalogId:"demo-wash-220",name:"Demo fabric conditioner · 220 ml",unitPrice:"50",quantity:12,reorderLevel:3},actor);
 service.addInventory({sku:"DEMO-WASH-660",catalogId:"demo-wash-660",name:"Demo fabric conditioner · 660 ml",unitPrice:"120",quantity:0,reorderLevel:3},actor);
 const inv=service.createInvoice({name:"Sample Retailer",phone:"9999999999",enquiryRef:"demo-enquiry-1",requestKey:"seed-order",lines:[{inventoryId:stationery.id,quantity:10},{inventoryId:toy.id,quantity:4}]},actor);
-service.recordReceipt({bankRef:"DEMO-UPI-001",amount:"1000",receivedOn:new Date().toISOString().slice(0,10),invoiceNumber:inv.number},actor);
+service.recordReceipt({bankRef:"DEMO-UPI-001",amount:"1000",receivedOn:new Date(Date.now()+19800000).toISOString().slice(0,10),invoiceNumber:inv.number},actor);
 
 const app=express();
 app.use(cors({origin:["http://localhost:5173","http://127.0.0.1:5173"]}));

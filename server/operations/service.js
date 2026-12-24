@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-export class BusinessError extends Error {
-  constructor(message, status=400) { super(message); this.status=status; }
-}
+import { BusinessError } from "./errors.js";
+import { salesReport, retailerBalances } from "./reports.js";
+export { BusinessError };
 const requireValue=(cond,msg,status)=>{if(!cond)throw new BusinessError(msg,status)};
 function str(value,label,max=100,optional=false) {
   if(optional && (value==null || value==="")) return null;
@@ -85,7 +85,7 @@ export class WholesaleService {
     return this.#store.transaction(()=>{
       const item=this.#item(id);requireValue(item,"Item not found",404);
       this.#store.run("UPDATE inventory SET unit_paise=?,reorder_level=? WHERE id=?",price,reorder,id);
-      this.#audit(actor,"Inventory pricing updated",`${item.sku}: price ${item.unit_paise} → ${price}; reorder ${item.reorder_level} → ${reorder}; ${reason}`);
+      this.#audit(actor,"Inventory pricing updated",`${item.sku}: price ${item.unit_paise==null?"not set":"₹"+(item.unit_paise/100).toFixed(2)} → ₹${(price/100).toFixed(2)}; reorder ${item.reorder_level} → ${reorder}; ${reason}`);
       return this.#item(id);
     });
   }
@@ -214,6 +214,8 @@ export class WholesaleService {
   listReceipts(){return this.#store.all("SELECT r.*,i.number AS invoice_number FROM receipts r LEFT JOIN invoices i ON i.id=r.invoice_id ORDER BY r.id DESC LIMIT 500")}
   audit(){return this.#store.all("SELECT * FROM audit ORDER BY id DESC LIMIT 100")}
   stockHistory(){return this.#store.all("SELECT s.*,i.sku,i.name FROM stock_movements s JOIN inventory i ON i.id=s.inventory_id ORDER BY s.id DESC LIMIT 100")}
+  salesReport(from,to){return salesReport(this.#store,from,to)}
+  retailerBalances(){return retailerBalances(this.#store)}
   summary(){
     // Aggregate in SQL over ALL records rather than the bounded recent lists.
     const stock=this.#store.get("SELECT COUNT(*) AS skus,COALESCE(SUM(qty),0) AS units,COALESCE(SUM(CASE WHEN qty<=reorder_level THEN 1 ELSE 0 END),0) AS low_stock FROM inventory");

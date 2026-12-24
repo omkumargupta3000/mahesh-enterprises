@@ -1,3 +1,4 @@
+import {formatRupees} from "../lib/money.js";
 import {useState,useEffect} from "react";
 import {Link,useNavigate} from "react-router-dom";
 import {request,clearAdminSession} from "../lib/api.js";
@@ -17,6 +18,6 @@ export default function SupplierCatalogue(){
  <button disabled={busy||!csv.trim()} onClick={()=>action("preview")}>Validate and preview</button>
  {preview&&<section><p>{preview.valid.length} valid rows; {preview.errors.length} errors.</p>{preview.errors.map(e=><p className="shop-error" key={e.row}>Row {e.row}: {e.message}</p>)}{preview.valid.slice(0,10).map(v=><p key={v.key}>{v.name} — {v.pack} — {v.category}</p>)}<button disabled={busy||!!preview.errors.length} onClick={()=>action("import")}>Save private drafts</button></section>}
  {message&&<p role="status">{message}</p>}{error&&<p role="alert" className="shop-error">{error}</p>}
- <h2>Private supplier drafts ({drafts.length})</h2><div className="shop-table"><table className="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Pack</th><th>MRP</th><th>Source</th><th>Status</th></tr></thead><tbody>{drafts.map(d=><tr key={d.key}><td>{d.name}</td><td>{d.category}</td><td>{d.pack}</td><td>{d.mrp==null?"—":"₹"+d.mrp}</td><td>{d.source}</td><td>{d.status}</td></tr>)}</tbody></table></div>
+ <h2>Private supplier drafts ({drafts.length})</h2><div className="shop-table"><table className="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Pack</th><th>MRP</th><th>Source</th><th>Status</th></tr></thead><tbody>{drafts.map(d=><tr key={d.key}><td>{d.name}</td><td>{d.category}</td><td>{d.pack}</td><td>{d.mrp==null?"—":formatRupees(d.mrp)}</td><td>{d.source}</td><td>{d.status}</td></tr>)}</tbody></table></div>
  </main>;
 }

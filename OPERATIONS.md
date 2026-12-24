@@ -105,3 +105,29 @@ Discuss how you built, tested and understand this work; disclose AI assistance i
 ## Verification
 
 Run from server: npm test. Run from client: npm run build. The automated tests use isolated in-memory or temporary SQLite databases, including an Express HTTP integration test. Existing live MongoDB was not accessed. Browser interaction with the live deployment was not tested.
+
+## Business reports (admin only)
+
+Open **Admin → Wholesale operations → Business reports**. Reports do not change stock,
+invoices or payments. They work on the existing SQLite store and need no additional
+credentials or services.
+
+- Choose Today, This month, or an inclusive date range (up to 366 days). The
+  turnover report groups confirmed, non-void sales by India business date.
+  Recorded receipts are grouped by their verified payment dates, even when they
+  pay an older invoice. Matched and unmatched receipts remain separate.
+- Retailer balances are all-time current amounts, independent of the date range.
+  Search names or phone numbers, show only retailers with outstanding balances,
+  and export the displayed rows. Unmatched receipts do not reduce any balance.
+- The reorder watchlist includes configured SKUs with stock at or below their
+  threshold. Export the list for supplier ordering. No stock is inferred for
+  unconfigured catalogue variants.
+- Daily and retailer CSVs are reports for internal bookkeeping; they are not
+  tax returns or invoices. No profit is calculated without verified input costs.
+  Keep exported files private, especially retailer names and phone numbers.
+- Reports use SQL aggregation and integer paise. The sales-date and receipt-date
+  indexes are added automatically when the database opens. Existing records are
+  preserved. Test with the local fictional demo before using real shop data.
+
+Tests: `cd server && npm test` (includes India midnight boundaries, multiple
+receipt aggregation, excluded voids, protected endpoints, and invalid dates).

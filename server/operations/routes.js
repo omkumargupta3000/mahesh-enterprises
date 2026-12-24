@@ -8,6 +8,8 @@ export function operationsRoutes(service,catalogue) {
   router.use((req,res,next)=>{ if(typeof req.adminId!=="string"||!req.adminId)return res.status(401).json({message:"Invalid admin identity"});res.set("Cache-Control","no-store");next(); });
   const route=fn=>async(req,res)=>{try{res.json(await fn(req));}catch(e){if(e instanceof BusinessError)return res.status(e.status).json({message:e.message});console.error("Operations error:",e.message);res.status(500).json({message:"Unable to complete operation"});}};
   router.get("/summary",route(()=>service.summary()));
+  router.get("/reports/sales",route(req=>service.salesReport(req.query.from,req.query.to)));
+  router.get("/reports/retailers",route(()=>service.retailerBalances()));
   router.get("/inventory",route(()=>service.listInventory()));
   router.post("/inventory",route(async req=>{
     const input=req.body||{};

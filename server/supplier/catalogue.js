@@ -1,3 +1,4 @@
+import {validRupeeAmount} from "../money.js";
 import {createHash} from "node:crypto";
 // One canonical row per product/pack, identified by supplier SKU when available.
 const normalize=v=>String(v??"").normalize("NFKC").trim().replace(/\s+/g," ");
@@ -6,7 +7,7 @@ export function validateSupplierRow(row){
  const source=normalize(row.source||"Distributor catalogue");
  const mrp=row.mrp==null||String(row.mrp).trim()===""?null:Number(row.mrp);
  if(!name||name.length>180||!category||category.length>80||!pack||pack.length>80||sourceSku.length>100||
- !["HUL Shikhar","Distributor catalogue","Shop inventory"].includes(source)|| (mrp!==null&&(!Number.isFinite(mrp)||mrp<0||mrp>1e8)))throw Error("Invalid name, category, pack size, source, SKU or MRP");
+ !["HUL Shikhar","Distributor catalogue","Shop inventory"].includes(source)|| (mrp!==null&&!validRupeeAmount(row.mrp)))throw Error("Invalid name, category, pack size, source, SKU or MRP");
  const identity=sourceSku?source.toLowerCase()+"|sku|"+sourceSku.toLowerCase():[source,name,pack].map(v=>v.toLowerCase()).join("|");
  return {key:createHash("sha256").update(identity).digest("hex"),source,name,category,pack,mrp,sourceSku,observedAt:new Date().toISOString().slice(0,10)};
 }

@@ -1,11 +1,11 @@
+import {validRupeeAmount} from "../money.js";
 import Product from "../models/Product.js";
 export function validatedProduct(body) {
   const { name, category, price, packSize="", priceKind="Listed", description="", image="", availability=true } = body || {};
   if (typeof name!=="string" || !name.trim() || name.length>160 ||
       typeof category!=="string" || !category.trim() || category.length>80 ||
       typeof packSize!=="string" || packSize.length>80 || !["Listed","MRP"].includes(priceKind) ||
-      (typeof price!=="number" && typeof price!=="string") || String(price).trim()==="" ||
-      !Number.isFinite(Number(price)) || Number(price)<0 || Number(price)>1e8 ||
+      !validRupeeAmount(price) ||
       typeof description!=="string" || description.length>2000 ||
       typeof image!=="string" || image.length>1000 ||
       (image && !/^\/(?:images|uploads)\/[\w .-]+$/.test(image) && !/^https:\/\//.test(image)) ||

@@ -1,8 +1,9 @@
+import {validRupeeAmount} from "../money.js";
 import {createHash} from "node:crypto";
 const norm=v=>String(v??"").normalize("NFKC").trim().replace(/\s+/g," ");
 export function toReference(row){
  const name=norm(row.name),category=norm(row.category),packSize=norm(row.packSize),price=Number(row.mrp);
- if(!name||name.length>180||!category||!packSize||!Number.isFinite(price)||price<=0||price>1e6)throw Error("Invalid reference product");
+ if(!name||name.length>180||!category||!packSize||!validRupeeAmount(row.mrp,1e6,.01))throw Error("Invalid reference product");
  const key=createHash("sha256").update([name.toLowerCase().replace(/['’]/g,""),packSize.toLowerCase()].join("|")).digest("hex");
  return {name,category,packSize,price,key,description:"",image:"",availability:true,sourceUrl:row.sourceUrl||"",sourceLabel:row.sourceLabel||"",observedAt:"2026-12-22"};
 }
