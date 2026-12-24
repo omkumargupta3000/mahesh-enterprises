@@ -37,7 +37,7 @@ From server, run npm test. From client, run npm run build. Read [VERIFICATION.md
 ### Résumé / portfolio demo
 
 The public demonstration is a separate runtime, not the real shop server.
-It uses a snapshot of 196 catalogue packs (names, sizes, reference prices and broad categories only; no supplier photos or private stock) and an isolated, in-memory SQLite database
+It uses a snapshot of 196 catalogue packs (names, sizes, reference prices, broad categories and owner-authorized product crops; no private stock) and an isolated, in-memory SQLite database
 for each browser. Demonstration admin access requires no account; only a
 randomly scoped, HttpOnly browser cookie can access that session. The sample
 workspace expires after 20 minutes, contains no business data, and is limited

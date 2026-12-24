@@ -15,11 +15,11 @@ import { WholesaleService } from "./operations/service.js";
 import demoPacks from "./catalogue/demoPacks.json" with {type:"json"};
 
 const CUSTOMER = {name:"Sample Retailer",phone:"0000000000"};
-// Snapshot of public-facing catalogue labels, pack sizes and listed prices only.
-// Never import private inventory, supplier IDs, photos or wholesale prices.
+// Snapshot of public-facing catalogue labels, sizes, prices and owner-authorized product crops.
+// Never import private inventory, supplier IDs or wholesale prices.
 const catalogueSeeds=demoPacks.map(p=>{
  const id=p.name==="Notebook Set"?"demo-notebook":p.name==="Toy Car"?"demo-toy":"demo-"+createHash("sha256").update(p.name+"|"+p.packSize).digest("hex").slice(0,20);
- return {...p,_id:id,description:"Catalogue reference. Photos pending; availability and all transactions are simulated.",enquiryOnly:true,availability:true};
+ return {...p,_id:id,description:"Catalogue reference. Availability and all transactions are simulated.",enquiryOnly:true,availability:true};
 });
 const stockFixtures=[
  {name:"Notebook Set",packSize:"",qty:100,reorder:20,unitPrice:"80",sku:"DEMO-N01"},
@@ -94,7 +94,7 @@ export function createPublicDemo({clientDir,secureCookies=true,maxSessions=24}={
     if(!["GET","HEAD"].includes(req.method)){
       if(req.path!=="/demo/reset"&&++s.mutations>100)return res.status(429).json({message:"Demo action limit reached. Start a fresh demo later."});
       if(req.body&&typeof req.body==="object"){
-        if(req.body.image)req.body.image="";
+        if(req.body.image&&!/^\/images\/catalogue\/[a-f0-9]{24}\.jpg$/.test(req.body.image))req.body.image="";
         if(req.path==="/operations/receipts"&&!/^DEMO-[A-Z0-9-]{1,40}$/i.test(req.body.bankRef??""))return res.status(400).json({message:"Use a fictional reference starting DEMO-, e.g. DEMO-002."});
         if(req.path==="/enquiries"||req.path==="/operations/invoices")Object.assign(req.body,CUSTOMER);
         if(req.path==="/enquiries")req.body.message="Fictional demonstration enquiry";

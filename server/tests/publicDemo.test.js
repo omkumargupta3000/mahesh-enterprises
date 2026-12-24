@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createPublicDemo } from "../publicDemo.js";
+import { existsSync } from "node:fs";
 import { groupCatalogue } from "../../client/src/lib/variants.js";
 
 test("public demo: isolated sessions, atomic sale, reports, resets and guarded routes",async()=>{
@@ -31,7 +32,11 @@ test("public demo: isolated sessions, atomic sale, reports, resets and guarded r
     const groups=groupCatalogue(products.data);
     assert.equal(groups.length,72);
     assert.equal(groups.flatMap(g=>g.variants).length,196);
-    assert(products.data.every(p=>!p.image&&!p.referencePhoto&&p.enquiryOnly));
+    assert(products.data.every(p=>!p.referencePhoto&&p.enquiryOnly));
+    const pictured=products.data.filter(p=>p.image);
+    assert.equal(pictured.length,182);
+    assert.equal(groups.filter(g=>g.image).length,67);
+    assert(pictured.every(p=>/^\/images\/catalogue\/[a-f0-9]{24}\.jpg$/.test(p.image)&&existsSync(new URL("../../client/public"+p.image,import.meta.url))));
     assert(products.data.every(p=>p.qty===undefined&&p.sku===undefined&&p.unitPrice===undefined));
     const dove=products.data.filter(p=>p.name==="Dove Hair Fall Rescue Shampoo");
     assert.deepEqual(dove.map(p=>p.packSize).sort(),["180 ml","340 ml","75 ml"]);
