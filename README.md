@@ -61,3 +61,6 @@ to retain the same production URL when updates are pushed. A free instance may
 sleep or restart; its sample data is deliberately not persisted. The real
 business server still uses its existing entrypoint `server/server.js` and
 production configuration.
+
+### Catalogue review
+Only distinct named lines observed in shop photos enter the public unpriced enquiry catalogue. They have no recorded MRP and never imply stock. Existing known catalogue rows take priority. The much larger set of potential brand and pack variants remains private for owner review, not shown publicly. To show the private source reference images on a localhost-only server, run `python3 scripts/install-review-photos.py <private-image-zip> --observations-tsv <private-observations.tsv>` from the checkout. It stores photos only under ignored `server/data/catalogue-review`; do not copy them to public assets. They are not served by the hosted demo. The observation list is local-only. Confirm an exact product and pack, enter a verified price and upload a cleared image using the normal admin product form before stocking it.

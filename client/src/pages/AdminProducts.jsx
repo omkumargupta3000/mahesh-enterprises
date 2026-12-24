@@ -47,7 +47,7 @@ export default function AdminProducts(){
   catch(e){fail(e);}
  }
  return <main className="admin-page" style={{maxWidth:1200}}>
-  <div className="admin-header"><h1>Shop management</h1><Link className="cta-button" to="/admin/operations">Stock, Sales & Payments</Link>{!publicDemo&&<Link className="cta-button" to="/admin/supplier-catalogue">Supplier catalogue</Link>}
+  <div className="admin-header"><h1>Shop management</h1><Link className="cta-button" to="/admin/catalogue-review">Catalogue review</Link><Link className="cta-button" to="/admin/operations">Stock, Sales & Payments</Link>{!publicDemo&&<Link className="cta-button" to="/admin/supplier-catalogue">Supplier catalogue</Link>}
    <button className="logout-button" onClick={async()=>{try{await request("/admin/logout",{admin:true,method:"POST",body:{}});}catch(e){if(e.status!==401){setError("Logout failed. Try again.");return;}}clearAdminSession();navigate("/admin-login");}}>Log out</button></div>
   <section className="shop-stats" aria-label="Shop dashboard">
    {[[products.length,"Pack variants"],[linked.size,"Stock configured"],[enquiries.filter(e=>e.status==="Pending").length,"Pending enquiries"],[enquiries.length,"Total enquiries"]].map(([n,label])=><div key={label}><strong>{n}</strong><span>{label}</span></div>)}

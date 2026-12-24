@@ -22,7 +22,7 @@ export default function Products(){
  const hasFilters=filters.search||filters.category!=="All"||filters.brand!=="All"||filters.sort!=="name";
  return <main className="products-page catalogue-page retailer-catalogue">
    <nav className="catalogue-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><span>›</span><span>Catalogue</span>{filters.category!=="All"&&<><span>›</span><span>{filters.category}</span></>}</nav>
-   <header className="catalogue-title"><div><h1>{filters.category==="All"?"Wholesale catalogue":filters.category}</h1><p>Choose packs and quantities. Final wholesale price is confirmed on enquiry.</p></div><button className="filter-toggle" type="button" aria-expanded={showFilters} aria-controls="catalog-filter-panel" onClick={()=>setShowFilters(x=>!x)}><Icon name="filter" size={18}/> Filters</button></header>
+   <header className="catalogue-title"><div><h1>{filters.category==="All"?"Wholesale catalogue":filters.category}</h1><p>Choose packs and quantities. New reference items require shop confirmation; final price is confirmed on enquiry.</p></div><button className="filter-toggle" type="button" aria-expanded={showFilters} aria-controls="catalog-filter-panel" onClick={()=>setShowFilters(x=>!x)}><Icon name="filter" size={18}/> Filters</button></header>
    <div className="catalogue-shell">
     <aside id="catalog-filter-panel" className={"catalog-filter-panel"+(showFilters?" is-expanded":"")} aria-label="Catalogue filters">
       <div className="filter-heading"><h2>Filters</h2>{hasFilters&&<button type="button" onClick={reset}>Clear all</button>}</div>

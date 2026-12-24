@@ -13,7 +13,7 @@ export function adminApi(path,body){
   return request("/operations"+path,{method:body===undefined?"GET":"POST",body,admin:true});
 }
 export function productImage(path){
-  if(path?.startsWith("/uploads/")||path?.startsWith("/reference-previews/"))return API_BASE+path;
+  if(path?.startsWith("/uploads/")||path?.startsWith("/reference-previews/")||path?.startsWith("/catalogue-review-images/"))return API_BASE+path;
   return path||"/images/product-placeholder.svg";
 }
 export async function request(path,{method="GET",body,admin=false,raw=false}={}){

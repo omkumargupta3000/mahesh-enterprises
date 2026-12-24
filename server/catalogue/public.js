@@ -4,7 +4,7 @@ export function publicProduct(p,stock){
  return {
   _id:String(p._id),name:p.name,category:p.category,packSize:p.packSize||"",price:p.price,
   priceKind:p.priceKind||"Listed",description:p.description||"",image:p.image||"",
-  enquiryOnly:!!p.enquiryOnly||p.priceKind==="MRP",referencePhoto:!!p.referencePhoto,
+  brand:p.brand,reviewPending:!!p.reviewPending,enquiryOnly:!!p.enquiryOnly||p.priceKind==="MRP",referencePhoto:!!p.referencePhoto,
   stockStatus:status,availability:status!=="sold-out"&&status!=="unavailable"
  };
 }

@@ -105,7 +105,7 @@ export function chooseTypeVariant(group,type,current){
  const choices=variantsOfType(group,type);
  return choices.find(v=>v.packSize===current?.packSize&&canEnquire(v))||choices.find(v=>v.stockStatus==="available")||choices.find(canEnquire)||choices[0];
 }
-const keyOf=p=>p.packSize?normalize(p.category)+"|"+normalize(familyTitle(p)):"single|"+p._id;
+const keyOf=p=>(p.packSize||p.reviewPending)?normalize(p.category)+"|"+normalize(familyTitle(p)):"single|"+p._id;
 const sizeNumber=p=>Number(String(p.packSize||"").match(/\d+(?:\.\d+)?/)?.[0]||0);
 const sizeSort=(a,b)=>sizeNumber(a)-sizeNumber(b)||String(a.packSize).localeCompare(String(b.packSize))||String(a._id).localeCompare(String(b._id));
 export const statusLabel=p=>({available:"Available","sold-out":"Sold out",unavailable:"Not available",enquire:"Check availability"}[p.stockStatus]||(p.availability===false?"Not available":"Check availability"));
@@ -128,7 +128,7 @@ export function groupCatalogue(products,matched=products){
    const variants=[...byKey.get(key)].sort((a,b)=>variantType(a).localeCompare(variantType(b))||sizeSort(a,b));
    // Prefer a genuine uploaded / authorized photo. A reference photo is only shown when the API allows local previews.
    const imageVariant=variants.find(p=>p.image&&!p.referencePhoto)||variants.find(p=>p.image);
-   const preferred=matching.length===1?matching[0]:matching.find(p=>p.stockStatus==="available")||matching.find(canEnquire)||matching[0];
+   const preferred=matching.length===1?matching[0]:matching.find(p=>p.stockStatus==="available")||matching.find(p=>!p.reviewPending&&canEnquire(p))||matching.find(canEnquire)||matching[0];
    return {key,title:familyTitle(variants[0]),category:variants[0].category,variants,hasTypes:variants.some(v=>!!variantType(v)),image:imageVariant?.image||"",referencePhoto:!!imageVariant?.referencePhoto,preferredId:preferred._id};
  });
 }

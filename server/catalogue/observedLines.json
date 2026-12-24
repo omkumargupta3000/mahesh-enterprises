@@ -1,0 +1,100 @@
+[
+  {
+    "id": "LINE-001",
+    "name": "Johnson's Baby Lotion",
+    "brand": "Johnson's",
+    "category": "Baby Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-002",
+    "name": "Johnson's Baby Oil",
+    "brand": "Johnson's",
+    "category": "Baby Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-003",
+    "name": "Globeam LEO LED Torch",
+    "brand": "Globeam",
+    "category": "Electrical",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-004",
+    "name": "Nippo Energy Battery",
+    "brand": "Nippo",
+    "category": "Electrical",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-005",
+    "name": "L’Oréal Paris Total Repair 5 Shampoo",
+    "brand": "L'Oréal Paris",
+    "category": "Hair Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-006",
+    "name": "Boroline Suthol Antiseptic Liquid",
+    "brand": "Boroline",
+    "category": "Skin Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-007",
+    "name": "BoroPlus Ayurvedic Antiseptic Cream",
+    "brand": "BoroPlus",
+    "category": "Skin Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-008",
+    "name": "Gillette Foamy Shaving Foam",
+    "brand": "Gillette",
+    "category": "Shaving",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-009",
+    "name": "Gillette Vector Razor",
+    "brand": "Gillette",
+    "category": "Shaving",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-010",
+    "name": "Cello Maxriter Ball Pen",
+    "brand": "Cello",
+    "category": "Stationery",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-011",
+    "name": "Fixwell Adhesive",
+    "brand": "Fixwell",
+    "category": "Stationery",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-012",
+    "name": "Flair Gloo Glue Stick",
+    "brand": "Flair",
+    "category": "Stationery",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-013",
+    "name": "Kangaro HD-45 Stapler",
+    "brand": "Kangaro",
+    "category": "Stationery",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-014",
+    "name": "Kangaro Staple Pins",
+    "brand": "Kangaro",
+    "category": "Stationery",
+    "packSize": ""
+  }
+]

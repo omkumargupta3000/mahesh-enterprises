@@ -9,6 +9,7 @@ import { DemoModel } from "./demoModels.js";
 import { productRoutes } from "./routes/productRoutes.js";
 import { enquiryRoutes } from "./routes/enquiryRoutes.js";
 import { operationsRoutes } from "./operations/routes.js";
+import {reviewCatalogue,reviewRoutes,mountReviewPhotos} from "./catalogue/review.js";
 import { publicCatalogue } from "./catalogue/public.js";
 import { OperationsStore } from "./operations/store.js";
 import { WholesaleService } from "./operations/service.js";
@@ -32,7 +33,7 @@ const stockFixtures=[
  {name:"Vaseline Jelly",packSize:"20 g",qty:22,reorder:5,unitPrice:"48",sku:"DEMO-J01"}
 ];
 const cookie = (req,name) => req.headers.cookie?.split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="))?.slice(name.length+1);
-function makeSession(id) {
+function makeSession(id,local=false) {
   const store=new OperationsStore(), service=new WholesaleService(store), actor="demo-"+randomBytes(8).toString("hex");
   const catalog=new DemoModel(catalogueSeeds);
   const records=stockFixtures.map(p=>{
@@ -43,9 +44,11 @@ function makeSession(id) {
   const sale=service.createInvoice({...CUSTOMER,enquiryRef:"demo-enquiry-1",requestKey:"seed-order",lines:[{inventoryId:records[0].id,quantity:10},{inventoryId:records[1].id,quantity:4}]},actor);
   service.recordReceipt({bankRef:"DEMO-UPI-001",amount:"1000",receivedOn:new Date(Date.now()+19800000).toISOString().slice(0,10),invoiceNumber:sale.number},actor);
   const enquiries=new DemoModel([{...CUSTOMER,_id:"demo-enquiry-1",message:"Sample request",productName:"Notebook Set",status:"Closed"}]);
+  const review=reviewCatalogue(catalog,local);
   const router=express.Router();
-  router.use("/products",productRoutes(catalog,service));
-  router.use("/enquiries",enquiryRoutes(enquiries,publicCatalogue(catalog,service)));
+  router.use("/catalogue-review",reviewRoutes(local));
+  router.use("/products",productRoutes(catalog,service,review));
+  router.use("/enquiries",enquiryRoutes(enquiries,publicCatalogue(review,service)));
   router.use("/operations",operationsRoutes(service,catalog));
   router.get("/supplier-catalogue",(_req,res)=>res.status(403).json({message:"Supplier imports are disabled in the public demo."}));
   return {id,actor,store,router,expires:Date.now()+20*60*1000,mutations:0,inFlight:0,retired:false};
@@ -57,6 +60,9 @@ export function createPublicDemo({clientDir,secureCookies=true,maxSessions=24}={
   // The key is generated on boot and used only by this demonstration process.
   process.env.JWT_SECRET=randomBytes(32).toString("hex");
   app.disable("x-powered-by");
+  const local=process.env.DEMO_LOCAL==="1"&&!secureCookies;
+  if(local)mountReviewPhotos(app);
+  else app.use("/catalogue-review-images",(_req,res)=>res.sendStatus(404));
   app.use((_req,res,next)=>{
     res.set({"X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"});
     next();
@@ -74,7 +80,7 @@ export function createPublicDemo({clientDir,secureCookies=true,maxSessions=24}={
     if(!s){
       if(sessions.size>=maxSessions)return res.status(503).json({message:"The demo is busy. Try again in a few minutes."});
       const id=randomBytes(24).toString("hex");
-      s=makeSession(id);sessions.set(id,s);
+      s=makeSession(id,local);sessions.set(id,s);
       res.cookie("mahesh_demo",id,{httpOnly:true,sameSite:"strict",secure:secureCookies,maxAge:20*60*1000,path:"/"});
       res.clearCookie("mahesh_admin",{httpOnly:true,sameSite:"strict",secure:secureCookies,path:"/"});
     }
