@@ -17,11 +17,11 @@ export default function Home(){
  const counts=useMemo(()=>{const m=new Map();groups.forEach(g=>m.set(g.category,(m.get(g.category)||0)+1));return m},[groups]);
  const categories=[...counts.keys()].sort((a,b)=>categoryRank(a)-categoryRank(b)||a.localeCompare(b));
  const brands=brandOptions(items).filter(b=>b!=="Other");
- // Show a representative spread of categories, then fill the remaining slots.
+ // Feature photographed products first, while representing different categories.
  const featured=useMemo(()=>{
-   const available=groups.filter(g=>g.variants.some(canEnquire)),seen=new Set(),first=[],remaining=[];
+   const available=groups.filter(g=>g.variants.some(canEnquire)).sort((a,b)=>Number(Boolean(b.image))-Number(Boolean(a.image))),seen=new Set(),first=[],remaining=[];
    for(const group of available){if(seen.has(group.category))remaining.push(group);else{seen.add(group.category);first.push(group)}}
-   return [...first,...remaining].slice(0,8);
+   return [...first,...remaining].sort((a,b)=>Number(Boolean(b.image))-Number(Boolean(a.image))).slice(0,8);
  },[groups]);
  return <main className="home storefront">
    <div className="store-container merchant-banner">

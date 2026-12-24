@@ -1,0 +1,194 @@
+/* The storefront's visual theme: the existing retailer layout, with the
+   rounded, light-card design language of InterviewIQ. No workflow changes. */
+:root {
+  --ink: #152740;
+  --ink-deep: #11233d;
+  --ink-muted: #53647a;
+  --ivory: #f4f7fb;
+  --line: #dce5f0;
+  --blue: #235ac9;
+  --blue-hover: #1948a8;
+  --blue-soft: #eaf2ff;
+  --blue-border: #c9daf5;
+  --radius: 18px;
+  --surface-shadow: 0 3px 14px #16376808;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  background: var(--ivory);
+  color: var(--ink);
+}
+:where(a,button,select,input,textarea):focus-visible {
+  outline: 3px solid #4592ff;
+  outline-offset: 3px;
+}
+
+/* Header and store identity */
+.store-header { border-color: var(--line); box-shadow: 0 2px 12px #16376808; }
+.store-topbar { background: #edf3fb; color: #405572; border-color: var(--line); }
+.store-topbar svg { color: var(--blue); }
+.brand-mark, .brand-footer .brand-mark {
+  background: linear-gradient(145deg,#3778ee,#1749ab);
+  border-radius: 14px;
+  box-shadow: 0 3px 10px #235ac929;
+}
+.brand-lockup small { color: #5d708a; }
+.header-search {
+  height: 48px; border: 1px solid var(--blue-border); border-radius: 999px;
+  background: #f7faff; color: #5275a8; padding-left: 16px;
+}
+.header-search:focus-within { outline: 2px solid #4592ff; }
+.header-search button { background: var(--blue); border-radius: 999px; height: 40px; margin-right: 3px; }
+.header-search button:hover { background: var(--blue-hover); }
+.header-cart { border-color: var(--blue-border); border-radius: 999px; color: var(--blue-hover); background: var(--blue-soft); min-height: 48px; padding: 10px 15px; }
+.header-cart b { background: var(--blue); border-radius: 50%; }
+.nav-subrow { border-color: var(--line); }
+.store-nav-links a { font-size: 14px; min-height: 44px; color: var(--ink-muted); }
+.store-nav-links a.active, .store-nav-links a:hover { color: var(--blue); border-color: var(--blue); }
+.nav-retailer-note { color: var(--ink-muted); }
+
+/* Shared rounded actions, clear primary and secondary states. */
+.store-btn, .app .cta-button, .app .whatsapp-button {
+  border-radius: 999px; min-height: 46px; padding-inline: 19px;
+  transition: background .15s, box-shadow .15s;
+}
+.store-btn-gold, .app .product-details-page .cta-button {
+  background: var(--blue); color: white; border-color: var(--blue);
+  box-shadow: 0 3px 9px #235ac925;
+}
+.store-btn-gold:hover, .app .product-details-page .cta-button:hover:not(:disabled) { background: var(--blue-hover); color: white; }
+.store-btn-light, .store-btn-outline {
+  background: white; color: var(--blue-hover); border-color: var(--blue-border);
+}
+.store-btn-light:hover, .store-btn-outline:hover { background: var(--blue-soft); }
+.section-link, .catalogue-breadcrumb a, .filter-heading button, .clear-filters-mobile { color: var(--blue-hover); }
+.section-link { text-decoration: none; font-weight: 700; }
+.section-link:hover { text-decoration: underline; }
+
+/* The home page remains a compact catalogue-first experience. */
+.merchant-banner {
+  border: 1px solid var(--blue-border); border-radius: 22px;
+  background: linear-gradient(112deg,#f9fbff,#e5efff);
+  padding: 25px 29px; box-shadow: var(--surface-shadow);
+}
+.merchant-banner h1 { font-size: clamp(28px,3vw,38px); font-weight: 750; color: var(--ink); }
+.merchant-banner p, .merchant-banner-action span { color: var(--ink-muted); }
+.merchant-label { display: inline-block; color: var(--blue-hover); border-radius: 999px; background: #dbe9ff; padding: 5px 10px; }
+.merchant-banner-photo { border-radius: 15px; }
+.store-section { padding-top: 26px; }
+.section-heading h2, .visit-panel h2 { font-size: 23px; color: var(--ink); }
+.category-tile { border: 1px solid var(--line); border-radius: 16px; min-height: 70px; box-shadow: var(--surface-shadow); }
+.category-tile:hover { background: #f9fbff; border-color: #9abbee; box-shadow: 0 4px 14px #235ac912; }
+.category-icon, .cat-tint-1 .category-icon, .cat-tint-2 .category-icon, .cat-tint-3 .category-icon {
+  width: 40px; height: 40px; background: var(--blue-soft); color: var(--blue); border-radius: 12px;
+}
+.brand-directory .brand-chips a, .brand-chips a { border-color: var(--blue-border); border-radius: 999px; color: var(--blue-hover); min-height: 40px; }
+.brand-chips a:hover { background: var(--blue-soft); }
+
+/* Comfortable product cards, with the photos and variant choices unchanged. */
+.app .product-grid, .app .catalogue-page .product-grid { gap: 17px; }
+.app .product-card {
+  border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--surface-shadow); padding: 14px; transition: border-color .15s, box-shadow .15s;
+}
+.app .product-card:hover { border-color: #a8c6ee; box-shadow: 0 8px 22px #235ac914; }
+.product-photo { background: #fff; border: 1px solid #edf1f7; border-radius: 13px; aspect-ratio: 1.65; }
+.app .product-image { max-height: 160px; }
+.pack-placeholder { background: #f1f6fd!important; color: #6488bc; border-color: #e4ecf9; }
+.pack-placeholder small { color: #526c91; }
+.product-option-badge { border-radius: 999px; padding: 5px 9px; background: var(--blue-soft); color: var(--blue-hover); border-color: var(--blue-border); }
+.app .product-card h3 { font-size: 15px; color: var(--ink); line-height: 1.35; }
+.app .product-card .product-category, .app .product-card .product-photo-note { color: var(--ink-muted); }
+.app .product-card .variant-fields { gap: 9px; }
+.app .product-card .variant-fields label { color: #405675; }
+.app .product-card .variant-fields select, .app .product-card .variant-fields input {
+  min-height: 44px; height: 44px; border-radius: 11px; border-color: var(--blue-border); background: #f9fbff; color: var(--ink); padding: 7px 10px;
+}
+.app .product-card .variant-fields select:disabled { color: #53647a; background: #eef3fa; }
+.app .product-card .product-price { font-size: 18px; color: var(--ink); }
+.app .product-card .add-to-cart-button {
+  border-radius: 999px; background: var(--blue); border: 1px solid var(--blue);
+  color: white; min-height: 44px; font-size: 14px; box-shadow: 0 2px 6px #235ac923;
+}
+.app .product-card .add-to-cart-button:hover:not(:disabled) { background: var(--blue-hover); }
+.app .product-card .add-to-cart-button:disabled { color: #687689; background: #edf0f5; border-color: #d9e0eb; box-shadow: none; opacity: 1; }
+.app .availability-badge { color: #805b15; }
+.app .availability-badge.available { color: #246040; }
+.app .availability-badge.sold-out, .app .availability-badge.unavailable { color: #a03635; }
+
+/* Filters and browsing controls follow the same pattern. */
+.catalogue-title h1 { color: var(--ink); font-weight: 750; }
+.catalogue-title p, .catalogue-toolbar p, .catalogue-breadcrumb { color: var(--ink-muted); }
+.catalog-filter-panel, .catalogue-toolbar {
+  border-radius: var(--radius); border-color: var(--line); box-shadow: var(--surface-shadow);
+}
+.catalogue-toolbar { padding: 12px 15px; }
+.filter-heading, .filter-block { border-color: var(--line); }
+.filter-block h3, .filter-label, .catalogue-toolbar label { color: #405675; }
+.category-filter-list button { border-radius: 9px; min-height: 38px; color: var(--ink-muted); }
+.category-filter-list button:hover { background: #f3f7ff; }
+.category-filter-list button[aria-pressed="true"] { background: var(--blue-soft); color: var(--blue-hover); border-left-color: var(--blue); }
+.category-filter-list small { color: #5e738f; }
+.filter-label select, .filter-label input, .catalogue-toolbar select {
+  border-radius: 11px; background: #f9fbff; color: var(--ink); border-color: var(--blue-border); min-height: 44px;
+}
+.applied-filters button:not(.clear-filters-mobile), .no-results button, .filter-toggle {
+  background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue-hover); border-radius: 999px;
+}
+.no-results { border-radius: var(--radius); border-color: var(--line); }
+.catalogue-pagination button { border-radius: 999px; border-color: var(--blue-border); min-height: 42px; color: var(--blue-hover); }
+
+/* Cart, details, contact and administrative forms: same shared theme. */
+.order-strip, .visit-panel, .cart-list, .cart-summary, .cart-empty, .info-card, .product-detail-grid, .app .catalogue-heading, .app .contact-details, .app .product-details-page .enquiry-box {
+  border-radius: var(--radius); border-color: var(--line); box-shadow: var(--surface-shadow);
+}
+.order-strip>div { color: var(--blue); border-color: var(--line); }
+.order-strip strong { color: var(--ink); }
+.order-strip small { color: var(--ink-muted); }
+.cart-qty input, .quote-form input, .cart-image-link, .variant-fields select, .variant-fields input {
+  border-radius: 11px; border-color: var(--blue-border); min-height: 44px;
+}
+.quote-wa { border-radius: 999px; min-height: 44px; }
+.cart-summary-count, .enquiry-reference, .cart-empty-icon { border-radius: 14px; background: var(--blue-soft); color: var(--blue-hover); }
+.info-callout { border-radius: var(--radius); background: #234d94; }
+.store-footer { background: var(--ink-deep); color: #dce7f8; }
+.store-footer p, .store-footer a:not(.brand-lockup) { color: #dce7f8; }
+.floating-wa { border-radius: 999px; box-shadow: 0 4px 16px #16674a20; }
+.public-demo-banner { background: #fff5d8; color: #664d03; }
+.public-demo-banner a, .public-demo-banner button { color: var(--blue-hover); min-height: 30px; }
+.admin-login-page, .ops-page .ops-card, .ops-page .ops-stats>div, .admin-page .shop-stats>div {
+  border: 1px solid var(--line); border-radius: var(--radius); background: white; box-shadow: var(--surface-shadow);
+}
+.admin-form input, .shop-product-form input:not([type=checkbox]), .shop-product-form select, .shop-product-form textarea {
+  border-color: var(--blue-border); border-radius: 11px; min-height: 44px;
+}
+.admin-form button { background: var(--blue); border-radius: 999px; min-height: 44px; }
+.admin-table th { background: #24487c; }
+.logout-button, .delete-button { border-radius: 999px; min-height: 40px; }
+
+/* Maintain two-column catalogue at phone sizes, with 44px tap targets. */
+@media (max-width:760px) {
+  .header-cart { min-height: 44px; padding: 7px 10px; }
+  .header-search { height: 46px; }
+  .header-search button { height: 38px; }
+  .store-nav-links a { min-height: 44px; font-size: 13px; padding-block: 12px; }
+  .merchant-banner { border-radius: 18px; padding: 18px 15px; }
+  .merchant-banner h1 { font-size: 27px; }
+  .merchant-banner-action .store-btn { min-height: 44px; padding: 9px 14px; }
+  .category-tile { min-height: 65px; border-radius: 14px; }
+  .category-icon { width: 34px; height: 34px; }
+  .app .featured-section-v2 .product-grid, .app .catalogue-list .product-grid { gap: 10px; }
+  .app .product-card { border-radius: 15px; padding: 10px; }
+  .product-photo { aspect-ratio: 1.35; border-radius: 10px; }
+  .app .product-image { max-height: 135px; }
+  .app .product-card h3 { font-size: 14px; }
+  .app .product-card .product-price { font-size: 16px; }
+  .app .product-card .variant-fields select, .app .product-card .variant-fields input { min-height: 44px; padding: 6px; font-size: 12px; }
+  .app .product-card .add-to-cart-button { min-height: 44px; font-size: 13px; }
+  .filter-toggle { min-height: 44px; padding: 10px 13px; }
+  .catalogue-toolbar { padding: 9px; }
+  .catalogue-toolbar select { min-height: 44px; }
+  .category-filter-list button { min-height: 44px; }
+  .section-heading h2 { font-size: 20px; }
+}
+@media(prefers-reduced-motion:reduce) { *, *::before, *::after { transition: none!important; } }
