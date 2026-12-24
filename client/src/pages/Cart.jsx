@@ -26,12 +26,12 @@ export default function Cart(){
      setReference(result.id||"");setSubmitted(true);clearCart();
    }catch(e){setSubmitError(e.message)}finally{submitting.current=false;setBusy(false)}
  };
- if(submitted)return <main className="cart-page"><div className="cart-empty"><span className="cart-empty-icon"><Icon name="check" size={34}/></span><h1>Enquiry received!</h1><p>{publicDemo?"Your fictional enquiry is saved in the demo admin. No message was sent.":"Thank you. We will contact you to confirm price and availability."}</p>{reference&&<p className="enquiry-reference">Reference: <strong>{reference}</strong></p>}<Link className="store-btn store-btn-gold" to="/products">Continue browsing <Icon name="arrow" size={17}/></Link></div></main>;
+ if(submitted)return <main className="cart-page"><div className="cart-empty"><span className="cart-empty-icon"><Icon name="check" size={34}/></span><h1>Enquiry received!</h1><p>{publicDemo?"Sample enquiry saved. No message was sent.":"Thank you. We will contact you to confirm price and availability."}</p>{reference&&<p className="enquiry-reference">Reference: <strong>{reference}</strong></p>}<Link className="store-btn store-btn-gold" to="/products">Continue browsing <Icon name="arrow" size={17}/></Link></div></main>;
  if(!cartItems.length)return <main className="cart-page"><div className="cart-empty"><span className="cart-empty-icon"><Icon name="bag" size={34}/></span><h1>Your enquiry cart is empty</h1><p>Browse the catalogue, choose the products and pack sizes you need, then request a wholesale quote.</p><Link className="store-btn store-btn-gold" to="/products">Browse catalogue <Icon name="arrow" size={17}/></Link></div></main>;
  return <main className="cart-page customer-cart">
   <div className="section-heading cart-heading"><div><span className="eyebrow">YOUR WHOLESALE ENQUIRY</span><h1>Review your cart</h1><p>Review the selected sizes and quantities before sending your request.</p></div><Link to="/products" className="section-link">Continue browsing <Icon name="arrow" size={17}/></Link></div>
   <div className="customer-cart-grid">
-   <section className="cart-list" aria-label="Selected product packs"><div className="cart-list-header"><strong>{cartItems.length} product {cartItems.length===1?"variant":"variants"}</strong><span>{totalItems} requested units</span></div>
+   <section className="cart-list" aria-label="Selected product packs"><div className="cart-list-header"><strong>{cartItems.length} {cartItems.length===1?"pack":"packs"}</strong><span>{totalItems} requested units</span></div>
     {cartItems.map(item=><article className="cart-line" key={item._id}>
      <Link to={"/products/"+item._id} className="cart-image-link"><ProductPhoto image={item.image} title={item.name} category={item.category} className="cart-pack-image"/></Link>
      <div className="cart-product-name"><Link to={"/products/"+item._id}>{item.name}</Link><span>{item.packSize||"Standard pack"}</span>{typeof item.price==="number"?<small>{item.priceKind==="MRP"?"MRP ":"Listed price "}{formatRupees(item.price)}</small>:<small>Price on enquiry · pack and stock to confirm</small>}</div>
@@ -40,13 +40,13 @@ export default function Cart(){
     </article>)}
    </section>
    <aside className="cart-summary"><span className="eyebrow">NEXT STEP</span><h2>Send your enquiry</h2>
-    <p>Our team will confirm the final wholesale prices and availability. No payment is required now.</p>
+    <p>Final price and stock are confirmed before any payment.</p>
     <div className="cart-summary-count"><span>Total requested quantity</span><strong>{totalItems}</strong></div>
     {submitError&&<p role="alert" className="shop-error">{submitError}</p>}
     <form className="quote-form" onSubmit={submit}>
       <label>Your name<input name="name" placeholder="Your name or store name" value={formData.name} onChange={change} readOnly={publicDemo} required/></label>
       <label>Phone number<input type="tel" name="phone" placeholder="Contact number" value={formData.phone} onChange={change} readOnly={publicDemo} required/></label>
-      <button type="submit" className="store-btn store-btn-gold" disabled={busy}>{busy?"Submitting…":"Request wholesale quotation"} <Icon name="arrow" size={17}/></button>
+      <button type="submit" className="store-btn store-btn-gold" disabled={busy}>{busy?"Submitting…":publicDemo?"Request sample quote":"Request wholesale quote"} <Icon name="arrow" size={17}/></button>
     </form>
     {!publicDemo&&<><div className="quote-divider"><span>or share directly</span></div>
     <a className="quote-wa" href={whatsappUrl(cartMessage)} target="_blank" rel="noreferrer"><Icon name="message" size={20}/> Share list on WhatsApp</a>

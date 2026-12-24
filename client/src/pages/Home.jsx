@@ -25,20 +25,20 @@ export default function Home(){
  },[groups]);
  return <main className="home storefront">
    <div className="store-container merchant-banner">
-     <div className="merchant-banner-copy"><span className="merchant-label">Mahesh Enterprises · Silapathar</span><h1>Wholesale catalogue</h1><p>Personal care, cosmetics, household essentials, toys and stationery. Select the exact packs you need and request a wholesale quote.</p></div>
-     <div className="merchant-banner-action"><Link className="store-btn store-btn-gold" to="/products">Browse all products</Link><span>{groups.length?groups.length+" product families · "+items.length+" packs":"Products by category"}</span></div>
+     <div className="merchant-banner-copy"><span className="merchant-label">Mahesh Enterprises · Silapathar</span><h1>Stock up for your shop.</h1><p>Personal care, cosmetics, stationery and everyday wholesale essentials.</p></div>
+     <div className="merchant-banner-action"><Link className="store-btn store-btn-gold" to="/products">Shop now</Link><span>{groups.length?groups.length+" products · "+items.length+" packs":"Products by category"}</span></div>
      {!publicDemo&&shopHeroImage&&<img className="merchant-banner-photo" src={productImage(shopHeroImage)} alt="Mahesh Enterprises shop"/>}
    </div>
    <section className="store-container store-section categories-section">
      <div className="section-heading"><h2>Shop by category</h2><Link className="section-link" to="/products">All categories</Link></div>
      {loading?<p role="status">Loading categories…</p>:error?<p role="alert">Catalogue temporarily unavailable. Try again later.</p>:<div className="category-tiles">{categories.map((name,index)=><CategoryCard key={name} name={name} count={counts.get(name)} index={index}/>)}</div>}
    </section>
-   {!!featured.length&&<section className="store-container store-section featured-section-v2"><div className="section-heading"><div><h2>Browse products</h2><p>Listed MRP is for reference. Wholesale rates are confirmed on enquiry.</p></div><Link className="section-link" to="/products">View full catalogue</Link></div><div className="product-grid">{featured.map(g=><ProductCard key={g.key} group={g}/>)}</div></section>}
+   {!!featured.length&&<section className="store-container store-section featured-section-v2"><div className="section-heading"><div><h2>Browse products</h2><p>Wholesale rates are confirmed on enquiry.</p></div><Link className="section-link" to="/products">View full catalogue</Link></div><div className="product-grid">{featured.map(g=><ProductCard key={g.key} group={g}/>)}</div></section>}
    {!!brands.length&&<section className="store-container store-section brand-directory"><div className="section-heading"><h2>Shop by brand</h2></div><div className="brand-chips">{brands.map(brand=><Link key={brand} to={"/products?brand="+encodeURIComponent(brand)}>{brand}</Link>)}</div></section>}
    <section className="store-container order-strip">
      <div><Icon name="box"/><span><strong>Choose products</strong><small>Select pack size and quantity.</small></span></div>
-     <div><Icon name="cart"/><span><strong>Prepare your enquiry</strong><small>Review all items in your cart.</small></span></div>
-     <div><Icon name="message"/><span><strong>{publicDemo?"Demo quotation":"Confirm the quotation"}</strong><small>{publicDemo?"No real orders or payments.":"Our shop confirms final prices."}</small></span></div>
+     <div><Icon name="cart"/><span><strong>Review your cart</strong><small>Review all items in your cart.</small></span></div>
+     <div><Icon name="message"/><span><strong>{publicDemo?"Sample quotation":"Get a quotation"}</strong><small>{publicDemo?"No real orders or payments.":"Our shop confirms final prices."}</small></span></div>
    </section>
    {!publicDemo&&<section className="store-container store-section"><div className="visit-panel merchant-visit"><div><h2>Visit Mahesh Enterprises</h2><div className="visit-detail"><Icon name="pin"/><span>{shopAddress}</span></div><div className="visit-detail"><Icon name="clock"/><span>{shopHours}</span></div><div className="visit-actions"><a className="store-btn store-btn-gold" href={shopMapUrl} target="_blank" rel="noreferrer">Find on Maps</a><a className="store-btn store-btn-light" href={"tel:"+shopPhone.replace(/\s/g,"")}>Call shop</a></div></div>
    {!!shopGalleryImages.length&&<div className="shop-gallery">{shopGalleryImages.slice(0,4).map((photo,i)=><img loading="lazy" key={photo} src={productImage(photo)} alt={"Mahesh Enterprises shop view "+(i+1)}/>)}</div>}

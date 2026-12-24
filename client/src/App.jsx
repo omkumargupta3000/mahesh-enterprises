@@ -1,9 +1,7 @@
 import {publicDemo} from "./lib/demo.js";
 import {request,clearAdminSession} from "./lib/api.js";
 import {useCart} from "./context/CartContext.jsx";
-import { Routes, Route, useLocation, Link } from "react-router-dom";
-import Icon from "./components/Icon.jsx";
-import {whatsappUrl} from "./lib/shop.js";
+import { Routes, Route, Link } from "react-router-dom";
 import ShoppingAssistant from "./components/ShoppingAssistant.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
@@ -21,13 +19,12 @@ import AdminOperations from "./pages/AdminOperations.jsx";
 
 
 function App() {
-  const {pathname}=useLocation();
   const {clearCart}=useCart();
   async function resetDemo(){await request("/demo/reset",{method:"POST",body:{}});clearAdminSession();clearCart();window.location.assign("/");}
   return (
     <div className="app">
       <Navbar />
-      {publicDemo?<aside className="public-demo-banner"><strong>Portfolio demo</strong> · Reference catalogue and product photos. Stock, sales and payments are simulated. Your sandbox resets after 20 minutes. Do not enter personal information or bank references. <Link to="/admin-login">Try the admin</Link><button type="button" onClick={()=>resetDemo().catch(()=>window.location.reload())}>Reset demo</button></aside>:import.meta.env.VITE_DEMO_MODE==="1"&&<div role="status" style={{background:"#fff3cd",color:"#664d03",padding:"10px 16px",textAlign:"center"}}>LOCAL DEMO • Fictional data only • No real orders or payments</div>}
+      {publicDemo?<aside className="public-demo-banner" aria-label="Demo notice"><div className="demo-notice-copy"><strong>Demo</strong><span>Sample enquiries, stock, sales and payments. Resets after 20 min. No personal or bank details.</span></div><div className="demo-notice-actions"><Link to="/admin-login">Admin demo</Link><button type="button" onClick={()=>resetDemo().catch(()=>window.location.reload())}>Reset demo</button></div></aside>:import.meta.env.VITE_DEMO_MODE==="1"&&<div role="status" className="public-demo-banner">Local demo · Fictional data · No real orders or payments</div>}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Products />} />
@@ -41,7 +38,6 @@ function App() {
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/cart" element={<Cart />} />
       </Routes>
-      {!publicDemo&&!pathname.startsWith("/admin")&&<a className="floating-wa" aria-label="Chat with Mahesh Enterprises on WhatsApp" href={whatsappUrl()} target="_blank" rel="noreferrer"><Icon name="message" size={24}/><span>WhatsApp</span></a>}
       <ShoppingAssistant/>
       <Footer />
     </div>
