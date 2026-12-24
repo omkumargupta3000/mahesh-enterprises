@@ -437,3 +437,7 @@ h2 {
 .product-detail-grid .cta-button:disabled{opacity:.5;cursor:not-allowed}
 .contact-details{max-width:640px;margin:20px auto;text-align:left;border:1px solid #dce4eb;border-radius:10px;padding:20px;background:#fff}
 @media(max-width:680px){.product-detail-grid{grid-template-columns:1fr;gap:18px}.variant-status-price{align-items:flex-start;flex-direction:column}.product-details-image{height:260px}}
+
+.public-demo-banner{padding:10px 18px;background:#fff1c9;color:#664d03;text-align:center;line-height:1.6;font-size:14px}
+.public-demo-banner a,.public-demo-banner button{display:inline-block;margin-left:10px;color:#132b3d;font-weight:700;text-decoration:underline}
+.public-demo-banner button{padding:0;border:0;background:none;cursor:pointer}

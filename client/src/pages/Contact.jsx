@@ -1,6 +1,9 @@
+import {publicDemo} from "../lib/demo.js";
+import {Link} from "react-router-dom";
 import {shopPhone,shopAddress,shopEmail,shopHours,shopMapUrl,whatsappUrl} from "../lib/shop.js";
 import Icon from "../components/Icon.jsx";
 export default function Contact(){
+ if(publicDemo)return <main className="contact-page storefront-info"><header className="catalogue-heading"><span>PORTFOLIO DEMO</span><h1>Contact is disabled.</h1><p>This is a fictional demonstration. No messages are sent to the shop. Try the enquiry cart to see the sample workflow.</p><Link className="store-btn store-btn-gold" to="/products">Browse demo catalogue</Link></header></main>;
  return <main className="contact-page storefront-info"><header className="catalogue-heading"><span>CONTACT MAHESH ENTERPRISES</span><h1>We're here to help.</h1><p>Speak to our team about wholesale products, availability and quotations.</p></header>
  <div className="contact-grid">
   <section className="info-card"><span className="step-icon"><Icon name="message" size={25}/></span><h2>WhatsApp</h2><p>Share your product requirements or enquiries directly.</p><a href={whatsappUrl()} className="store-btn store-btn-gold" target="_blank" rel="noreferrer">Chat with us <Icon name="arrow" size={16}/></a></section>

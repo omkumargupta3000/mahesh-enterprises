@@ -1,3 +1,4 @@
+import {publicDemo,fictionalCustomer} from "../lib/demo.js";
 import {formatRupees} from "../lib/money.js";
 import {request,productImage} from "../lib/api.js";
 import {whatsappUrl} from "../lib/shop.js";
@@ -8,7 +9,7 @@ import Icon from "../components/Icon.jsx";
 
 export default function Cart(){
  const {cartItems,removeFromCart,clearCart,updateQuantity}=useCart();
- const [formData,setFormData]=useState({name:"",phone:""});
+ const [formData,setFormData]=useState(publicDemo?fictionalCustomer:{name:"",phone:""});
  const [submitted,setSubmitted]=useState(false),[reference,setReference]=useState(""),[submitError,setSubmitError]=useState(""),[busy,setBusy]=useState(false);
  const submitting=useRef(false);
  const totalItems=cartItems.reduce((sum,item)=>sum+item.quantity,0);
@@ -24,7 +25,7 @@ export default function Cart(){
      setReference(result.id||"");setSubmitted(true);clearCart();
    }catch(e){setSubmitError(e.message)}finally{submitting.current=false;setBusy(false)}
  };
- if(submitted)return <main className="cart-page"><div className="cart-empty"><span className="cart-empty-icon"><Icon name="check" size={34}/></span><h1>Enquiry received!</h1><p>Thank you. We will contact you to confirm price and availability.</p>{reference&&<p className="enquiry-reference">Reference: <strong>{reference}</strong></p>}<Link className="store-btn store-btn-gold" to="/products">Continue browsing <Icon name="arrow" size={17}/></Link></div></main>;
+ if(submitted)return <main className="cart-page"><div className="cart-empty"><span className="cart-empty-icon"><Icon name="check" size={34}/></span><h1>Enquiry received!</h1><p>{publicDemo?"Your fictional enquiry is saved in the demo admin. No message was sent.":"Thank you. We will contact you to confirm price and availability."}</p>{reference&&<p className="enquiry-reference">Reference: <strong>{reference}</strong></p>}<Link className="store-btn store-btn-gold" to="/products">Continue browsing <Icon name="arrow" size={17}/></Link></div></main>;
  if(!cartItems.length)return <main className="cart-page"><div className="cart-empty"><span className="cart-empty-icon"><Icon name="bag" size={34}/></span><h1>Your enquiry cart is empty</h1><p>Browse the catalogue, choose the products and pack sizes you need, then request a wholesale quote.</p><Link className="store-btn store-btn-gold" to="/products">Browse catalogue <Icon name="arrow" size={17}/></Link></div></main>;
  return <main className="cart-page customer-cart">
   <div className="section-heading cart-heading"><div><span className="eyebrow">YOUR WHOLESALE ENQUIRY</span><h1>Review your cart</h1><p>Review the selected sizes and quantities before sending your request.</p></div><Link to="/products" className="section-link">Continue browsing <Icon name="arrow" size={17}/></Link></div>
@@ -42,13 +43,13 @@ export default function Cart(){
     <div className="cart-summary-count"><span>Total requested quantity</span><strong>{totalItems}</strong></div>
     {submitError&&<p role="alert" className="shop-error">{submitError}</p>}
     <form className="quote-form" onSubmit={submit}>
-      <label>Your name<input name="name" placeholder="Your name or store name" value={formData.name} onChange={change} required/></label>
-      <label>Phone number<input type="tel" name="phone" placeholder="Contact number" value={formData.phone} onChange={change} required/></label>
+      <label>Your name<input name="name" placeholder="Your name or store name" value={formData.name} onChange={change} readOnly={publicDemo} required/></label>
+      <label>Phone number<input type="tel" name="phone" placeholder="Contact number" value={formData.phone} onChange={change} readOnly={publicDemo} required/></label>
       <button type="submit" className="store-btn store-btn-gold" disabled={busy}>{busy?"Submitting…":"Request wholesale quotation"} <Icon name="arrow" size={17}/></button>
     </form>
-    <div className="quote-divider"><span>or share directly</span></div>
+    {!publicDemo&&<><div className="quote-divider"><span>or share directly</span></div>
     <a className="quote-wa" href={whatsappUrl(cartMessage)} target="_blank" rel="noreferrer"><Icon name="message" size={20}/> Share list on WhatsApp</a>
-    <small>You'll review and send the message in WhatsApp.</small>
+    <small>You'll review and send the message in WhatsApp.</small></>}
    </aside>
   </div>
  </main>

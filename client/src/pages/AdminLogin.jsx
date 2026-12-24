@@ -1,3 +1,4 @@
+import {publicDemo} from "../lib/demo.js";
 import {request,saveDemoSession} from "../lib/api.js";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -21,9 +22,9 @@ function AdminLogin() {
 
   return (
     <div className="admin-login-page">
-      <h1>Admin Login</h1>
+      <h1>{publicDemo?"Open the demo admin":"Admin Login"}</h1>{publicDemo&&<p style={{textAlign:"center"}}>Explore a private sample workspace. No actual shop account or password is needed.</p>}
       <form onSubmit={handleSubmit} className="admin-form">
-        <input
+        {!publicDemo&&<><input
           type="text"
           placeholder="Username"
           value={username}
@@ -36,8 +37,8 @@ function AdminLogin() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-        />
-        <button type="submit" disabled={busy}>{busy?"Signing in…":"Log In"}</button>
+        /></>}
+        <button type="submit" disabled={busy}>{busy?"Signing in…":publicDemo?"Open demo admin":"Log In"}</button>
       </form>
       {error && <p className="admin-error">{error}</p>}
     </div>

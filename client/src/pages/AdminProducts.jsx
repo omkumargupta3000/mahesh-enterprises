@@ -1,3 +1,4 @@
+import {publicDemo} from "../lib/demo.js";
 import {formatRupees} from "../lib/money.js";
 import { useState,useEffect } from "react";
 import { Link,useNavigate } from "react-router-dom";
@@ -46,7 +47,7 @@ export default function AdminProducts(){
   catch(e){fail(e);}
  }
  return <main className="admin-page" style={{maxWidth:1200}}>
-  <div className="admin-header"><h1>Shop management</h1><Link className="cta-button" to="/admin/operations">Stock, Sales & Payments</Link><Link className="cta-button" to="/admin/supplier-catalogue">Supplier catalogue</Link>
+  <div className="admin-header"><h1>Shop management</h1><Link className="cta-button" to="/admin/operations">Stock, Sales & Payments</Link>{!publicDemo&&<Link className="cta-button" to="/admin/supplier-catalogue">Supplier catalogue</Link>}
    <button className="logout-button" onClick={async()=>{try{await request("/admin/logout",{admin:true,method:"POST",body:{}});}catch(e){if(e.status!==401){setError("Logout failed. Try again.");return;}}clearAdminSession();navigate("/admin-login");}}>Log out</button></div>
   <section className="shop-stats" aria-label="Shop dashboard">
    {[[products.length,"Pack variants"],[linked.size,"Stock configured"],[enquiries.filter(e=>e.status==="Pending").length,"Pending enquiries"],[enquiries.length,"Total enquiries"]].map(([n,label])=><div key={label}><strong>{n}</strong><span>{label}</span></div>)}
@@ -60,8 +61,8 @@ export default function AdminProducts(){
    <label>Price type<select name="priceKind" value={form.priceKind} onChange={change} disabled={!!edit&&String(edit).startsWith("ref-")}><option value="MRP">MRP (reference)</option><option value="Listed">Listed price</option></select></label>
    <label>{form.priceKind==="MRP"?"Listed MRP (₹)":"Listed price (₹)"}<input required type="number" min="0" step=".01" name="price" value={form.price} onChange={change}/></label>
    <label>Description<textarea maxLength={2000} name="description" value={form.description} onChange={change}/></label>
-   <label>Product image<input key={fileKey} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files[0]; if(f&&f.size>5*1024*1024){setError("Select a photo smaller than 5 MB");e.target.value="";setFile(null);}else{setError("");setFile(f||null);}}}/><small>JPEG, PNG or WebP, up to 5 MB.</small></label>
-   <label>Existing image URL/path (optional)<input name="image" value={form.image} onChange={change}/></label>
+   {!publicDemo&&<><label>Product image<input key={fileKey} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files[0]; if(f&&f.size>5*1024*1024){setError("Select a photo smaller than 5 MB");e.target.value="";setFile(null);}else{setError("");setFile(f||null);}}}/><small>JPEG, PNG or WebP, up to 5 MB.</small></label>
+   <label>Existing image URL/path (optional)<input name="image" value={form.image} onChange={change}/></label></>}
    <label style={{display:"flex",alignItems:"center",gap:8}}><input name="availability" type="checkbox" checked={form.availability} onChange={change}/> Available for enquiries</label>
    <div><button className="cta-button" disabled={busy}>{busy?"Saving…":edit?"Save changes":"Add product"}</button>{edit&&<button type="button" onClick={reset}>Cancel</button>}</div>
   </form>

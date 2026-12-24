@@ -33,3 +33,31 @@ Read [SHOP-SETUP.md](SHOP-SETUP.md) for the customer/admin workflow, production 
 
 ## Verification
 From server, run npm test. From client, run npm run build. Read [VERIFICATION.md](VERIFICATION.md).
+
+### Résumé / portfolio demo
+
+The public demonstration is a separate runtime, not the real shop server.
+It uses fictional catalogue records and an isolated, in-memory SQLite database
+for each browser. Demonstration admin access requires no account; only a
+randomly scoped, HttpOnly browser cookie can access that session. The sample
+workspace expires after 20 minutes, contains no business data, and is limited
+to 100 write requests per session. A maximum of 24 sandboxes run concurrently.
+Photo uploads, supplier/statement imports, external contact links, real
+credentials and real payment processing are disabled.
+
+```bash
+npm --prefix server ci
+npm --prefix client ci --include=dev
+VITE_API_URL= VITE_DEMO_MODE=1 VITE_PUBLIC_DEMO=1 npm --prefix client run build
+rm -f client/dist/images/lipstick-real.jpg
+DEMO_LOCAL=1 NODE_ENV=production PORT=5001 node server/publicDemo.js
+```
+
+Open `http://127.0.0.1:5001/` and click **Try the admin**. The production
+Render blueprint is provided in `render.yaml`: a single free Node service
+serving the built React frontend and Express API over HTTPS. It listens on
+Render's PORT. Point the service at branch `main` and enable automatic deploys
+to retain the same production URL when updates are pushed. A free instance may
+sleep or restart; its sample data is deliberately not persisted. The real
+business server still uses its existing entrypoint `server/server.js` and
+production configuration.

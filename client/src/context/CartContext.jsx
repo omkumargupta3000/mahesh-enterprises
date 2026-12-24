@@ -1,10 +1,12 @@
+import {publicDemo} from "../lib/demo.js";
+const storageKey=publicDemo?"mahesh-demo-cart":"mahesh-cart";
 import { createContext, useContext, useState, useEffect } from "react";
 
 const CartContext = createContext();
 
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState(()=>{try{return JSON.parse(localStorage.getItem("mahesh-cart")||"[]").filter(p=>p._id&&Number.isInteger(p.quantity)&&p.quantity>0);}catch{return []}});
-  useEffect(()=>{localStorage.setItem("mahesh-cart",JSON.stringify(cartItems));},[cartItems]);
+  const [cartItems, setCartItems] = useState(()=>{try{return JSON.parse(localStorage.getItem(storageKey)||"[]").filter(p=>p._id&&Number.isInteger(p.quantity)&&p.quantity>0);}catch{return []}});
+  useEffect(()=>{localStorage.setItem(storageKey,JSON.stringify(cartItems));},[cartItems]);
 
   const addToCart = (product,quantity=1) => {
     if(!Number.isInteger(quantity)||quantity<1||quantity>9999||product.availability===false)return;

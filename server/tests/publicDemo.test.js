@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createPublicDemo } from "../publicDemo.js";
+
+test("public demo: isolated sessions, atomic sale, reports, resets and guarded routes",async()=>{
+  process.env.NODE_ENV="production";
+  const {app,close}=createPublicDemo({secureCookies:false,maxSessions:3});
+  const listener=app.listen(0,"127.0.0.1");
+  await new Promise(r=>listener.once("listening",r));
+  const base="http://127.0.0.1:"+listener.address().port;
+  function browser(){
+    const cookies=new Map();
+    return {cookies,request:async(path,body,extra={})=>{
+      const headers={"X-Mahesh-Admin":"1",Cookie:[...cookies].map(([k,v])=>k+"="+v).join("; "),...extra};
+      if(body!==undefined)headers["Content-Type"]="application/json";
+      const r=await fetch(base+path,{method:body===undefined?"GET":"POST",headers,...(body===undefined?{}:{body:JSON.stringify(body)})});
+      for(const c of r.headers.getSetCookie()){
+        const [k,v]=c.split(";")[0].split("=");
+        if(v)cookies.set(k,v);else cookies.delete(k);
+      }
+      return {status:r.status,data:await r.json()};
+    }};
+  }
+  try {
+    const a=browser(),b=browser(),c=browser();
+    assert.equal((await a.request("/health")).status,200);
+    const products=await a.request("/api/products");
+    assert.equal(products.data.length,8);
+    assert.equal((await a.request("/api/operations/summary")).status,401);
+    assert.equal((await a.request("/api/admin/login",{})).status,200);
+    assert.equal((await b.request("/api/admin/login",{})).status,200);
+    const start=(await a.request("/api/operations/inventory")).data;
+    const id=start[0].id;
+    const initialQty=start[0].qty;
+    const inv={name:"Must not store this name",phone:"1234567890",requestKey:"test-public-demo",lines:[{inventoryId:id,quantity:3,unitPrice:"12.35"}]};
+    const sale=await a.request("/api/operations/invoices",inv);
+    assert.equal(sale.status,200);
+    assert.equal(sale.data.total_paise,3705);
+    assert.equal(sale.data.customer_name,"Sample Retailer");
+    assert.equal(sale.data.customer_phone,"0000000000");
+    assert.equal((await a.request("/api/operations/invoices",inv)).status,200);
+    assert.equal((await a.request("/api/operations/inventory")).data.find(i=>i.id===id).qty,initialQty-3);
+    assert.equal((await b.request("/api/operations/inventory")).data.find(i=>i.id===id).qty,initialQty);
+    assert.equal((await b.request("/api/operations/summary")).data.sales_paise,220000);
+    assert.equal((await a.request("/api/operations/summary")).data.sales_paise,223705);
+    const receipt={bankRef:"DEMO-TEST",amount:"20.05",receivedOn:new Date().toISOString().slice(0,10),invoiceNumber:sale.data.number};
+    assert.equal((await a.request("/api/operations/receipts",receipt)).status,200);
+    assert.equal((await a.request("/api/operations/summary")).data.outstanding_paise,121700);
+    assert.equal((await a.request("/api/operations/receipts",{...receipt,bankRef:"REAL"})).status,400);
+    const enquiry=await c.request("/api/enquiries",{name:"Private name",phone:"1234567890",message:"Secret",items:[{productId:"demo-notebook",quantity:1}]});
+    assert.equal(enquiry.status,201);
+    await c.request("/api/admin/login",{});
+    const record=(await c.request("/api/enquiries")).data.find(e=>e._id===enquiry.data.id);
+    assert.equal(record.name,"Sample Retailer");
+    assert.equal(record.phone,"0000000000");
+    assert.equal(record.message,"Fictional demonstration enquiry");
+    // Cross-session cookie and bearer-token misuse rejected.
+    const token=a.cookies.get("mahesh_admin"),sid=b.cookies.get("mahesh_demo");
+    assert.equal((await a.request("/api/operations/inventory",undefined,{Cookie:`mahesh_demo=${sid}; mahesh_admin=${token}`})).status,401);
+    assert.equal((await b.request("/api/operations/inventory",undefined,{Authorization:"Bearer "+token})).status,400);
+    assert.equal((await a.request("/api/images",{})).status,403);
+    assert.equal((await a.request("/api/operations/receipts/import",{csv:"secret"})).status,403);
+    assert.equal((await browser().request("/api/products")).status,503);
+    assert.equal((await b.request("/api/demo/reset",{})).status,200);
+    await b.request("/api/admin/login",{});
+    assert.equal((await b.request("/api/operations/summary")).data.sales_paise,220000);
+  }finally{listener.close();close();}
+});

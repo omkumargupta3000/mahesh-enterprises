@@ -1,3 +1,4 @@
+import {publicDemo,fictionalCustomer} from "../lib/demo.js";
 import {request,productImage} from "../lib/api.js";
 import {whatsappUrl} from "../lib/shop.js";
 import {useState,useEffect,useRef} from "react";
@@ -9,7 +10,7 @@ export default function ProductDetails(){
  const {id}=useParams(),{addToCart}=useCart();
  const [group,setGroup]=useState(null),[variantId,setVariantId]=useState(id),[quantity,setQuantity]=useState("1");
  const [error,setError]=useState(""),[submitError,setSubmitError]=useState(""),[added,setAdded]=useState("");
- const [enquiryData,setEnquiryData]=useState({name:"",phone:"",message:""}),[submitted,setSubmitted]=useState(false),[busy,setBusy]=useState(false);
+ const [enquiryData,setEnquiryData]=useState(publicDemo?{...fictionalCustomer,message:""}:{name:"",phone:"",message:""}),[submitted,setSubmitted]=useState(false),[busy,setBusy]=useState(false);
  const submitting=useRef(false);
  useEffect(()=>{
    let active=true;setGroup(null);setError("");setSubmitted(false);setAdded("");setVariantId(id);setQuantity("1");
@@ -29,7 +30,7 @@ export default function ProductDetails(){
    submitting.current=true;setBusy(true);setSubmitError("");
    try{
      await request("/enquiries",{method:"POST",body:{...enquiryData,items:[{productId:variant._id,quantity:Number(quantity)}]}});
-     setSubmitted(true);setEnquiryData({name:"",phone:"",message:""});
+     setSubmitted(true);setEnquiryData(publicDemo?{...fictionalCustomer,message:""}:{name:"",phone:"",message:""});
    }catch(e){setSubmitError(e.message)}finally{submitting.current=false;setBusy(false)}
  };
  const change=e=>setEnquiryData(p=>({...p,[e.target.name]:e.target.value}));
@@ -44,15 +45,15 @@ export default function ProductDetails(){
     <p className="mrp-note">Wholesale price and requested quantity are confirmed by the shop. MRP may vary by batch.</p>
     <button className="cta-button" disabled={!valid} onClick={()=>{addToCart({...variant,name:cartProductName(group,variant),image:group.image},Number(quantity));setAdded("Added to cart");}}>Add to enquiry cart</button> <Link to="/cart">View cart</Link>
     <p role="status" className="cart-feedback">{added}</p>
-    <a className="whatsapp-button" href={whatsappUrl("Hi, I am interested in "+group.title+" ("+variantLabel(variant)+")"+". Quantity: "+(quantityValid(quantity)?quantity:1)+". Please confirm price and availability.")} target="_blank" rel="noreferrer">Enquire on WhatsApp</a>
+    {!publicDemo&&<a className="whatsapp-button" href={whatsappUrl("Hi, I am interested in "+group.title+" ("+variantLabel(variant)+")"+". Quantity: "+(quantityValid(quantity)?quantity:1)+". Please confirm price and availability.")} target="_blank" rel="noreferrer">Enquire on WhatsApp</a>}
     </div>
    </div>
    <div className="enquiry-box"><h2>Enquire about this size</h2>
     {submitError&&<p role="alert">{submitError}</p>}
-    {submitted?<p className="enquiry-success">Thanks! We'll get back to you soon.</p>:<form onSubmit={handleEnquiry} className="admin-form">
-     <input name="name" aria-label="Your name" placeholder="Your name" value={enquiryData.name} onChange={change} required/>
-     <input type="tel" name="phone" aria-label="Phone number" placeholder="Your phone number" value={enquiryData.phone} onChange={change} required/>
-     <input name="message" placeholder="Message (optional)" value={enquiryData.message} onChange={change}/>
+    {submitted?<p className="enquiry-success">{publicDemo?"Sample enquiry recorded. No message was sent.":"Thanks! We’ll get back to you soon."}</p>:<form onSubmit={handleEnquiry} className="admin-form">
+     <input name="name" aria-label="Your name" placeholder="Your name" value={enquiryData.name} onChange={change} readOnly={publicDemo} required/>
+     <input type="tel" name="phone" aria-label="Phone number" placeholder="Your phone number" value={enquiryData.phone} onChange={change} readOnly={publicDemo} required/>
+     {!publicDemo&&<input name="message" placeholder="Message (optional)" value={enquiryData.message} onChange={change}/>}
      <button type="submit" disabled={busy||!valid}>{busy?"Submitting…":"Send enquiry"}</button>
     </form>}
    </div>

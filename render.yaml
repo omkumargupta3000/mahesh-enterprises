@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: mahesh-enterprises-demo
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm --prefix server ci && npm --prefix client ci --include=dev && VITE_API_URL= VITE_DEMO_MODE=1 VITE_PUBLIC_DEMO=1 npm --prefix client run build && rm -f client/dist/images/lipstick-real.jpg
+    startCommand: node server/publicDemo.js
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 24.19.0
+      - key: NODE_ENV
+        value: production
