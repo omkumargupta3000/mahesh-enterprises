@@ -1,5 +1,6 @@
 import {publicDemo,fictionalCustomer} from "../lib/demo.js";
-import {request,productImage} from "../lib/api.js";
+import {request} from "../lib/api.js";
+import ProductPhoto from "../components/ProductPhoto.jsx";
 import {whatsappUrl} from "../lib/shop.js";
 import {useState,useEffect,useRef} from "react";
 import {useCart} from "../context/CartContext.jsx";
@@ -37,8 +38,8 @@ export default function ProductDetails(){
  return <main className="product-details-page">
    <Link to="/products">← Back to Products</Link>
    <div className="product-detail-grid">
-    <div><img src={productImage(group.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}} alt={group.title} className="product-details-image"/>
-    {group.referencePhoto&&<p className="mrp-note">Reference photo for local review only; final image pending.</p>}{group.hasTypes&&group.variants.length>1&&<p className="mrp-note">Representative photo. Please select the exact type and pack size.</p>}</div>
+    <div><ProductPhoto image={group.image} title={group.title} category={group.category} className="product-details-image"/>
+    {group.referencePhoto&&<p className="mrp-note">Reference photo for local review only; final image pending.</p>}{group.image&&group.hasTypes&&group.variants.length>1&&<p className="mrp-note">Representative photo. Please select the exact type and pack size.</p>}</div>
     <div><h1>{group.title}</h1><p className="product-category">{group.category}</p>
     {variant.description&&<p>{variant.description}</p>}
     <VariantFields group={group} variant={variant} onSelect={select} quantity={quantity} onQuantity={v=>{setQuantity(v);setAdded("");setSubmitted(false);}}/>

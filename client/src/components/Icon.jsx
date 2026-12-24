@@ -1,5 +1,7 @@
 // Lightweight inline icons; no external fonts or tracking requests.
 const paths={
+ search:<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
+ filter:<><path d="M3 6h18M6 12h12M10 18h4"/><circle cx="7" cy="6" r="1.5"/><circle cx="16" cy="12" r="1.5"/></>,
  bag:<><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,
  cart:<><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></>,
  arrow:<><path d="M4 12h15M13 6l6 6-6 6"/></>,

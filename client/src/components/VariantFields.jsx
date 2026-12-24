@@ -14,6 +14,6 @@ export default function VariantFields({group,variant,onSelect,quantity,onQuantit
     </select></label>:null}
   <div className="variant-status-price"><span className={"availability-badge "+(variant.stockStatus||"enquire")}>{statusLabel(variant)}</span>
     <strong className="product-price">{typeof variant.price==="number"?(variant.priceKind==="MRP"?"MRP ":"")+formatRupees(variant.price):"Price on enquiry"}</strong></div>
-  <label>Quantity <input aria-label={"Quantity for "+group.title} type="number" min="1" max="9999" step="1" value={quantity} onChange={e=>onQuantity(e.target.value)} disabled={!canEnquire(variant)}/></label>
+  <label className="variant-quantity">Quantity <input aria-label={"Quantity for "+group.title} type="number" min="1" max="9999" step="1" value={quantity} onChange={e=>onQuantity(e.target.value)} disabled={!canEnquire(variant)}/></label>
  </div>
 }

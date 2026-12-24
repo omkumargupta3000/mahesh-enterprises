@@ -5,6 +5,6 @@ export default function CategoryCard({name,count,index=0}){
  return <Link className={"category-tile cat-tint-"+(index%4)} to={"/products?category="+encodeURIComponent(name)}>
  <span className="category-icon"><Icon name={icons[name]||"box"} size={29}/></span>
  <span className="category-copy"><strong>{name}</strong>{Number.isInteger(count)&&<small>{count} {count===1?"product":"products"}</small>}</span>
- <Icon name="arrow" size={17} className="category-arrow"/>
+
  </Link>
 }

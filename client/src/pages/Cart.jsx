@@ -1,6 +1,7 @@
 import {publicDemo,fictionalCustomer} from "../lib/demo.js";
 import {formatRupees} from "../lib/money.js";
-import {request,productImage} from "../lib/api.js";
+import {request} from "../lib/api.js";
+import ProductPhoto from "../components/ProductPhoto.jsx";
 import {whatsappUrl} from "../lib/shop.js";
 import {useState,useRef} from "react";
 import {useCart} from "../context/CartContext.jsx";
@@ -32,7 +33,7 @@ export default function Cart(){
   <div className="customer-cart-grid">
    <section className="cart-list" aria-label="Selected product packs"><div className="cart-list-header"><strong>{cartItems.length} product {cartItems.length===1?"variant":"variants"}</strong><span>{totalItems} requested units</span></div>
     {cartItems.map(item=><article className="cart-line" key={item._id}>
-     <Link to={"/products/"+item._id} className="cart-image-link"><img alt={item.name} src={productImage(item.image)} onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}}/></Link>
+     <Link to={"/products/"+item._id} className="cart-image-link"><ProductPhoto image={item.image} title={item.name} category={item.category} className="cart-pack-image"/></Link>
      <div className="cart-product-name"><Link to={"/products/"+item._id}>{item.name}</Link><span>{item.packSize||"Standard pack"}</span>{typeof item.price==="number"&&<small>{item.priceKind==="MRP"?"MRP ":"Listed price "}{formatRupees(item.price)}</small>}</div>
      <label className="cart-qty">Quantity<input aria-label={"Quantity for "+item.name+" "+(item.packSize||"")} type="number" min="1" max="9999" value={item.quantity} onChange={e=>updateQuantity(item._id,Number(e.target.value))}/></label>
      <button type="button" className="cart-remove" aria-label={"Remove "+item.name+" "+(item.packSize||"")} onClick={()=>removeFromCart(item._id)}>Remove</button>
