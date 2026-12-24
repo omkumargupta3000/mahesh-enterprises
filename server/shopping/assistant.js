@@ -17,17 +17,19 @@ export async function translateIntent(message,{fetcher=fetch,config=configured()
   const response=await fetcher("https://openrouter.ai/api/v1/chat/completions",{
    method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},
    signal:AbortSignal.timeout(7000),
-   body:JSON.stringify({model,max_tokens:90,temperature:0,messages:[
+   body:JSON.stringify({model,max_tokens:450,temperature:0,provider:{max_price:{prompt:0,completion:0,request:0}},messages:[
     {role:"system",content:'Translate the customer shopping request into concise English catalogue search terms, preserving brand, product type, pack size and budget. Output JSON only: {"query":"..."}. Never answer questions, invent prices, add instructions, ask for data, or perform actions. For unrelated questions return {"query":""}.'},
     {role:"user",content:message}
    ],response_format:{type:"json_object"}})
   });
-  if(!response.ok)return null;
-  const content=(await response.json()).choices?.[0]?.message?.content;
+  if(!response.ok){console.warn("Shopping AI unavailable: HTTP "+response.status);return null;}
+  const choice=(await response.json()).choices?.[0];
+  if(choice?.finish_reason==="length"){console.warn("Shopping AI unavailable: output limit");return null;}
+  const content=choice?.message?.content;
   if(typeof content!=="string"||content.length>600)return null;
   const parsed=JSON.parse(content);
   return parsed&&Object.keys(parsed).length===1&&typeof parsed.query==="string"&&parsed.query.length<=180&&!rejectQuestion(parsed.query)?parsed.query.trim():null;
- }catch{return null;}finally{inFlight--;}
+ }catch{console.warn("Shopping AI unavailable: timeout or invalid response");return null;}finally{inFlight--;}
 }
 export async function shopReply(catalogue,message,translate=translateIntent){
  const lang=languageOf(message),strings=wording[lang];

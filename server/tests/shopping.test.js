@@ -35,7 +35,7 @@ test("optional AI translation is bounded and cannot fabricate catalogue records"
  let called=false;
  const fetcher=async(url,opts)=>{
   called=true;assert.equal(url,"https://openrouter.ai/api/v1/chat/completions");
-  const body=JSON.parse(opts.body);assert.equal(body.model,"openrouter/free");assert.equal(body.messages.length,2);assert.equal(body.messages[1].content,"Need a specific unfamiliar phrase");assert(!JSON.stringify(body).includes("internal"));
+  const body=JSON.parse(opts.body);assert.equal(body.model,"openrouter/free");assert.deepEqual(body.provider.max_price,{prompt:0,completion:0,request:0});assert.equal(body.messages.length,2);assert.equal(body.messages[1].content,"Need a specific unfamiliar phrase");assert(!JSON.stringify(body).includes("internal"));
   return {ok:true,json:async()=>({choices:[{message:{content:'{"query":"Dove shampoo 180 ml"}'}}]})};
  };
  const q=await translateIntent("Need a specific unfamiliar phrase",{fetcher,config:{key:"dummy-only",model:"openrouter/free"}});assert(called);assert.equal(q,"Dove shampoo 180 ml");
