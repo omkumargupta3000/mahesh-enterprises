@@ -25,7 +25,7 @@ function App() {
   return (
     <div className="app">
       <Navbar />
-      {publicDemo?<aside className="public-demo-banner"><strong>Portfolio demo</strong> · Fictional products and records only. Your sandbox resets after 20 minutes. Do not enter personal information or bank references. <Link to="/admin-login">Try the admin</Link><button type="button" onClick={()=>resetDemo().catch(()=>window.location.reload())}>Reset demo</button></aside>:import.meta.env.VITE_DEMO_MODE==="1"&&<div role="status" style={{background:"#fff3cd",color:"#664d03",padding:"10px 16px",textAlign:"center"}}>LOCAL DEMO • Fictional data only • No real orders or payments</div>}
+      {publicDemo?<aside className="public-demo-banner"><strong>Portfolio demo</strong> · Reference catalogue · photos pending. Stock, sales and payments are simulated. Your sandbox resets after 20 minutes. Do not enter personal information or bank references. <Link to="/admin-login">Try the admin</Link><button type="button" onClick={()=>resetDemo().catch(()=>window.location.reload())}>Reset demo</button></aside>:import.meta.env.VITE_DEMO_MODE==="1"&&<div role="status" style={{background:"#fff3cd",color:"#664d03",padding:"10px 16px",textAlign:"center"}}>LOCAL DEMO • Fictional data only • No real orders or payments</div>}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Products />} />

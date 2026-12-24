@@ -1,0 +1,1374 @@
+[
+  {
+    "name": "Toy Car",
+    "packSize": "",
+    "price": 250.0,
+    "category": "Toys",
+    "priceKind": "Listed"
+  },
+  {
+    "name": "Notebook Set",
+    "packSize": "",
+    "price": 90.0,
+    "category": "Stationery",
+    "priceKind": "Listed"
+  },
+  {
+    "name": "Face Cream",
+    "packSize": "",
+    "price": 120.0,
+    "category": "Skin Care",
+    "priceKind": "Listed"
+  },
+  {
+    "name": "Lipstick Combo",
+    "packSize": "",
+    "price": 220.0,
+    "category": "Cosmetics",
+    "priceKind": "Listed"
+  },
+  {
+    "name": "swiss beauty lipstick",
+    "packSize": "",
+    "price": 230.0,
+    "category": "Cosmetics",
+    "priceKind": "Listed"
+  },
+  {
+    "name": "Simple Hydrating Gel Creme",
+    "packSize": "50 g",
+    "price": 405.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Light Hydrate Gel Body Creme",
+    "packSize": "180 g",
+    "price": 499.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "VWash Expert Intimate Hygiene",
+    "packSize": "20 ml",
+    "price": 50.0,
+    "category": "Feminine Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Hair Fall Rescue Shampoo",
+    "packSize": "180 ml",
+    "price": 189.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Sun Expert SPF 50 Sunscreen",
+    "packSize": "18 g",
+    "price": 99.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Jelly",
+    "packSize": "5.5 g",
+    "price": 5.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "VWash Plus Expert Intimate Hygiene Liquid",
+    "packSize": "100 ml",
+    "price": 200.0,
+    "category": "Feminine Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Skin Protecting Jelly",
+    "packSize": "40 g",
+    "price": 104.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Acnesquad Breakout Terminator Serum",
+    "packSize": "30 ml",
+    "price": 899.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Acnesquad Breakout Terminator Spot Corrector",
+    "packSize": "20 g",
+    "price": 799.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Acnesquad Multi-Tasker Moisturiser + Sunscreen SPF 25 PA+++",
+    "packSize": "50 ml",
+    "price": 539.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Acnesquad Super Saviour Spot Corrector",
+    "packSize": "20 g",
+    "price": 799.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Hairfall Rescue Conditioner",
+    "packSize": "175 ml",
+    "price": 245.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Pink Beauty Bathing Bar (125gm Each) 3 units",
+    "packSize": "3 × 125 g",
+    "price": 289.0,
+    "category": "Bath & Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Bright Beauty Facewash",
+    "packSize": "50 ml",
+    "price": 115.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Blush & Glow Face Wash Kiwi Crush",
+    "packSize": "50 g",
+    "price": 130.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Blush & Glow Face Wash Lemon Fresh",
+    "packSize": "100 g",
+    "price": 269.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Blush & Glow Face Wash Strawberry-with Vitamin C Serum",
+    "packSize": "150 g",
+    "price": 490.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Peach Milk Vit E Moisture-Riser",
+    "packSize": "200 ml",
+    "price": 435.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Glow & Lovely Mens Instant Brightness Rapid Action Cream",
+    "packSize": "50 g",
+    "price": 164.1,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Novology 10% Glycerin + Hydroxystearic Acid Skin Barrier Protect Cream",
+    "packSize": "50 g",
+    "price": 400.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pears Oil Clear Daily Cleansing Face Wash",
+    "packSize": "60 g",
+    "price": 175.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pond's Niacinamide Moisturising Skin Lotion",
+    "packSize": "600 ml",
+    "price": 835.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pond's Niacinamide Soft GLowing Skin Non-Sticky Nourishing Lotion",
+    "packSize": "275 ml",
+    "price": 415.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pond's Moisturising Cold Cream",
+    "packSize": "200 ml",
+    "price": 409.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple 10% Niacinamide Serum",
+    "packSize": "30 ml",
+    "price": 685.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple Hydrating Light Moisturiser",
+    "packSize": "125 ml",
+    "price": 465.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple Soothing Facial Toner",
+    "packSize": "200 ml",
+    "price": 460.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple Micellar Facial Gel Wash",
+    "packSize": "150 ml",
+    "price": 420.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple Vitamin C Glow Clay Scrub",
+    "packSize": "150 g",
+    "price": 499.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Cocoa Glow Whipped Body Butter",
+    "packSize": "180 g",
+    "price": 499.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Sun+ Pollution Protection Multi-Vitamin UV Lotion",
+    "packSize": "100 ml",
+    "price": 149.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Intensive Body Care Deep Moisture Lotion",
+    "packSize": "600 ml",
+    "price": 750.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Lip Care Regular",
+    "packSize": "10 g",
+    "price": 49.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Clinic Plus Shampoo Strong & Long",
+    "packSize": "80 ml",
+    "price": 49.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Soft Cream",
+    "packSize": "25 g",
+    "price": 69.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Daily Brightening Lotion",
+    "packSize": "85 ml",
+    "price": 125.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "VWash Plus Expert Intimate Hygiene Liquid",
+    "packSize": "200 ml",
+    "price": 440.0,
+    "category": "Feminine Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Daily Shine Therapy Shampoo",
+    "packSize": "180 ml",
+    "price": 189.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Tresemme Keratin Smooth Shampoo",
+    "packSize": "85 ml",
+    "price": 69.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Hair Fall Defense Shampoo",
+    "packSize": "85 ml",
+    "price": 65.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Intensive Body Care Cocoa Glow Lotion",
+    "packSize": "400 ml",
+    "price": 565.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Hb Gluta Hya Serum",
+    "packSize": "200 ml",
+    "price": 415.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Daily Brightening Lotion",
+    "packSize": "45 ml",
+    "price": 55.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Intensive Body Care Aloe Fresh Lotion",
+    "packSize": "100 ml",
+    "price": 125.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Intense Repair Conditioner 175 Conditioner",
+    "packSize": "175 ml",
+    "price": 285.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Sunsilk Shampoo Stunning Black Shine",
+    "packSize": "180 ml",
+    "price": 191.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Glow & Lovely Face Wash",
+    "packSize": "50 g",
+    "price": 97.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Sunsilk Thick & Long Shampoo",
+    "packSize": "180 ml",
+    "price": 158.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Hydra Miracle Light Gel",
+    "packSize": "50 ml",
+    "price": 194.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Daily Shine Shampoo",
+    "packSize": "75 ml",
+    "price": 60.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Body Love Supple Bounce Body Lotion",
+    "packSize": "400 ml",
+    "price": 540.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Acnesquad Kick-Start Cleanser",
+    "packSize": "100 ml",
+    "price": 399.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Acnesquad Wonder Toner",
+    "packSize": "100 ml",
+    "price": 599.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Acnesquad Super Shield Serum",
+    "packSize": "30 ml",
+    "price": 799.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Acnesquad X-Foliating Scrub",
+    "packSize": "100 g",
+    "price": 499.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Bright Beauty Facewash",
+    "packSize": "100 ml",
+    "price": 230.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Hydra Miracle Light Gel",
+    "packSize": "100 g",
+    "price": 415.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "AXE Dark Temptation Smooth Chocolate Fragrance",
+    "packSize": "150 ml",
+    "price": 245.0,
+    "category": "Fragrance & Deodorant",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Baby Dove Rich Moisture Baby Wash",
+    "packSize": "200 ml",
+    "price": 215.0,
+    "category": "Baby Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Baby Dove Rich Moisture Baby Wash",
+    "packSize": "400 ml",
+    "price": 400.0,
+    "category": "Baby Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Blush & Glow Sheet Mask Strawberry Blast",
+    "packSize": "25 ml",
+    "price": 100.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Cold Cream",
+    "packSize": "14 ml",
+    "price": 10.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Indulekha Bringha Oil",
+    "packSize": "50 ml",
+    "price": 252.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Keratin Smooth + Shampoo",
+    "packSize": "180 ml",
+    "price": 189.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Indulekha Bringha Oil",
+    "packSize": "100 ml",
+    "price": 513.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Clinic Plus Nourishing Hair Oil Non Sticky",
+    "packSize": "200 ml",
+    "price": 124.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Cream Beauty Bathing Bar (125gm Each)",
+    "packSize": "3 × 125 g",
+    "price": 258.0,
+    "category": "Bath & Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Daily Shine Therapy Conditioner",
+    "packSize": "80 ml",
+    "price": 106.8,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Daily Shine Therapy Conditioner",
+    "packSize": "175 ml",
+    "price": 285.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Dryness Care Conditioner",
+    "packSize": "175 ml",
+    "price": 245.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Fresh Moisture Soap",
+    "packSize": "75 g",
+    "price": 70.0,
+    "category": "Bath & Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Hair Fall Rescue Shampoo",
+    "packSize": "340 ml",
+    "price": 345.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Intense Repair Nourishing Shampoo",
+    "packSize": "180 ml",
+    "price": 189.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Pink Beauty Bathing Bar (125gm Each) 5 units",
+    "packSize": "5 × 125 g",
+    "price": 590.0,
+    "category": "Bath & Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Fair & Lovely Instant Glow Face Wash",
+    "packSize": "100 g",
+    "price": 179.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Indulekha Bringha Shampoo",
+    "packSize": "340 ml",
+    "price": 486.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline HB Gluta Hya Serum",
+    "packSize": "70 ml",
+    "price": 99.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Sun+ Pollution Protection Multi Vitamin UV SPF 30 Lotion",
+    "packSize": "400 ml",
+    "price": 639.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Deep Cleanser Gentle Care",
+    "packSize": "60 ml",
+    "price": 150.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Peach Milk Intense Moisturiser",
+    "packSize": "60 ml",
+    "price": 125.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Peach Milk Soft Creme",
+    "packSize": "100 g",
+    "price": 240.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Peach Milk Soft Creme",
+    "packSize": "200 g",
+    "price": 595.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Peach Milk Vit E Moisture-Riser",
+    "packSize": "120 ml",
+    "price": 274.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Sun Expert Tinted Sunscreen SPF 50 PA+++ Cream",
+    "packSize": "50 g",
+    "price": 349.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Sun Expert Ultramatte SPF 30 PA++ Lotion",
+    "packSize": "50 ml",
+    "price": 299.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Sun Expert Ultramatte SPF 30 PA++ Lotion",
+    "packSize": "100 ml",
+    "price": 475.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Sun Expert Ultramatte SPF 50 PA+++ Lotion",
+    "packSize": "50 ml",
+    "price": 395.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Sun Expert Ultramatte SPF 50 PA+++ Lotion",
+    "packSize": "100 ml",
+    "price": 669.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Sun Expert Ultramatte SPF 50+ Lotion",
+    "packSize": "100 ml",
+    "price": 550.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lever Ayush Purifying Turmeric Soap (100gm Each) 1 Soap",
+    "packSize": "100 g",
+    "price": 30.0,
+    "category": "Bath & Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Novology 0.1% Thymol + Terpineol Acne Reduction Serum",
+    "packSize": "28 ml",
+    "price": 796.9,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Novology 0.1% Thymol + Terpineol Acne Spot Corrector Gel",
+    "packSize": "30 g",
+    "price": 700.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Novology 2% Stearic Acid + Palmitic Acid Cleanser",
+    "packSize": "180 g",
+    "price": 450.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Novology 3.25% Hexylresorcinol + Niacinamide SPF 30 PA+++ Hyperpigmentation Cream",
+    "packSize": "50 g",
+    "price": 850.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pears Pure and Gentle Body Wash",
+    "packSize": "250 ml",
+    "price": 140.0,
+    "category": "Bath & Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pepsodent Germi Check 8 Actions Toothpaste",
+    "packSize": "200 g",
+    "price": 131.0,
+    "category": "Oral Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pond's Age Miracle Wrinkle Corrector Cream SPF 18 PA++",
+    "packSize": "35 g",
+    "price": 599.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pond's Men Pimple Clear Face Wash",
+    "packSize": "50 g",
+    "price": 205.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Sunsilk Thick & Long Shampoo",
+    "packSize": "80 ml",
+    "price": 54.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Light Moisturiser Cream",
+    "packSize": "12 g",
+    "price": 15.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Super Light Gel Cream",
+    "packSize": "12 g",
+    "price": 20.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Novology Sunscreen SPF 50++++ Gel",
+    "packSize": "50 g",
+    "price": 533.9,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Hair Fall Rescue Shampoo",
+    "packSize": "75 ml",
+    "price": 60.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Hydra Miracle Light Moisturiser Cream",
+    "packSize": "12 ml",
+    "price": 10.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Hydra Miracle Light Moisturiser Cream",
+    "packSize": "50 ml",
+    "price": 158.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Intensive Body Care Deep Moisturising Lotion",
+    "packSize": "85 ml",
+    "price": 90.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Aloe Fresh Lotion",
+    "packSize": "85 ml",
+    "price": 125.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Comfort Fabric Conditioner Pink",
+    "packSize": "220 ml",
+    "price": 62.0,
+    "category": "Detergent",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Surf Excel Easy Wash Detergent Powder",
+    "packSize": "₹10 pack",
+    "price": 10.0,
+    "category": "Detergent",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Closeup Everfresh+ Red Gel Toothpaste",
+    "packSize": "80 g",
+    "price": 55.0,
+    "category": "Oral Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Closeup Everfresh+ Red Gel Toothpaste",
+    "packSize": "150 g",
+    "price": 110.0,
+    "category": "Oral Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Closeup Complete Fresh Protection Gel Toothpaste",
+    "packSize": "150 g",
+    "price": 120.0,
+    "category": "Oral Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pears Soft & Fresh Bathing Bar",
+    "packSize": "75 g",
+    "price": 56.0,
+    "category": "Bath & Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pears Original Glycerin Soap",
+    "packSize": "60 g",
+    "price": 35.0,
+    "category": "Bath & Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pond's Hydra Miracle Super Light Gel",
+    "packSize": "147 g",
+    "price": 220.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Clinic Plus Strong & Thick Shampoo",
+    "packSize": "650 ml",
+    "price": 815.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple Protecting Light Moisturiser",
+    "packSize": "125 ml",
+    "price": 485.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple Skin Quench Sleeping Creme",
+    "packSize": "40 g",
+    "price": 449.1,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple Vitamin C Glow Face Wash",
+    "packSize": "150 ml",
+    "price": 420.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Pro Collection Detox & Restore Shampoo",
+    "packSize": "580 ml",
+    "price": 465.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Pro Collection Hair Fall Defense Shampoo",
+    "packSize": "185 ml",
+    "price": 222.5,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Pro Collection Hair Fall Defense Shampoo",
+    "packSize": "340 ml",
+    "price": 435.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Pro Collection Hair Fall Defense Shampoo",
+    "packSize": "580 ml",
+    "price": 865.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Pro Collection Nourish & Replenish Shampoo",
+    "packSize": "185 ml",
+    "price": 180.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Pro Collection Nourish & Replenish Shampoo",
+    "packSize": "340 ml",
+    "price": 350.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Pro Collection Nourish & Replenish Shampoo",
+    "packSize": "580 ml",
+    "price": 670.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Advanced Repair Derma Care Body Lotion",
+    "packSize": "100 ml",
+    "price": 155.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Intensive Body Care Deep Moisture Lotion",
+    "packSize": "400 ml",
+    "price": 515.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Intensive Body Care Deep Moisturising Lotion",
+    "packSize": "90 ml",
+    "price": 90.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Body Care Lotion Cocoa Glow",
+    "packSize": "90 ml",
+    "price": 105.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Intensive Body Care Lotion Cocoa Glow",
+    "packSize": "200 ml",
+    "price": 250.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Anti Dandruff Solutions Shampoo Clean & Fresh",
+    "packSize": "180 ml",
+    "price": 172.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Extra Hold Hair Spray",
+    "packSize": "311 g",
+    "price": 3204.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Hydra Miracle Light Gel",
+    "packSize": "25 g",
+    "price": 75.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Light Moist Cream",
+    "packSize": "100 g",
+    "price": 340.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Light Moist Cream",
+    "packSize": "25 g",
+    "price": 60.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple Refresh Face Wash",
+    "packSize": "100 ml",
+    "price": 275.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Jelly",
+    "packSize": "20 g",
+    "price": 60.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Cold Cream",
+    "packSize": "6 ml",
+    "price": 5.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Cold Cream",
+    "packSize": "30 ml",
+    "price": 70.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Sunsilk Black Shine Shampoo",
+    "packSize": "80 ml",
+    "price": 54.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Novology Pigmentation Reduction Moisturiser",
+    "packSize": "50 g",
+    "price": 850.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Deep Moisture Lotion",
+    "packSize": "20 ml",
+    "price": 10.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Jelly",
+    "packSize": "12 g",
+    "price": 10.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Peach Milk Moisturizer",
+    "packSize": "50 g",
+    "price": 180.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Indulekha Bringha Hair Fall Control Shampoo",
+    "packSize": "180 ml",
+    "price": 306.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "VWash Plus Expert Intimate Hygiene Liquid Wash",
+    "packSize": "350 ml",
+    "price": 369.3,
+    "category": "Feminine Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Age Miracle Wrinkle Corrector Day Cream",
+    "packSize": "35 g",
+    "price": 549.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Fair & Lovely Winter Fairness Cream",
+    "packSize": "50 g",
+    "price": 120.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Intense Moisturiser",
+    "packSize": "120 ml",
+    "price": 199.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Smooth & Shine Shampoo",
+    "packSize": "180 ml",
+    "price": 190.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme 4 + 4 Thickening Mousse Extra Hold",
+    "packSize": "297 g",
+    "price": 4246.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Cream Beauty Bathing Bar",
+    "packSize": "3 units",
+    "price": 150.0,
+    "category": "Bath & Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Sun Expert Lotion SPF 24",
+    "packSize": "50 ml",
+    "price": 225.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Intense Repair Conditioner",
+    "packSize": "75 ml",
+    "price": 90.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "TRESemme Hair Fall Defense + Shampoo",
+    "packSize": "180 ml",
+    "price": 250.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Peach Milk Soft Cream",
+    "packSize": "12 g",
+    "price": 20.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Jelly",
+    "packSize": "85 g",
+    "price": 190.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Acnesquad Incredible Peeling Tonic",
+    "packSize": "30 ml",
+    "price": 699.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Cream Beauty Bathing Soap",
+    "packSize": "100 g",
+    "price": 65.0,
+    "category": "Bath & Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Dove Dandruff Care Shampoo",
+    "packSize": "180 ml",
+    "price": 218.9,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Indulekha Bringha Ayurvedic Shampoo",
+    "packSize": "100 ml",
+    "price": 135.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Indulekha Bringha Ayurvedic Shampoo",
+    "packSize": "200 ml",
+    "price": 243.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lever Ayush Saffron Soap",
+    "packSize": "100 g",
+    "price": 30.0,
+    "category": "Bath & Hygiene",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Novology Niacinamide Hyperpigmentation Serum",
+    "packSize": "28 ml",
+    "price": 850.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds BB+ Enriched Vitamin SPF 30 PA++ Cream",
+    "packSize": "18 g",
+    "price": 207.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pond's Juliet Rose Moisturising Lotion",
+    "packSize": "100 ml",
+    "price": 110.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pond's Age Miracle Youthful Glow Day Cream",
+    "packSize": "35 g",
+    "price": 599.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple Micellar Cleansing Water",
+    "packSize": "200 ml",
+    "price": 450.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Advanced Repair Derma Care Body Lotion",
+    "packSize": "400 ml",
+    "price": 550.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Deep Moisture Silky Body Creme",
+    "packSize": "180 g",
+    "price": 499.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Intensive Body Care Cocoa Glow Lotion",
+    "packSize": "100 ml",
+    "price": 105.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Intensive Body Care Cocoa Glow Lotion",
+    "packSize": "600 ml",
+    "price": 760.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Indulekha Dandruff Shampoo",
+    "packSize": "200 ml",
+    "price": 227.8,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Indulekha Dandruff Shampoo",
+    "packSize": "100 ml",
+    "price": 135.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Detox Charcoal Face Wash",
+    "packSize": "50 ml",
+    "price": 138.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Detox Charcoal Face Wash",
+    "packSize": "100 ml",
+    "price": 270.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Aloe Fresh Lotion",
+    "packSize": "90 ml",
+    "price": 125.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Cocoa Glow Lotion",
+    "packSize": "40 ml",
+    "price": 55.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Sun Expert Tint SPF 50 Sunscreen",
+    "packSize": "18 g",
+    "price": 125.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Clinic Plus Shampoo",
+    "packSize": "175 ml",
+    "price": 153.0,
+    "category": "Hair Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pond's Men Pollution Out Face Wash",
+    "packSize": "100 g",
+    "price": 290.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Ponds Cold Cream",
+    "packSize": "55 ml",
+    "price": 125.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Vaseline Deep Moisture Lotion",
+    "packSize": "40 ml",
+    "price": 49.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Blush & Glow Face Wash Kiwi Crush",
+    "packSize": "100 g",
+    "price": 225.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Blush & Glow Face Wash Strawberry Blast",
+    "packSize": "150 g",
+    "price": 252.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Lakme Deep Cleanser Cleansing Milk",
+    "packSize": "120 ml",
+    "price": 284.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Pond's Niacinamide Soft Glowing Skin Nourishing Lotion",
+    "packSize": "90 ml",
+    "price": 120.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple 5% Vitamin F + Pro-Ceramide Serum",
+    "packSize": "30 ml",
+    "price": 685.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  },
+  {
+    "name": "Simple Facial Cleansing Wipes",
+    "packSize": "25 wipes",
+    "price": 350.0,
+    "category": "Skin Care",
+    "priceKind": "MRP"
+  }
+]

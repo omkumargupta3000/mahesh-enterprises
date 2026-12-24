@@ -2,7 +2,7 @@
 // reads shop records, sends messages, creates real payments, or accepts files.
 import express from "express";
 import jwt from "jsonwebtoken";
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { DemoModel } from "./demoModels.js";
@@ -12,26 +12,37 @@ import { operationsRoutes } from "./operations/routes.js";
 import { publicCatalogue } from "./catalogue/public.js";
 import { OperationsStore } from "./operations/store.js";
 import { WholesaleService } from "./operations/service.js";
+import demoPacks from "./catalogue/demoPacks.json" with {type:"json"};
 
 const CUSTOMER = {name:"Sample Retailer",phone:"0000000000"};
-const packSeeds = [
-  {_id:"demo-notebook",name:"Demo notebook pack",category:"Stationery",price:120,qty:100,reorder:20,unitPrice:"120",sku:"DEMO-N01"},
-  {_id:"demo-toy",name:"Demo toy box",category:"Toys",price:250,qty:25,reorder:10,unitPrice:"250",sku:"DEMO-T01"},
-  {_id:"demo-wash-220",name:"Demo fabric conditioner",category:"Detergent",packSize:"220 ml",price:62,qty:12,reorder:3,unitPrice:"50",sku:"DEMO-WASH-220"},
-  {_id:"demo-wash-660",name:"Demo fabric conditioner",category:"Detergent",packSize:"660 ml",price:145,qty:0,reorder:3,unitPrice:"120",sku:"DEMO-WASH-660"},
-  {_id:"demo-soap-100",name:"Demo bath soap",category:"Personal Care",packSize:"100 g",price:40,qty:48,reorder:8,unitPrice:"32.50",sku:"DEMO-SOAP-100"},
-  {_id:"demo-soap-150",name:"Demo bath soap",category:"Personal Care",packSize:"150 g",price:60,qty:5,reorder:8,unitPrice:"48",sku:"DEMO-SOAP-150"},
-  {_id:"demo-pencils",name:"Demo pencil set",category:"Stationery",price:80,qty:36,reorder:10,unitPrice:"65",sku:"DEMO-P01"},
-  {_id:"demo-cream",name:"Demo care cream",category:"Cosmetics",packSize:"50 g",price:100,qty:22,reorder:5,unitPrice:"82.35",sku:"DEMO-C01"}
+// Snapshot of public-facing catalogue labels, pack sizes and listed prices only.
+// Never import private inventory, supplier IDs, photos or wholesale prices.
+const catalogueSeeds=demoPacks.map(p=>{
+ const id=p.name==="Notebook Set"?"demo-notebook":p.name==="Toy Car"?"demo-toy":"demo-"+createHash("sha256").update(p.name+"|"+p.packSize).digest("hex").slice(0,20);
+ return {...p,_id:id,description:"Catalogue reference. Photos pending; availability and all transactions are simulated.",enquiryOnly:true,availability:true};
+});
+const stockFixtures=[
+ {name:"Notebook Set",packSize:"",qty:100,reorder:20,unitPrice:"80",sku:"DEMO-N01"},
+ {name:"Toy Car",packSize:"",qty:25,reorder:10,unitPrice:"200",sku:"DEMO-T01"},
+ {name:"Comfort Fabric Conditioner Pink",packSize:"220 ml",qty:12,reorder:3,unitPrice:"50",sku:"DEMO-WASH-220"},
+ {name:"Dove Hair Fall Rescue Shampoo",packSize:"180 ml",qty:18,reorder:3,unitPrice:"150",sku:"DEMO-DOVE-180"},
+ {name:"Dove Hair Fall Rescue Shampoo",packSize:"340 ml",qty:0,reorder:3,unitPrice:"270",sku:"DEMO-DOVE-340"},
+ {name:"Dove Fresh Moisture Soap",packSize:"75 g",qty:48,reorder:8,unitPrice:"55",sku:"DEMO-SOAP-75"},
+ {name:"Ponds Cold Cream",packSize:"30 ml",qty:5,reorder:8,unitPrice:"55",sku:"DEMO-C01"},
+ {name:"Vaseline Jelly",packSize:"20 g",qty:22,reorder:5,unitPrice:"48",sku:"DEMO-J01"}
 ];
 const cookie = (req,name) => req.headers.cookie?.split(";").map(x=>x.trim()).find(x=>x.startsWith(name+"="))?.slice(name.length+1);
 function makeSession(id) {
   const store=new OperationsStore(), service=new WholesaleService(store), actor="demo-"+randomBytes(8).toString("hex");
-  const catalog=new DemoModel(packSeeds.map(({qty,reorder,unitPrice,sku,...p})=>({...p,description:"Fictional demonstration product",priceKind:"MRP",availability:true})));
-  const records=packSeeds.map(p=>service.addInventory({sku:p.sku,catalogId:p._id,name:p.name+(p.packSize?" · "+p.packSize:""),unitPrice:p.unitPrice,quantity:p.qty,reorderLevel:p.reorder},actor));
+  const catalog=new DemoModel(catalogueSeeds);
+  const records=stockFixtures.map(p=>{
+    const product=catalogueSeeds.find(v=>v.name===p.name&&v.packSize===p.packSize);
+    if(!product)throw new Error("Missing sample stock pack: "+p.name);
+    return service.addInventory({sku:p.sku,catalogId:product._id,name:p.name+(p.packSize?" · "+p.packSize:""),unitPrice:p.unitPrice,quantity:p.qty,reorderLevel:p.reorder},actor);
+  });
   const sale=service.createInvoice({...CUSTOMER,enquiryRef:"demo-enquiry-1",requestKey:"seed-order",lines:[{inventoryId:records[0].id,quantity:10},{inventoryId:records[1].id,quantity:4}]},actor);
   service.recordReceipt({bankRef:"DEMO-UPI-001",amount:"1000",receivedOn:new Date(Date.now()+19800000).toISOString().slice(0,10),invoiceNumber:sale.number},actor);
-  const enquiries=new DemoModel([{...CUSTOMER,_id:"demo-enquiry-1",message:"Sample request",productName:"Demo notebook pack",status:"Closed"}]);
+  const enquiries=new DemoModel([{...CUSTOMER,_id:"demo-enquiry-1",message:"Sample request",productName:"Notebook Set",status:"Closed"}]);
   const router=express.Router();
   router.use("/products",productRoutes(catalog,service));
   router.use("/enquiries",enquiryRoutes(enquiries,publicCatalogue(catalog,service)));
@@ -91,7 +102,7 @@ export function createPublicDemo({clientDir,secureCookies=true,maxSessions=24}={
     }
     next();
   });
-  app.get("/api",(_req,res)=>res.json({mode:"portfolio-demo",description:"Fictional data only"}));
+  app.get("/api",(_req,res)=>res.json({mode:"portfolio-demo",description:"Reference catalogue; fictional operations only"}));
   app.post("/api/admin/login",(req,res)=>{
     // Intentionally open demo login, not real admin authentication. Tokens
     // are scoped to the current session and cannot access the production app.

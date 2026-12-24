@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createPublicDemo } from "../publicDemo.js";
+import { groupCatalogue } from "../../client/src/lib/variants.js";
 
 test("public demo: isolated sessions, atomic sale, reports, resets and guarded routes",async()=>{
   process.env.NODE_ENV="production";
@@ -25,7 +26,17 @@ test("public demo: isolated sessions, atomic sale, reports, resets and guarded r
     const a=browser(),b=browser(),c=browser();
     assert.equal((await a.request("/health")).status,200);
     const products=await a.request("/api/products");
-    assert.equal(products.data.length,8);
+    assert.equal(products.data.length,196);
+    assert.equal(new Set(products.data.map(p=>p._id)).size,196);
+    const groups=groupCatalogue(products.data);
+    assert.equal(groups.length,72);
+    assert.equal(groups.flatMap(g=>g.variants).length,196);
+    assert(products.data.every(p=>!p.image&&!p.referencePhoto&&p.enquiryOnly));
+    assert(products.data.every(p=>p.qty===undefined&&p.sku===undefined&&p.unitPrice===undefined));
+    const dove=products.data.filter(p=>p.name==="Dove Hair Fall Rescue Shampoo");
+    assert.deepEqual(dove.map(p=>p.packSize).sort(),["180 ml","340 ml","75 ml"]);
+    assert.equal(dove.find(p=>p.packSize==="340 ml").stockStatus,"sold-out");
+    assert.equal(dove.find(p=>p.packSize==="75 ml").stockStatus,"enquire");
     assert.equal((await a.request("/api/operations/summary")).status,401);
     assert.equal((await a.request("/api/admin/login",{})).status,200);
     assert.equal((await b.request("/api/admin/login",{})).status,200);
@@ -41,11 +52,11 @@ test("public demo: isolated sessions, atomic sale, reports, resets and guarded r
     assert.equal((await a.request("/api/operations/invoices",inv)).status,200);
     assert.equal((await a.request("/api/operations/inventory")).data.find(i=>i.id===id).qty,initialQty-3);
     assert.equal((await b.request("/api/operations/inventory")).data.find(i=>i.id===id).qty,initialQty);
-    assert.equal((await b.request("/api/operations/summary")).data.sales_paise,220000);
-    assert.equal((await a.request("/api/operations/summary")).data.sales_paise,223705);
+    assert.equal((await b.request("/api/operations/summary")).data.sales_paise,160000);
+    assert.equal((await a.request("/api/operations/summary")).data.sales_paise,163705);
     const receipt={bankRef:"DEMO-TEST",amount:"20.05",receivedOn:new Date().toISOString().slice(0,10),invoiceNumber:sale.data.number};
     assert.equal((await a.request("/api/operations/receipts",receipt)).status,200);
-    assert.equal((await a.request("/api/operations/summary")).data.outstanding_paise,121700);
+    assert.equal((await a.request("/api/operations/summary")).data.outstanding_paise,61700);
     assert.equal((await a.request("/api/operations/receipts",{...receipt,bankRef:"REAL"})).status,400);
     const enquiry=await c.request("/api/enquiries",{name:"Private name",phone:"1234567890",message:"Secret",items:[{productId:"demo-notebook",quantity:1}]});
     assert.equal(enquiry.status,201);
@@ -63,6 +74,6 @@ test("public demo: isolated sessions, atomic sale, reports, resets and guarded r
     assert.equal((await browser().request("/api/products")).status,503);
     assert.equal((await b.request("/api/demo/reset",{})).status,200);
     await b.request("/api/admin/login",{});
-    assert.equal((await b.request("/api/operations/summary")).data.sales_paise,220000);
+    assert.equal((await b.request("/api/operations/summary")).data.sales_paise,160000);
   }finally{listener.close();close();}
 });

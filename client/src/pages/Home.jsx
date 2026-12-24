@@ -26,7 +26,7 @@ export default function Home(){
  return <main className="home storefront">
    <div className="store-container merchant-banner">
      <div className="merchant-banner-copy"><span className="merchant-label">Mahesh Enterprises · Silapathar</span><h1>Wholesale catalogue</h1><p>Personal care, cosmetics, household essentials, toys and stationery. Select the exact packs you need and request a wholesale quote.</p></div>
-     <div className="merchant-banner-action"><Link className="store-btn store-btn-gold" to="/products">Browse all products</Link><span>{groups.length?groups.length+" product families":"Products by category"}</span></div>
+     <div className="merchant-banner-action"><Link className="store-btn store-btn-gold" to="/products">Browse all products</Link><span>{groups.length?groups.length+" product families · "+items.length+" packs":"Products by category"}</span></div>
      {!publicDemo&&shopHeroImage&&<img className="merchant-banner-photo" src={productImage(shopHeroImage)} alt="Mahesh Enterprises shop"/>}
    </div>
    <section className="store-container store-section categories-section">

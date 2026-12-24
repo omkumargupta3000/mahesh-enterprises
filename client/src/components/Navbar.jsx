@@ -20,7 +20,7 @@ export default function Navbar(){
  <div className="header-container nav-content">
   <Brand/>
   {admin?<span className="header-admin-label">Store management</span>:<form className="header-search" role="search" onSubmit={submit}>
-    <Icon name="search" size={20}/><input type="search" aria-label="Search catalogue" placeholder={publicDemo?"Search notebooks, soap, toys…":"Search products, brands or pack sizes…"} value={query} onChange={e=>setQuery(e.target.value)}/><button type="submit">Search</button>
+    <Icon name="search" size={20}/><input type="search" aria-label="Search catalogue" placeholder={publicDemo?"Search products, brands or pack sizes…":"Search products, brands or pack sizes…"} value={query} onChange={e=>setQuery(e.target.value)}/><button type="submit">Search</button>
   </form>}
   {admin?<Link className="header-cart" to="/admin">Shop admin</Link>:<Link to="/cart" className="header-cart" aria-label={"Enquiry cart ("+count+")"}><Icon name="cart" size={21}/><span>Enquiry cart</span><b>{count}</b></Link>}
  </div>

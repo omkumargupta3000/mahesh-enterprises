@@ -14,8 +14,8 @@ export default function ProductPhoto({image,title,category,className="product-im
   if(image)return <img loading="lazy" src={productImage(image)}
     onError={e=>{if(!e.currentTarget.src.endsWith("product-placeholder.svg"))e.currentTarget.src="/images/product-placeholder.svg"}}
     alt={title} className={className}/>;
-  return <div className={"pack-placeholder "+className} role="img" aria-label={publicDemo?"Fictional "+category+" pack, not a product photo":"Product photo unavailable"}>
+  return <div className={"pack-placeholder "+className} role="img" aria-label={publicDemo?category+" illustration, product photo pending":"Product photo unavailable"}>
     <Icon name={categoryIcons[category]||"box"} size={46}/>
-    <small>{publicDemo?"Sample pack":"Photo unavailable"}</small>
+    <small>{publicDemo?"Photo pending":"Photo unavailable"}</small>
   </div>;
 }
