@@ -1,3 +1,4 @@
+import {shoppingRoutes} from "./shopping/assistant.js";
 // Public résumé sandbox. Separate from production; never connects to MongoDB,
 // reads shop records, sends messages, creates real payments, or accepts files.
 import express from "express";
@@ -47,6 +48,7 @@ function makeSession(id,local=false) {
   const review=reviewCatalogue(catalog,local);
   const router=express.Router();
   router.use("/catalogue-review",reviewRoutes(local));
+  router.use("/shopping",shoppingRoutes(publicCatalogue(review,service)));
   router.use("/products",productRoutes(catalog,service,review));
   router.use("/enquiries",enquiryRoutes(enquiries,publicCatalogue(review,service)));
   router.use("/operations",operationsRoutes(service,catalog));

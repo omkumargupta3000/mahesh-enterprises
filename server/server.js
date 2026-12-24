@@ -1,3 +1,4 @@
+import {shoppingRoutes} from "./shopping/assistant.js";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -55,6 +56,7 @@ if(localReferencePreviews)mountReviewPhotos(app);
 else app.use("/catalogue-review-images",(_req,res)=>res.sendStatus(404));
 app.use("/api/catalogue-review",reviewRoutes(localReferencePreviews));
 const operations = new WholesaleService(new OperationsStore(resolve(process.env.OPERATIONS_DB || "data/operations.sqlite")));
+app.use("/api/shopping",shoppingRoutes(publicCatalogue(review,operations)));
 app.use("/api/products", productRoutes(catalogue,operations,review));
 app.use("/api/supplier-catalogue", supplierRoutes);
 app.use("/api/admin", authRoutes);

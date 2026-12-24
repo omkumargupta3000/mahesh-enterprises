@@ -4,6 +4,7 @@ import {useCart} from "./context/CartContext.jsx";
 import { Routes, Route, useLocation, Link } from "react-router-dom";
 import Icon from "./components/Icon.jsx";
 import {whatsappUrl} from "./lib/shop.js";
+import ShoppingAssistant from "./components/ShoppingAssistant.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import Home from "./pages/Home.jsx";
@@ -41,6 +42,7 @@ function App() {
         <Route path="/cart" element={<Cart />} />
       </Routes>
       {!publicDemo&&!pathname.startsWith("/admin")&&<a className="floating-wa" aria-label="Chat with Mahesh Enterprises on WhatsApp" href={whatsappUrl()} target="_blank" rel="noreferrer"><Icon name="message" size={24}/><span>WhatsApp</span></a>}
+      <ShoppingAssistant/>
       <Footer />
     </div>
   );
