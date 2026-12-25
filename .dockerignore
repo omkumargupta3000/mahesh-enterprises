@@ -4,6 +4,7 @@
 **/.env.*
 !**/.env.example
 **/dist
+**/dist-demo
 **/data
 **/*.sqlite*
 *.log

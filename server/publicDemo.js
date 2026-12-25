@@ -138,7 +138,8 @@ export function createPublicDemo({clientDir,secureCookies=true,maxSessions=24}={
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const clientDir=fileURLToPath(new URL("../client/dist",import.meta.url));
+  const clientDir=process.env.DEMO_LOCAL==="1"&&process.env.DEMO_CLIENT_DIR
+    ?resolve(process.env.DEMO_CLIENT_DIR):fileURLToPath(new URL("../client/dist",import.meta.url));
   const {app}=createPublicDemo({clientDir,secureCookies:process.env.DEMO_LOCAL!=="1"});
   app.listen(Number(process.env.PORT||5001),process.env.DEMO_LOCAL==="1"?"127.0.0.1":"0.0.0.0",()=>console.log("Fictional résumé demo ready"));
 }

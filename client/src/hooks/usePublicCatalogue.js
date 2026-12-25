@@ -11,7 +11,7 @@ export function usePublicCatalogue(enabled=true){
   let active=true;
   setStatus("Loading products…");
   request("/products")
-   .then(rows=>{if(active){setProducts(Array.isArray(rows)?rows:[]);setStatus("");}})
+   .then(rows=>{if(!Array.isArray(rows))throw new Error("Invalid catalogue response");if(active){setProducts(rows);setStatus("");}})
    .catch(()=>{if(active)setStatus("Catalogue unavailable. Try again or contact us.");});
   return()=>{active=false;};
  },[enabled]);

@@ -11,33 +11,35 @@ Mahesh Enterprises is a wholesaler of cosmetics, toys, stationery, decoration it
 ## Stack
 React + Vite, Node.js + Express, MongoDB/Mongoose for the existing catalogue and admin system, SQLite for the relational operations module. Node >=22.13 (Node 24 recommended).
 
-## Start the new local demo without live credentials
-On macOS, double-click **Launch Demo.command** to launch a localhost-only demo (requires Node and installed dependencies). Close its Terminal window when finished.
-In one terminal:
-```sh
-cd server
-npm ci
-npm run demo:ops
-```
-In a second terminal:
-```sh
-cd client
-npm ci
-VITE_DEMO_MODE=1 npm run dev
-```
-Open http://localhost:5173/ for the public shop, and http://localhost:5173/admin for management. Sign in with **demo / DemoOnly!2027**; select **Stock, Sales & Payments** for back-office operations. This standalone local demo uses fictional, resettable data and does not connect to MongoDB or a bank.
+## Run the full local sample (no live credentials)
 
-For the normal website, use your existing server .env and a client VITE_API_URL matching the API server; start the normal server with npm run dev. Read [OPERATIONS.md](OPERATIONS.md) for full configuration, security/hosting limitations, demo workflow, data model and interview explanations. No live data or deployment was changed by this development work.
+On macOS, double-click **Launch Demo.command**. It builds the full seven-department
+sample and serves it on `http://127.0.0.1:5001/`. Use **Admin workspace** in the footer.
+The separate build directory prevents it from overwriting the real shop's bundle.
+Install Node 24 and dependencies first:
+
+```sh
+npm --prefix server ci
+npm --prefix client ci
+```
+
+To run the same sample without the launcher, follow the commands in the résumé
+demo section below. The older four-product operations walkthrough remains
+available via `npm --prefix server run demo:ops` and a separately started Vite
+client with `VITE_DEMO_MODE=1`; its local-only demo login is described in
+[OPERATIONS.md](OPERATIONS.md). That walkthrough is not the full storefront.
+
+For the normal website, use your existing server .env and a client VITE_API_URL matching the API server; start the normal server with npm run dev. Read [OPERATIONS.md](OPERATIONS.md) for full configuration, security/hosting limitations, demo workflow, data model and interview explanations. The live portfolio demo uses a separate isolated sample runtime.
 
 Read [SHOP-SETUP.md](SHOP-SETUP.md) for the customer/admin workflow, production checklist and interview concepts.
 
 ## Verification
-From server, run npm test. From client, run npm run build. Read [VERIFICATION.md](VERIFICATION.md).
+Run `npm --prefix server test`, `npm --prefix client test`, and `npm --prefix client run build` from the repository root. Read [VERIFICATION.md](VERIFICATION.md).
 
 ### Résumé / portfolio demo
 
 The public demonstration is a separate runtime, not the real shop server.
-It uses a snapshot of 196 catalogue packs (names, sizes, reference prices, broad categories and owner-authorized product crops; no private stock) and an isolated, in-memory SQLite database
+It uses 380 underlying catalogue records/references (358 publicly visible Personal Care and cleaning packs, preserving 164 captured supplier references), owner-authorized product crops and no private stock. An isolated, in-memory SQLite database is created
 for each browser. Demonstration admin access requires no account; only a
 randomly scoped, HttpOnly browser cookie can access that session. The sample
 workspace expires after 20 minutes, contains no business data, and is limited
@@ -48,9 +50,9 @@ credentials and real payment processing are disabled.
 ```bash
 npm --prefix server ci
 npm --prefix client ci --include=dev
-VITE_API_URL= VITE_DEMO_MODE=1 VITE_PUBLIC_DEMO=1 npm --prefix client run build
-rm -f client/dist/images/lipstick-real.jpg
-DEMO_LOCAL=1 NODE_ENV=production PORT=5001 node server/publicDemo.js
+VITE_API_URL= VITE_DEMO_MODE=1 VITE_PUBLIC_DEMO=1 npm --prefix client run build -- --outDir dist-demo --emptyOutDir
+rm -f client/dist-demo/images/lipstick-real.jpg
+DEMO_LOCAL=1 DEMO_CLIENT_DIR="$PWD/client/dist-demo" NODE_ENV=production PORT=5001 node server/publicDemo.js
 ```
 
 Open `http://127.0.0.1:5001/` and follow **Admin workspace** in the footer. The production

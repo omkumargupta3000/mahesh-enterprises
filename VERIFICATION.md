@@ -71,3 +71,29 @@ Sourced 191 product/pack variants from public HUL-labelled retailer listings and
 - Cart now presents exact selected sizes as separate lines, MRPs and requested quantities, a quotation form, and an optional WhatsApp list link that the customer must send themselves. Successful enquiries display their existing server-issued reference.
 - Browser checked desktop and 390px phone-width homepage and catalogue, cart layout and the selected Dove Hair Fall Rescue 340 ml MRP ₹345. Existing cart remained unchanged; no enquiry submitted or WhatsApp message sent.
 - 28 tests passed and production frontend build completed. Main branch review pending owner feedback; no new live hosting performed.
+
+## Current release audit (Dec 25, 2026)
+
+- Reviewed the current repository structure and the shared department policy,
+  customer catalogue, pack grouping, enquiry validation, shopping assistant,
+  session protection, and the isolated operations stack. No production MongoDB,
+  real customer record, or actual stock was changed.
+- Both client and server npm audit reports returned zero known vulnerabilities
+  at check time on Node 24.19.0. Audit results are a point-in-time dependency
+  check, not a claim that the application is vulnerability-free.
+- Hardened optional browser cart storage against malformed or duplicate entries,
+  restricted storage access, and invalid successful API response bodies.
+  Existing valid cart packs (including archived department entries) are retained.
+- Local Demo launcher now runs the full same-origin sample, separately compiled
+  into its own ignored build directory, rather than the old four-product
+  operations walkthrough. Shell syntax and equivalent launch commands were
+  tested on a separate loopback port without opening the owner's browser.
+- 21 client and 39 server tests passed (60 total), and Vite production build
+  succeeded. Full SPA routes, built JS, 358 public packs (164 captured references),
+  338 protected catalogue records, unauthorized admin access, closed department
+  direct links, isolated fictional enquiry, and department-aware assistant were
+  checked through actual HTTP endpoints. The 380 underlying records remain intact.
+- The seven-department UI and existing size-only grouping are unchanged.
+- Limitations: production real-shop MongoDB, actual stock, real payments and
+  microphone permission were not exercised. The hosted sample is an isolated
+  portfolio demonstration, not a live business checkout.
