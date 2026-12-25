@@ -96,5 +96,201 @@
     "brand": "Kangaro",
     "category": "Stationery",
     "packSize": ""
+  },
+  {
+    "id": "LINE-015",
+    "name": "L’Oréal Paris Collagen Shampoo",
+    "brand": "L'Oréal Paris",
+    "category": "Hair Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-016",
+    "name": "Head & Shoulders Anti-dandruff Shampoo",
+    "brand": "Head & Shoulders",
+    "category": "Hair Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-017",
+    "name": "Streax Hair Colour",
+    "brand": "Streax",
+    "category": "Hair Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-018",
+    "name": "Aspoline Cream",
+    "brand": "Aspoline",
+    "category": "Skin Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-019",
+    "name": "Lotus Herbals Cream",
+    "brand": "Lotus Herbals",
+    "category": "Skin Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-020",
+    "name": "Pond's Powder",
+    "brand": "Pond's",
+    "category": "Skin Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-021",
+    "name": "Nivea Skin Cream",
+    "brand": "Nivea",
+    "category": "Skin Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-022",
+    "name": "FOGG Fragrance Body Spray",
+    "brand": "FOGG",
+    "category": "Fragrance & Deodorant",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-023",
+    "name": "Nivea Women's Deodorant Spray",
+    "brand": "Nivea",
+    "category": "Fragrance & Deodorant",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-024",
+    "name": "ENVY Perfume",
+    "brand": "ENVY",
+    "category": "Fragrance & Deodorant",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-025",
+    "name": "ENVY Natural Spray",
+    "brand": "ENVY",
+    "category": "Fragrance & Deodorant",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-026",
+    "name": "Colgate Toothpaste",
+    "brand": "Colgate",
+    "category": "Oral Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-027",
+    "name": "Sensodyne Toothpaste",
+    "brand": "Sensodyne",
+    "category": "Oral Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-028",
+    "name": "Color 16 Nail Enamel",
+    "brand": "Color 16",
+    "category": "Cosmetics",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-029",
+    "name": "Nail Clippers",
+    "brand": "",
+    "category": "Personal Care",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-030",
+    "name": "Luxor Permanent Marker",
+    "brand": "Luxor",
+    "category": "Stationery",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-031",
+    "name": "Kangaro No.10 Stapler",
+    "brand": "Kangaro",
+    "category": "Stationery",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-032",
+    "name": "Orpat OT-512CT N Calculator",
+    "brand": "Orpat",
+    "category": "Stationery",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-033",
+    "name": "Organ Tailor's Tape",
+    "brand": "Organ",
+    "category": "Stationery",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-034",
+    "name": "Pencil Sharpeners",
+    "brand": "",
+    "category": "Stationery",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-035",
+    "name": "Meibao Padlock",
+    "brand": "Meibao",
+    "category": "Household",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-036",
+    "name": "Durga Padlock",
+    "brand": "Durga",
+    "category": "Household",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-037",
+    "name": "GP Greencell Battery",
+    "brand": "GP",
+    "category": "Electrical",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-038",
+    "name": "Wonder Lion LED Torch",
+    "brand": "Wonder",
+    "category": "Electrical",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-039",
+    "name": "Wonder Sharp SMD LED Torch",
+    "brand": "Wonder",
+    "category": "Electrical",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-040",
+    "name": "Tiger Fancy Party Balloons",
+    "brand": "Tiger",
+    "category": "Party & Gifts",
+    "packSize": "50 pcs"
+  },
+  {
+    "id": "LINE-041",
+    "name": "City Chains Decorative Chains",
+    "brand": "City Chains",
+    "category": "Accessories",
+    "packSize": ""
+  },
+  {
+    "id": "LINE-042",
+    "name": "Liberal Gold Safety Pins",
+    "brand": "Liberal Gold",
+    "category": "Accessories",
+    "packSize": ""
   }
 ]

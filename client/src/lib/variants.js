@@ -111,6 +111,15 @@ const sizeSort=(a,b)=>sizeNumber(a)-sizeNumber(b)||String(a.packSize).localeComp
 export const statusLabel=p=>({available:"Available","sold-out":"Sold out",unavailable:"Not available",enquire:"Check availability"}[p.stockStatus]||(p.availability===false?"Not available":"Check availability"));
 export const canEnquire=p=>p&&p.availability!==false&&p.stockStatus!=="sold-out"&&p.stockStatus!=="unavailable";
 export const quantityValid=q=>/^\d+$/.test(String(q))&&Number(q)>=1&&Number(q)<=9999;
+// Verified cleaner front-facing representative images already included in the
+// catalogue. Preserve the original pack photos; never edit a source watermark.
+// The card is labelled as representative if the family contains multiple packs.
+const preferredDemoPhotos=new Set([
+ "/images/catalogue/6ea822a5cf469d457c824704.jpg", // Pond's Light Moisturisers
+ "/images/catalogue/7380160bad13ac906bb68273.jpg", // Clinic Plus Shampoo
+ "/images/catalogue/cb177de62f307dbbe277fcec.jpg", // Lakmé Peach Milk Moisturisers
+ "/images/catalogue/d1e59e723b72adeba3b4cb33.jpg"  // VWash Intimate Hygiene Wash
+]);
 export function groupCatalogue(products,matched=products){
  const byKey=new Map();
  for(const p of products){
@@ -127,7 +136,7 @@ export function groupCatalogue(products,matched=products){
  return [...matches].map(([key,matching])=>{
    const variants=[...byKey.get(key)].sort((a,b)=>variantType(a).localeCompare(variantType(b))||sizeSort(a,b));
    // Prefer a genuine uploaded / authorized photo. A reference photo is only shown when the API allows local previews.
-   const imageVariant=variants.find(p=>p.image&&!p.referencePhoto)||variants.find(p=>p.image);
+   const imageVariant=variants.find(p=>p.image&&!p.referencePhoto&&!p.image.startsWith("/images/catalogue/"))||variants.find(p=>preferredDemoPhotos.has(p.image)&&!p.referencePhoto)||variants.find(p=>p.image&&!p.referencePhoto)||variants.find(p=>p.image);
    const preferred=matching.length===1?matching[0]:matching.find(p=>p.stockStatus==="available")||matching.find(p=>!p.reviewPending&&canEnquire(p))||matching.find(canEnquire)||matching[0];
    return {key,title:familyTitle(variants[0]),category:variants[0].category,variants,hasTypes:variants.some(v=>!!variantType(v)),image:imageVariant?.image||"",referencePhoto:!!imageVariant?.referencePhoto,preferredId:preferred._id};
  });

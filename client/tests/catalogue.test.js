@@ -79,3 +79,12 @@ test("case-only product names share the same type and preserve both sizes",()=>{
  const [g]=groupCatalogue(items);assert.equal(typeOptions(g).length,1);assert.equal(typeOptions(g)[0].variants.length,2);
  assert.equal(variantsOfType(g,"hb gluta hya").length,2);
 });
+
+test("a visually verified cleaner catalogue photo is preferred without overriding a real shop photo",()=>{
+ const rows=[
+  {_id:"old",name:"Clinic Plus Shampoo",category:"Hair Care",packSize:"175 ml",image:"/images/catalogue/old.jpg"},
+  {_id:"clean",name:"Clinic Plus Strong & Thick Shampoo",category:"Hair Care",packSize:"650 ml",image:"/images/catalogue/7380160bad13ac906bb68273.jpg"}
+ ];
+ assert.equal(groupCatalogue(rows)[0].image,rows[1].image);
+ assert.equal(groupCatalogue([...rows,{_id:"verified",name:"Clinic Plus Shampoo",category:"Hair Care",packSize:"80 ml",image:"/uploads/owner-photo.jpg"}])[0].image,"/uploads/owner-photo.jpg");
+});

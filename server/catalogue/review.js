@@ -20,7 +20,7 @@ function candidate(row,local){
  const image=localImage(row,local);
  return {_id:"review-"+row.id,name:row.name,brand:row.brand,category:row.category,packSize:row.packSize,
   price:null,priceKind:"Enquiry",enquiryOnly:true,availability:true,reviewPending:true,
-  description:"Catalogue reference only. Exact pack, stock and price must be confirmed by the shop.",
+  description:"Product range observed in the shop. Exact pack, stock and price need confirmation.",
   image,referencePhoto:Boolean(image)};
 }
 // Read-only supplementary catalogue. Existing shop rows always win on identity.

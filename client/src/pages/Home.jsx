@@ -33,7 +33,7 @@ export default function Home(){
      <div className="section-heading"><h2>Shop by category</h2><Link className="section-link" to="/products">All categories</Link></div>
      {loading?<p role="status">Loading categories…</p>:error?<p role="alert">Catalogue temporarily unavailable. Try again later.</p>:<div className="category-tiles">{categories.map((name,index)=><CategoryCard key={name} name={name} count={counts.get(name)} index={index}/>)}</div>}
    </section>
-   {!!featured.length&&<section className="store-container store-section featured-section-v2"><div className="section-heading"><div><h2>Browse products</h2><p>Wholesale rates are confirmed on enquiry.</p></div><Link className="section-link" to="/products">View full catalogue</Link></div><div className="product-grid">{featured.map(g=><ProductCard key={g.key} group={g}/>)}</div></section>}
+   {!!featured.length&&<section className="store-container store-section featured-section-v2"><div className="section-heading"><div><h2>Browse products</h2><p>Wholesale rates are confirmed on enquiry.</p></div><Link className="section-link" to="/products">View all {groups.length} products</Link></div><div className="product-grid">{featured.map(g=><ProductCard key={g.key} group={g}/>)}</div></section>}
    {!!brands.length&&<section className="store-container store-section brand-directory"><div className="section-heading"><h2>Shop by brand</h2></div><div className="brand-chips">{brands.map(brand=><Link key={brand} to={"/products?brand="+encodeURIComponent(brand)}>{brand}</Link>)}</div></section>}
    <section className="store-container order-strip">
      <div><Icon name="box"/><span><strong>Choose products</strong><small>Select pack size and quantity.</small></span></div>

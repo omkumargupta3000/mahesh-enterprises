@@ -331,3 +331,13 @@ body {
  .app .product-card .product-photo{aspect-ratio:1.55;min-height:100px}
  .action-row .store-btn{flex:1 1 100%}
 }
+
+/* Honest, attractive placeholders for product lines still awaiting real photos. */
+.app .pack-placeholder{background:linear-gradient(155deg,#f8fbff,#edf4ff)!important;color:#235ac9;border:0;gap:7px;padding:8px}
+.placeholder-emblem{display:grid;place-items:center;width:55px;height:55px;border-radius:16px;background:#e0ecff;border:1px solid #d4e3fb;color:#235ac9}
+.pack-placeholder small{font-size:11px;color:#53647a;font-weight:650}
+.shopping-photo .placeholder-emblem,.cart-image-link .placeholder-emblem{width:100%;height:100%;border-radius:8px}
+.catalogue-page-size{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px;font-size:13px;color:#53647a}
+.catalogue-page-size label{display:flex;gap:7px;align-items:center;font-weight:650}
+.catalogue-page-size select{min-height:44px;padding:7px 12px;border:1px solid #c9daf5;border-radius:11px;color:#152740;background:#fff;font-size:13px}
+@media(max-width:760px){.placeholder-emblem{width:43px;height:43px;border-radius:12px}.placeholder-emblem svg{width:26px;height:26px}.catalogue-page-size{font-size:12px}}
