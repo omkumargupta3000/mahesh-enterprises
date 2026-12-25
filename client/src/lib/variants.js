@@ -1,11 +1,14 @@
 import {brandOf} from "./catalogue.js";
-// Group product families for browsing. Keep every underlying pack ID, including formula differences.
+// One card per product identity / formula; only sizes of that identity are grouped.
+// The original variant IDs, prices, stock and photos remain independent.
 const normalize=value=>String(value||"").normalize("NFKC").toLowerCase().replace(/['’]/g,"").replace(/\s+/g," ").trim();
 // Explicit equivalent labels seen in the catalogue. Never fuzzy-match different formulas, fragrances or SPF.
 const equivalents=[
  ["Dove Daily Shine Shampoo","Dove Daily Shine Therapy Shampoo"],
  ["Dove Intense Repair Conditioner","Dove Intense Repair Conditioner 175 Conditioner"],
- ["Dove Cream Beauty Bathing Bar","Dove Cream Beauty Bathing Bar (125gm Each)","Dove Cream Beauty Bathing Soap"],
+ ["Dove Hair Fall Rescue Conditioner","Dove Hairfall Rescue Conditioner"],
+ ["Pond's Moisturising Cold Cream","Pond's Cold Cream Moisturising"],
+ ["Dove Cream Beauty Bathing Bar","Dove Cream Beauty Bathing Bar (125gm Each)","Dove Cream Beauty Bathing Soap","Dove Bathing Cream Beauty Soap"],
  ["Dove Pink Beauty Bathing Bar","Dove Pink Beauty Bathing Bar (125gm Each) 3 units","Dove Pink Beauty Bathing Bar (125gm Each) 5 units"],
  ["Lakme Peach Milk Soft Cream","Lakme Peach Milk Soft Creme"],
  ["Sunsilk Black Shine Shampoo","Sunsilk Shampoo Stunning Black Shine"],
@@ -16,8 +19,8 @@ const equivalents=[
  ["Vaseline HB Gluta Hya Serum","Vaseline Hb Gluta Hya Serum"]
 ];
 const names=new Map(equivalents.flatMap(([primary,...aliases])=>[primary,...aliases].map(name=>[normalize(name),primary])));
-// Explicit retail product families where supplier titles differ. Keep the printed type
-// in the selector and cart; do not imply a different formula is only a bigger bottle.
+// Explicit identities where supplier titles differ; generic, unknown formulas
+// are kept separate from a specifically named formula.
 const families=[
  {title:"Clinic Plus Shampoo",types:[
    ["Clinic Plus Shampoo","Type not specified"],
@@ -48,8 +51,8 @@ const families=[
  ]}
 ];
 const typeByName=new Map(families.flatMap(({title,types})=>types.map(([name,type])=>[normalize(name),{title,type}])));
-// Explicit format families: the customer sees one card, and chooses the formula
-// BEFORE the pack size. Rules are limited by brand, actual category and product form.
+// Internal normalized brand/form/identity rules only. Distinct formula names
+// contribute to the card key and are never combined into a type selector.
 const rules=[
  {category:"Hair Care",brands:["Clinic Plus","Dove","Indulekha","Sunsilk","TRESemmé"],test:/\bshampoo\b/i,title:"Shampoo",strip:/\bshampoo\b/gi},
  {category:"Hair Care",brands:["Dove","TRESemmé"],test:/\bconditioner\b/i,title:"Conditioner",strip:/\bconditioner\b/gi},
@@ -74,7 +77,7 @@ const brandPrefixes={"Pond's":/^pond['’]?s\s*/i,"Lakmé":/^lakm[eé]\s*/i,"TRE
 function classify(p){
  const key=normalize(p.name);
  const canonical=names.get(key)||p.name;
- const explicit=typeByName.get(key);
+ const explicit=typeByName.get(normalize(canonical))||typeByName.get(key);
  const brand=brandOf(p);
  const rule=rules.find(r=>r.category===p.category&&r.brands.includes(brand)&&r.test.test(canonical));
  if(rule){
@@ -86,26 +89,14 @@ function classify(p){
  }
  return explicit||{title:canonical,type:""};
 }
-export function familyTitle(p){return classify(p).title;}
-export function variantType(p){return classify(p).type;}
-export const variantTypeKey=p=>normalize(variantType(p));
-export function variantLabel(p){return [variantType(p),p.packSize].filter(Boolean).join(" · ")||"Standard";}
-export function cartProductName(group,p){return group.title+(variantType(p)?" · "+variantType(p):"");}
-export function typeOptions(group){
- const types=new Map();
- for(const p of group.variants){
-   const key=variantTypeKey(p);
-   if(!types.has(key))types.set(key,{key,type:variantType(p),variants:[]});
-   types.get(key).variants.push(p);
- }
- return [...types.values()];
-}
-export const variantsOfType=(group,type)=>group.variants.filter(p=>variantTypeKey(p)===normalize(type));
-export function chooseTypeVariant(group,type,current){
- const choices=variantsOfType(group,type);
- return choices.find(v=>v.packSize===current?.packSize&&canEnquire(v))||choices.find(v=>v.stockStatus==="available")||choices.find(canEnquire)||choices[0];
-}
-const keyOf=p=>(p.packSize||p.reviewPending)?normalize(p.category)+"|"+normalize(familyTitle(p)):"single|"+p._id;
+export function familyTitle(p){return names.get(normalize(p.name))||p.name;}
+export function variantLabel(p){return p.packSize||"Standard";}
+export function cartProductName(group){return group.title;}
+const keyOf=p=>{
+ if(!p.packSize&&!p.reviewPending)return "single|"+p._id;
+ const identity=classify(p);
+ return [normalize(p.category),normalize(identity.title),normalize(identity.type)].join("|");
+};
 const sizeNumber=p=>Number(String(p.packSize||"").match(/\d+(?:\.\d+)?/)?.[0]||0);
 const sizeSort=(a,b)=>sizeNumber(a)-sizeNumber(b)||String(a.packSize).localeCompare(String(b.packSize))||String(a._id).localeCompare(String(b._id));
 export const statusLabel=p=>({available:"Available","sold-out":"Sold out",unavailable:"Not available",enquire:"Check availability"}[p.stockStatus]||(p.availability===false?"Not available":"Check availability"));
@@ -134,11 +125,11 @@ export function groupCatalogue(products,matched=products){
    matches.get(key).push(p);
  }
  return [...matches].map(([key,matching])=>{
-   const variants=[...byKey.get(key)].sort((a,b)=>variantType(a).localeCompare(variantType(b))||sizeSort(a,b));
+   const variants=[...byKey.get(key)].sort(sizeSort);
    // Prefer a genuine uploaded / authorized photo. A reference photo is only shown when the API allows local previews.
    const imageVariant=variants.find(p=>p.image&&!p.referencePhoto&&!p.image.startsWith("/images/catalogue/"))||variants.find(p=>preferredDemoPhotos.has(p.image)&&!p.referencePhoto)||variants.find(p=>p.image&&!p.referencePhoto)||variants.find(p=>p.image);
-   const preferred=matching.length===1?matching[0]:matching.find(p=>p.stockStatus==="available")||matching.find(p=>!p.reviewPending&&canEnquire(p))||matching.find(canEnquire)||matching[0];
-   return {key,title:familyTitle(variants[0]),category:variants[0].category,variants,hasTypes:variants.some(v=>!!variantType(v)),image:imageVariant?.image||"",referencePhoto:!!imageVariant?.referencePhoto,preferredId:preferred._id};
+   const preferred=matching.length===1?matching[0]:matching.find(p=>p.stockStatus==="available")||matching.find(p=>p.image&&!p.reviewPending&&canEnquire(p))||matching.find(p=>!p.reviewPending&&canEnquire(p))||matching.find(canEnquire)||matching[0];
+   return {key,title:familyTitle(variants[0]),category:variants[0].category,variants,image:imageVariant?.image||"",referencePhoto:!!imageVariant?.referencePhoto,preferredId:preferred._id};
  });
 }
 export const selectedVariant=(group,id)=>group.variants.find(p=>p._id===id)||group.variants.find(p=>p._id===group.preferredId)||group.variants[0];

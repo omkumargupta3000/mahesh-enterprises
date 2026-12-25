@@ -1,5 +1,5 @@
 import {formatRupees} from "../lib/money.js";
-import {statusLabel,canEnquire,variantType,variantTypeKey,typeOptions,variantsOfType,chooseTypeVariant,quantityValid} from "../lib/variants.js";
+import {statusLabel,canEnquire,quantityValid} from "../lib/variants.js";
 
 export function VariantPrice({variant}){
  return <div className="variant-status-price">
@@ -23,15 +23,10 @@ export function QuantityStepper({label,quantity,onChange,disabled}){
 }
 
 export default function VariantFields({group,variant,onSelect,quantity,onQuantity,showPrice=true,showQuantity=true}){
- const type=variantType(variant),types=typeOptions(group),choices=variantsOfType(group,type);
+ const choices=group.variants;
  const sizeLabel=v=>v.packSize||(v.reviewPending?"Size to confirm":"Standard");
- const selectType=e=>{const chosen=chooseTypeVariant(group,e.target.value,variant);if(chosen)onSelect(chosen._id);};
  return <div className="variant-fields pack-fields">
   {showPrice&&<VariantPrice variant={variant}/>}
-  {group.hasTypes&&(types.length>1?<label className="product-type-label">Choose type
-    <select aria-label={"Type for "+group.title} value={variantTypeKey(variant)} onChange={selectType}>
-     {types.map(t=><option key={t.key} value={t.key}>{t.type||"Standard"}{!t.variants.some(canEnquire)?" · Unavailable":""}</option>)}
-    </select></label>:<p className="variant-single">{type||"Standard"}</p>)}
   {variant.packSize||choices.length>1?<div className="size-choice" role="group" aria-label={"Size for "+group.title}>
     <span className="pack-field-label">Pack size</span>
     <div className="pack-chips">{choices.map(v=><button type="button" key={v._id} className={"pack-chip"+(!canEnquire(v)?" pack-unavailable":"")} aria-pressed={v._id===variant._id} title={!canEnquire(v)?statusLabel(v):undefined} onClick={()=>onSelect(v._id)}>

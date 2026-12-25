@@ -17,7 +17,7 @@ test("stock spreadsheet parser skips blank rows and rejects incomplete ones",()=
  assert.throws(()=>parseStockSetup(head+"a,Dove,180 ml,189,,,,"),/Fill/);
 });
 
-import {groupCatalogue,selectedVariant,canEnquire,statusLabel,quantityValid,variantLabel,cartProductName,typeOptions,variantsOfType,chooseTypeVariant} from "../src/lib/variants.js";
+import {groupCatalogue,selectedVariant,canEnquire,statusLabel,quantityValid,variantLabel,cartProductName} from "../src/lib/variants.js";
 test("same product sizes share one photo but retain distinct ids and prices",()=>{
  const products=[
   {_id:"small",name:"Comfort Fabric Conditioner Pink",category:"Detergent",packSize:"220 ml",price:62,stockStatus:"available",image:"/reference-previews/220.jpg",referencePhoto:true},
@@ -46,47 +46,61 @@ test("stock setup accepts verified quantities without wholesale price",()=>{
  assert.equal(parseStockSetup(csv)[0].quantity,"12");
 });
 
-test("Clinic Plus one family retains distinct formula labels, pack IDs and prices",()=>{
+test("Clinic Plus different formulas have separate size-only cards",()=>{
  const products=[
  {_id:"c80",name:"Clinic Plus Shampoo Strong & Long",category:"Hair Care",packSize:"80 ml",price:49,image:"/reference-previews/front.jpg"},
+ {_id:"c175-long",name:"Clinic Plus Shampoo Strong & Long",category:"Hair Care",packSize:"175 ml",price:153},
  {_id:"c175",name:"Clinic Plus Shampoo",category:"Hair Care",packSize:"175 ml",price:153},
  {_id:"c650",name:"Clinic Plus Strong & Thick Shampoo",category:"Hair Care",packSize:"650 ml",price:815},
  {_id:"oil",name:"Clinic Plus Nourishing Hair Oil Non Sticky",category:"Hair Care",packSize:"200 ml",price:124}
  ];
  const groups=groupCatalogue(products);
- assert.equal(groups.length,2);assert.equal(groups[0].title,"Clinic Plus Shampoo");
- assert.equal(groups[0].variants.length,3);assert.equal(groups[0].hasTypes,true);
- assert.deepEqual(new Set(groups[0].variants.map(variantLabel)),new Set(["Strong & Long · 80 ml","Type not specified · 175 ml","Strong & Thick · 650 ml"]));
- const thick=selectedVariant(groups[0],"c650");
- assert.equal(thick.price,815);assert.equal(cartProductName(groups[0],thick),"Clinic Plus Shampoo · Strong & Thick");
+ assert.equal(groups.length,4);
+ const long=groups.find(g=>g.title==="Clinic Plus Shampoo Strong & Long");
+ assert.deepEqual(long.variants.map(variantLabel),["80 ml","175 ml"]);
+ const thick=groups.find(g=>g.title==="Clinic Plus Strong & Thick Shampoo");
+ assert.equal(thick.variants.length,1);
+ assert.equal(selectedVariant(thick,"c650").price,815);
+ assert.equal(cartProductName(thick),"Clinic Plus Strong & Thick Shampoo");
  const matched=groupCatalogue(products,filterCatalogue(products,{search:"clinic thick 650"}));
- assert.equal(matched.length,1);assert.equal(matched[0].preferredId,"c650");assert.equal(matched[0].variants.length,3);
+ assert.equal(matched.length,1);assert.equal(matched[0].preferredId,"c650");assert.equal(matched[0].variants.length,1);
 });
 
-test("all Dove shampoo formulas share a family; type selection limits applicable pack sizes",()=>{
+test("Dove Daily Shine, Hair Fall Rescue and conditioner get separate cards; only equivalent sizes combine",()=>{
  const p=(id,name,packSize,price)=>({_id:id,name,category:"Hair Care",packSize,price});
- const pills=[p("fall75","Dove Hair Fall Rescue Shampoo","75 ml",60),p("fall180","Dove Hair Fall Rescue Shampoo","180 ml",189),p("daily75","Dove Daily Shine Shampoo","75 ml",60),p("daily180","Dove Daily Shine Therapy Shampoo","180 ml",189),p("cond","Dove Daily Shine Therapy Conditioner","180 ml",285)];
- const g=groupCatalogue(pills);assert.equal(g.length,2);assert.equal(g[0].title,"Dove Shampoo");
- const {variants}=g[0];assert.equal(variants.length,4);
- assert.deepEqual(new Set(typeOptions(g[0]).map(t=>t.type)),new Set(["Daily Shine","Hair Fall Rescue"]));
- assert.deepEqual(variantsOfType(g[0],"Hair Fall Rescue").map(v=>v._id),["fall75","fall180"]);
- assert.equal(chooseTypeVariant(g[0],"Daily Shine",selectedVariant(g[0],"fall180"))._id,"daily180");
- const search=groupCatalogue(pills,filterCatalogue(pills,{search:"dove daily 180 shampoo"}));assert.equal(search.length,1);assert.equal(search[0].preferredId,"daily180");assert.equal(search[0].variants.length,4);
+ const packs=[p("fall75","Dove Hair Fall Rescue Shampoo","75 ml",60),p("fall180","Dove Hair Fall Rescue Shampoo","180 ml",189),p("daily75","Dove Daily Shine Shampoo","75 ml",60),p("daily180","Dove Daily Shine Therapy Shampoo","180 ml",189),p("cond","Dove Daily Shine Therapy Conditioner","180 ml",285)];
+ const groups=groupCatalogue(packs);assert.equal(groups.length,3);
+ const fall=groups.find(g=>g.title==="Dove Hair Fall Rescue Shampoo"),daily=groups.find(g=>g.title==="Dove Daily Shine Shampoo");
+ assert.deepEqual(fall.variants.map(v=>v._id),["fall75","fall180"]);assert.deepEqual(daily.variants.map(v=>v._id),["daily75","daily180"]);
+ assert.equal(selectedVariant(fall,"fall180").price,189);
+ assert.equal(cartProductName(daily),"Dove Daily Shine Shampoo");
+ const search=groupCatalogue(packs,filterCatalogue(packs,{search:"dove daily 180 shampoo"}));
+ assert.equal(search.length,1);assert.equal(search[0].preferredId,"daily180");assert.equal(search[0].variants.length,2);
+ assert.deepEqual(new Set(groups.flatMap(g=>g.variants.map(v=>v._id))),new Set(packs.map(p=>p._id)));
 });
 
-test("case-only product names share the same type and preserve both sizes",()=>{
+test("case-only product names share one identity and preserve both sizes",()=>{
  const items=[{_id:"a",name:"Vaseline HB Gluta Hya Serum",category:"Skin Care",packSize:"70 ml",price:99},{_id:"b",name:"Vaseline Hb Gluta Hya Serum",category:"Skin Care",packSize:"200 ml",price:415}];
- const [g]=groupCatalogue(items);assert.equal(typeOptions(g).length,1);assert.equal(typeOptions(g)[0].variants.length,2);
- assert.equal(variantsOfType(g,"hb gluta hya").length,2);
+ const groups=groupCatalogue(items);assert.equal(groups.length,1);
+ assert.equal(groups[0].variants.length,2);
 });
 
-test("a visually verified cleaner catalogue photo is preferred without overriding a real shop photo",()=>{
+test("a visually verified cleaner catalogue photo is preferred only within one product identity",()=>{
  const rows=[
-  {_id:"old",name:"Clinic Plus Shampoo",category:"Hair Care",packSize:"175 ml",image:"/images/catalogue/old.jpg"},
+  {_id:"old",name:"Clinic Plus Strong & Thick Shampoo",category:"Hair Care",packSize:"175 ml",image:"/images/catalogue/old.jpg"},
   {_id:"clean",name:"Clinic Plus Strong & Thick Shampoo",category:"Hair Care",packSize:"650 ml",image:"/images/catalogue/7380160bad13ac906bb68273.jpg"}
  ];
  assert.equal(groupCatalogue(rows)[0].image,rows[1].image);
- assert.equal(groupCatalogue([...rows,{_id:"verified",name:"Clinic Plus Shampoo",category:"Hair Care",packSize:"80 ml",image:"/uploads/owner-photo.jpg"}])[0].image,"/uploads/owner-photo.jpg");
+ assert.equal(groupCatalogue([...rows,{_id:"verified",name:"Clinic Plus Strong & Thick Shampoo",category:"Hair Care",packSize:"80 ml",image:"/uploads/owner-photo.jpg"}])[0].image,"/uploads/owner-photo.jpg");
+ const unrelated=groupCatalogue([...rows,{_id:"unrelated",name:"Clinic Plus Shampoo",category:"Hair Care",packSize:"80 ml",image:"/uploads/unrelated.jpg"}]);
+ assert.equal(unrelated.length,2);assert.equal(unrelated[0].image,rows[1].image);
+});
+
+test("different fragrance, shade and SPF remain separate cards",()=>{
+ const p=(id,name,packSize,category="Skin Care")=>({_id:id,name,packSize,category,price:100});
+ const products=[p("pink1","Comfort Fabric Conditioner Pink","220 ml","Detergent"),p("pink2","Comfort Fabric Conditioner Pink","860 ml","Detergent"),p("blue","Comfort Fabric Conditioner Blue","220 ml","Detergent"),p("spf50","Lakme Sun Expert SPF 50 Sunscreen","18 g"),p("spf30","Lakme Sun Expert SPF 30 Sunscreen","18 g"),p("bronze","Lakme CC Bronze","9 g"),p("beige","Lakme CC Beige","9 g")];
+ const groups=groupCatalogue(products);assert.equal(groups.length,6);assert.equal(groups[0].variants.length,2);
+ assert.equal(groups.flatMap(g=>g.variants).length,products.length);
 });
 
 test("supplier source labels, size search and subcategory navigation work together",()=>{

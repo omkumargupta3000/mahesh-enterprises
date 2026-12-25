@@ -1,8 +1,8 @@
-import {publicDemo} from "./lib/demo.js";
 import {request,clearAdminSession} from "./lib/api.js";
 import {useCart} from "./context/CartContext.jsx";
+import {useSavedProducts} from "./context/SavedProductsContext.jsx";
 import {useEffect} from "react";
-import { Routes, Route, Link, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import ShoppingAssistant from "./components/ShoppingAssistant.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
@@ -21,13 +21,14 @@ import AdminOperations from "./pages/AdminOperations.jsx";
 
 function App() {
   const {clearCart}=useCart();
+  const {clearSaved}=useSavedProducts();
   const {pathname}=useLocation();
   useEffect(()=>{window.scrollTo({top:0,behavior:"instant"});},[pathname]);
-  async function resetDemo(){await request("/demo/reset",{method:"POST",body:{}});clearAdminSession();clearCart();window.location.assign("/");}
+  async function resetDemo(){await request("/demo/reset",{method:"POST",body:{}});clearAdminSession();clearCart();clearSaved();window.location.assign("/");}
   return (
     <div className="app">
       <Navbar />
-      {publicDemo?<aside className="public-demo-banner" aria-label="Demo notice"><div className="demo-notice-copy"><strong>Demo</strong><span>Sample enquiries, stock, sales and payments. Resets after 20 min. No personal or bank details.</span></div><div className="demo-notice-actions"><Link to="/admin-login">Admin demo</Link><button type="button" onClick={()=>resetDemo().catch(()=>window.location.reload())}>Reset demo</button></div></aside>:import.meta.env.VITE_DEMO_MODE==="1"&&<div role="status" className="public-demo-banner">Local demo · Fictional data · No real orders or payments</div>}
+
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Products />} />
@@ -42,7 +43,7 @@ function App() {
         <Route path="/cart" element={<Cart />} />
       </Routes>
       <ShoppingAssistant/>
-      <Footer />
+      <Footer onResetDemo={()=>resetDemo().catch(()=>window.location.reload())} />
     </div>
   );
 }

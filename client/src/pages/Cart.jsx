@@ -7,6 +7,7 @@ import {useState,useRef} from "react";
 import {useCart} from "../context/CartContext.jsx";
 import {Link} from "react-router-dom";
 import Icon from "../components/Icon.jsx";
+import {QuantityStepper} from "../components/VariantFields.jsx";
 
 export default function Cart(){
  const {cartItems,removeFromCart,clearCart,updateQuantity}=useCart();
@@ -35,7 +36,7 @@ export default function Cart(){
     {cartItems.map(item=><article className="cart-line" key={item._id}>
      <Link to={"/products/"+item._id} className="cart-image-link"><ProductPhoto image={item.image} title={item.name} category={item.category} className="cart-pack-image"/></Link>
      <div className="cart-product-name"><Link to={"/products/"+item._id}>{item.name}</Link><span>{item.packSize||"Standard pack"}</span>{typeof item.price==="number"?<small>{item.priceKind==="MRP"?"MRP ":"Listed price "}{formatRupees(item.price)}</small>:<small>Price on enquiry · pack and stock to confirm</small>}</div>
-     <label className="cart-qty">Quantity<input aria-label={"Quantity for "+item.name+" "+(item.packSize||"")} type="number" min="1" max="9999" value={item.quantity} onChange={e=>updateQuantity(item._id,Number(e.target.value))}/></label>
+     <QuantityStepper label={item.name+" "+(item.packSize||"")} quantity={item.quantity} onChange={value=>updateQuantity(item._id,Number(value))}/>
      <button type="button" className="cart-remove" aria-label={"Remove "+item.name+" "+(item.packSize||"")} onClick={()=>removeFromCart(item._id)}>Remove</button>
     </article>)}
    </section>
@@ -43,6 +44,7 @@ export default function Cart(){
     <p>Final price and stock are confirmed before any payment.</p>
     <div className="cart-summary-count"><span>Total requested quantity</span><strong>{totalItems}</strong></div>
     {submitError&&<p role="alert" className="shop-error">{submitError}</p>}
+    {publicDemo&&<p className="sample-enquiry-notice">Sample quote only. No real order, payment or message. Use the provided sample details.</p>}
     <form className="quote-form" onSubmit={submit}>
       <label>Your name<input name="name" placeholder="Your name or store name" value={formData.name} onChange={change} readOnly={publicDemo} required/></label>
       <label>Phone number<input type="tel" name="phone" placeholder="Contact number" value={formData.phone} onChange={change} readOnly={publicDemo} required/></label>

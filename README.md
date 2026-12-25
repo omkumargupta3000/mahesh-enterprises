@@ -53,7 +53,7 @@ rm -f client/dist/images/lipstick-real.jpg
 DEMO_LOCAL=1 NODE_ENV=production PORT=5001 node server/publicDemo.js
 ```
 
-Open `http://127.0.0.1:5001/` and click **Try the admin**. The production
+Open `http://127.0.0.1:5001/` and follow **Admin workspace** in the footer. The production
 Render blueprint is provided in `render.yaml`: a single free Node service
 serving the built React frontend and Express API over HTTPS. It listens on
 Render's PORT. Point the service at branch `main` and enable automatic deploys
@@ -75,7 +75,7 @@ subcategory navigation, pack-size buttons, quantity controls, and a mobile
 bottom navigation. On laptops, the catalogue uses a multi-column layout and a
 filter sidebar. The selected pack ID, photo and MRP remain tied together
 through the enquiry cart. The responsive rules live in
-`client/src/wholesale.css`; product-family and size-selection logic remains
+`client/src/wholesale.css`; distinct product-formula and size-selection logic remains
 in `client/src/lib/variants.js`.
 
 The 25 December 2026 Shikhar supplier snapshot is in
@@ -93,3 +93,26 @@ previous valid catalogue entries. Its operations remain fictional and isolated.
 The production catalogue uses a read-only reference overlay until an admin
 explicitly edits/adopts a reference, rather than modifying the existing
 inventory or adding made-up stock.
+
+### Maintaining the storefront
+
+- `client/src/hooks/usePublicCatalogue.js` loads customer-visible packs from the API.
+  `useCatalogueBrowser.js` composes category, brand, search, saved and paging filters.
+  Keep filter behavior here rather than duplicating it in individual pages.
+- `client/src/lib/variants.js` groups only matching product formulas into one card.
+  Each size keeps its own ID and price. Correct naming aliases here when two source
+  labels describe the same exact formula; do not group unrelated fragrances or formulas.
+- `client/src/components/catalogue/` contains the search suggestions, category rail,
+  sidebar, toolbar and brand directory. `ProductCard.jsx` and `VariantFields.jsx`
+  contain reusable product display and pack controls.
+- `client/src/context/SavedProductsContext.jsx` stores saved pack IDs on the visitor's
+  device. Its serialization and toggle logic live in `lib/savedProducts.js`.
+  The existing enquiry cart is separate; saving never places an order.
+- `client/src/lib/categoryPalette.js` defines category/brand accents;
+  `wholesale.css` handles the responsive catalogue layout and
+  `retailFeatures.css` handles retail visual refinements. The shared store mark
+  lives in `client/public/images/mahesh-mark.svg`.
+- Product records, images, real stock and wholesale price changes belong in the
+  existing administrator workflow. The public sample store remains isolated.
+  Run the client and server test suites and the production build before pushing
+  visual or grouping changes.
