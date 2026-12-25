@@ -1,7 +1,8 @@
 import {publicDemo} from "./lib/demo.js";
 import {request,clearAdminSession} from "./lib/api.js";
 import {useCart} from "./context/CartContext.jsx";
-import { Routes, Route, Link } from "react-router-dom";
+import {useEffect} from "react";
+import { Routes, Route, Link, useLocation } from "react-router-dom";
 import ShoppingAssistant from "./components/ShoppingAssistant.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
@@ -20,6 +21,8 @@ import AdminOperations from "./pages/AdminOperations.jsx";
 
 function App() {
   const {clearCart}=useCart();
+  const {pathname}=useLocation();
+  useEffect(()=>{window.scrollTo({top:0,behavior:"instant"});},[pathname]);
   async function resetDemo(){await request("/demo/reset",{method:"POST",body:{}});clearAdminSession();clearCart();window.location.assign("/");}
   return (
     <div className="app">

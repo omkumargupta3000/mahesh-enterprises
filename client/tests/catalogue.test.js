@@ -88,3 +88,15 @@ test("a visually verified cleaner catalogue photo is preferred without overridin
  assert.equal(groupCatalogue(rows)[0].image,rows[1].image);
  assert.equal(groupCatalogue([...rows,{_id:"verified",name:"Clinic Plus Shampoo",category:"Hair Care",packSize:"80 ml",image:"/uploads/owner-photo.jpg"}])[0].image,"/uploads/owner-photo.jpg");
 });
+
+test("supplier source labels, size search and subcategory navigation work together",()=>{
+ const rows=[
+ {_id:"a",name:"Pond's White Beauty Facewash",sourceName:"Pond's Facewash White Beauty Spot Less Fairness 100g",packSize:"100 g",subcategory:"Women",category:"Face Wash",price:230},
+ {_id:"b",name:"Dove Men Facewash",packSize:"100 ml",subcategory:"Men",category:"Face Wash",price:345},
+ {_id:"c",name:"Rin Detergent Bar",packSize:"250 g",category:"Detergent",price:25}
+ ];
+ assert.equal(brandOf(rows[2]),"Rin");
+ assert.deepEqual(filterCatalogue(rows,{category:"Face Wash",subcategory:"Women",search:"spot less 100g"}),[rows[0]]);
+ assert.deepEqual(filterCatalogue(rows,{category:"Face Wash",subcategory:"Men",search:"dove 100 ml"}),[rows[1]]);
+ assert.deepEqual(filterCatalogue(rows,{category:"Detergent",subcategory:"Bars"}),[rows[2]]);
+});

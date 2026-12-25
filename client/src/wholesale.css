@@ -1,0 +1,181 @@
+/* Wholesale browsing: interaction patterns inspired by retailer catalogues.
+   Uses the existing ME palette, the same enquiry model and distinct pack IDs.
+   Only storefront components are scoped here; admin forms are unchanged. */
+.mobile-store-nav { display: none; }
+
+/* Compact catalogue controls, with independently accessible category labels. */
+.catalogue-category-rail {
+ display:flex; gap:8px; overflow-x:auto; scrollbar-width:thin; padding:4px 1px 12px;
+}
+.catalogue-category-rail button {
+ flex:none; white-space:nowrap; min-height:44px; padding:9px 16px; border:1px solid #d2dff0;
+ border-radius:12px; color:var(--ink); background:white; font-size:13px; font-weight:650; cursor:pointer;
+}
+.catalogue-category-rail button[aria-pressed=true] {background:var(--blue);border-color:var(--blue);color:white;}
+.catalogue-category-rail button:not([aria-pressed=true]):hover {background:var(--blue-soft);}
+.catalogue-title {margin-bottom:8px;}
+.catalogue-title h1 {font-size:clamp(25px,3vw,34px);line-height:1.2;}
+.catalogue-title p {font-size:13px;}
+.catalogue-toolbar p {font-size:13px;line-height:1.4;}
+.catalogue-page-size {padding:2px 3px;}
+.catalogue-page .catalogue-shell {grid-template-columns:200px minmax(0,1fr);}
+.catalog-filter-panel {box-shadow:none;}
+.catalogue-toolbar {border-radius:12px;}
+.app .catalogue-list .product-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.app .featured-section-v2 .product-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+
+/* Category tiles use real representative product pictures when available. */
+.category-tiles {grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;}
+.category-tiles .category-tile {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ min-height:128px;text-align:center;gap:8px;padding:10px;background:white;
+}
+.category-tiles .category-icon {width:74px;height:68px;border-radius:11px;overflow:hidden;background:#f1f6fd;}
+.category-tiles .category-icon .product-image {width:100%;height:100%;max-height:100%;object-fit:contain;padding:4px;}
+.category-tiles .category-copy strong {font-size:13px;}
+.category-tiles .category-copy small {font-size:11px;}
+.category-tiles .category-icon .pack-placeholder small {display:none;}
+.app .merchant-banner {background:#e9f2ff;padding:18px 22px;border-radius:16px;}
+.merchant-banner h1 {font-size:clamp(23px,3vw,34px);letter-spacing:-.03em;}
+.merchant-label {background:none;border-radius:0;padding:0;font-weight:700;font-size:11px;}
+.merchant-banner p {max-width:52ch;margin:0;}
+.storefront .categories-section {padding-top:17px;}
+.section-heading {margin-bottom:12px;}
+
+/* Card: selected pack photo and current price at top, applicable choices below.
+   The chip list is intentionally allowed to wrap; no important choice is hidden. */
+.app .wholesale-card {
+ padding:13px;border-radius:14px;gap:10px;align-items:stretch;box-shadow:0 2px 5px #16376808;
+}
+.wholesale-card-head {
+ display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:start;flex:1 0 auto;
+}
+.wholesale-card-photo {display:block;min-width:0;text-decoration:none;color:var(--ink-muted);}
+.app .wholesale-card .product-photo {height:120px;min-height:0;aspect-ratio:auto;border-radius:11px;}
+.app .wholesale-card .product-image {max-height:120px;padding:5px;}
+.wholesale-card-summary {min-width:0;display:flex;flex-direction:column;gap:4px;}
+.app .wholesale-card .product-card-link {flex:0;}
+.app .wholesale-card h3 {font-size:15px;line-height:1.25;min-height:0;margin:1px 0 5px;overflow-wrap:anywhere;}
+.app .wholesale-card .product-category {font-size:11px;line-height:1.2;}
+.app .wholesale-card .variant-status-price {flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;margin:0;}
+.product-price {display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;}
+.product-price small {font-size:10px;font-weight:650;color:var(--ink-muted);}
+.app .wholesale-card .product-price {font-size:20px;font-weight:800;letter-spacing:-.02em;}
+.app .wholesale-card .availability-badge {font-size:10px;white-space:normal;line-height:1.25;border-radius:6px;}
+.app .wholesale-card .pack-fields {margin:0;gap:8px;flex:1 1 auto;}
+.pack-field-label {display:block;font-size:12px;font-weight:650;color:var(--ink-muted);margin-bottom:4px;}
+.pack-chips {display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;}
+.pack-chip {
+ display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:40px;min-width:48px;
+ padding:7px 11px;border:1px solid #c4d2e4;background:white;border-radius:11px;
+ color:var(--ink);font-size:12px;font-weight:650;line-height:1.25;cursor:pointer;text-align:center;overflow-wrap:anywhere;max-width:100%;
+}
+.pack-chip:hover {background:#f4f8ff;}
+.pack-chip[aria-pressed=true] {border-color:var(--blue);background:var(--blue-soft);color:#1c4aa5;box-shadow:inset 0 0 0 1px var(--blue);}
+.pack-chip.pack-unavailable {color:#718096;background:#f1f3f6;border-color:#d3d8e1;}
+.pack-chip small {font-size:9px;font-weight:500;}
+.product-type-label select {width:100%;min-height:44px;}
+.app .wholesale-card .variant-single {margin:0;font-size:12px;font-weight:650;overflow-wrap:anywhere;}
+.app .wholesale-card .mrp-note {margin:0;padding:0;}
+.wholesale-card-actions {display:flex;align-items:end;gap:8px;margin-top:2px;flex-wrap:wrap;}
+.quantity-control {display:grid;gap:4px;line-height:1.2;font-size:11px;font-weight:650;color:var(--ink-muted);}
+.quantity-stepper {display:grid;grid-template-columns:34px 42px 34px;min-height:44px;border:1px solid #c6d8ee;border-radius:12px;overflow:hidden;background:white;}
+.quantity-stepper button {height:44px;padding:0;border:0;color:var(--blue-hover);background:#edf4ff;font-size:21px;font-weight:600;cursor:pointer;}
+.quantity-stepper button:disabled {opacity:.45;cursor:not-allowed;}
+.app .quantity-stepper input,.app .product-card .quantity-stepper input {
+ min-width:0;width:100%;max-width:none;min-height:44px;height:44px;text-align:center;font-size:14px;font-weight:700;margin:0;padding:0;border:0;border-radius:0;color:var(--ink);background:white;appearance:textfield;
+}
+.quantity-stepper input::-webkit-inner-spin-button,.quantity-stepper input::-webkit-outer-spin-button {appearance:none;margin:0;}
+.app .wholesale-card .add-to-cart-button {
+ flex:1 1 112px;min-width:0;margin:0;min-height:46px;padding:8px 10px;border-radius:12px;font-size:13px;box-shadow:none;white-space:nowrap;
+}
+.app .wholesale-card .cart-feedback {margin:0;min-height:0;}
+.app .wholesale-card .cart-feedback:empty {display:none;}
+.product-detail-grid .pack-fields {max-width:100%;}
+.product-detail-grid .quantity-control {justify-self:start;}
+.product-detail-grid .product-price {font-size:27px;}
+.product-detail-grid .pack-chip {min-height:44px;font-size:14px;}
+
+/* Laptop, tablet, and narrow mobile layouts should all preserve the same flow. */
+@media (min-width:761px) and (max-width:1180px) {
+ .app .catalogue-list .product-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .app .featured-section-v2 .product-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+ .catalogue-page .catalogue-shell {grid-template-columns:174px minmax(0,1fr);}
+ .wholesale-card-head {grid-template-columns:86px minmax(0,1fr);}
+}
+@media (max-width:760px) {
+ .store-header {position:sticky;top:0;z-index:30;}
+ .store-topbar {display:none;}
+ .store-nav .nav-content {padding-block:8px;gap:7px;}
+ .store-nav .nav-subrow {display:none;}
+ .header-search {height:44px;}
+ .mobile-store-nav {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;
+  bottom:0;left:0;right:0;z-index:35;background:white;
+  padding:5px 4px max(6px,env(safe-area-inset-bottom));border-top:1px solid #d5e0ee;
+  box-shadow:0 -3px 12px #16376812;
+ }
+ .mobile-store-nav a {
+  display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;
+  padding:4px;min-height:49px;text-decoration:none;color:#596d86;font-size:11px;font-weight:650;border-radius:10px;
+ }
+ .mobile-store-nav a.active {background:#eaf2ff;color:var(--blue);}
+ .mobile-nav-icon {position:relative;display:grid;place-items:center;width:34px;}
+ .mobile-nav-icon b {position:absolute;top:-5px;right:-5px;background:var(--blue);color:white;font-size:10px;border-radius:999px;min-width:16px;padding:2px;text-align:center;}
+ .app:has(.mobile-store-nav) {padding-bottom:66px;}
+ .shopping-assistant:not(.is-docked){bottom:75px;}
+ .shopping-assistant .shopping-panel {bottom:59px;height:min(540px,calc(100dvh - 160px));}
+ .catalogue-category-rail {margin-inline:-12px;padding-inline:12px;gap:6px;}
+ .catalogue-category-rail button {min-height:44px;font-size:12px;padding:8px 12px;}
+ .app .catalogue-list .product-grid,.app .featured-section-v2 .product-grid {grid-template-columns:1fr;gap:10px;}
+ .app .wholesale-card {padding:12px;gap:10px;}
+ .wholesale-card-head {grid-template-columns:104px minmax(0,1fr);gap:12px;}
+ .app .wholesale-card .product-photo {height:120px;min-height:0;aspect-ratio:auto;}
+ .app .wholesale-card h3 {font-size:16px;min-height:0;}
+ .app .wholesale-card .product-price {font-size:21px;}
+ .app .wholesale-card .pack-fields select{font-size:14px;}
+ .pack-chip {min-height:44px;font-size:13px;}
+ .quantity-stepper {grid-template-columns:36px 48px 36px;}
+ .app .wholesale-card .add-to-cart-button {flex:1;min-width:100px;font-size:14px;}
+ .category-tiles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:7px;}
+ .category-tiles .category-tile {min-width:0;min-height:112px;padding:7px;gap:5px;}
+ .category-tiles .category-icon {width:63px;height:57px;}
+ .category-tiles .category-copy strong {font-size:12px;line-height:1.25;overflow-wrap:anywhere;}
+ .category-tiles .category-copy small {font-size:10px;}
+ .app .merchant-banner {padding:14px 15px;gap:9px;}
+ .merchant-banner h1 {font-size:24px;margin:4px 0;}
+ .merchant-banner p {font-size:12px;}
+ .storefront .store-section {padding-top:16px;}
+ .public-demo-banner .demo-notice-actions {width:auto;flex:1;justify-content:flex-start;}
+ .footer-bottom {padding-bottom:20px;}
+}
+@media (max-width:350px) {
+ .wholesale-card-head {grid-template-columns:86px minmax(0,1fr);}
+ .category-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .pack-chip {padding-inline:8px;}
+ .quantity-stepper {grid-template-columns:32px 40px 32px;}
+}
+/* Subcategories appear only within a selected department, mirroring the
+   retailer's category/type navigation without copying their visual identity. */
+.catalogue-subcategory-rail {
+ display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:0 1px 12px;
+}
+.catalogue-subcategory-rail button {
+ flex:none;min-height:40px;padding:8px 12px;border:1px solid #dce5f0;
+ border-radius:10px;background:#fff;color:var(--ink-muted);font-weight:650;font-size:12px;cursor:pointer;
+}
+.catalogue-subcategory-rail button[aria-pressed=true]{color:var(--blue-hover);background:var(--blue-soft);border-color:var(--blue);}
+@media(max-width:760px){
+ .catalogue-subcategory-rail{margin-inline:-12px;padding-inline:12px;}
+ .catalogue-subcategory-rail button{min-height:44px;}
+}
+.supplier-mrp{font-size:11px;color:var(--ink-muted);font-weight:550;}
+.supplier-pack-note{display:grid;gap:2px;border-left:3px solid #c9daf5;padding:8px 12px;background:#f7faff;border-radius:6px;font-size:13px;margin:12px 0;}
+.supplier-pack-note strong{font-size:11px;color:var(--ink-muted);}
+.supplier-pack-note small{color:var(--ink-muted);}
+.category-expand{
+ display:block;margin:11px auto 0;min-height:44px;border:1px solid #c9daf5;border-radius:12px;
+ padding:9px 18px;background:white;color:var(--blue-hover);font-size:13px;font-weight:700;cursor:pointer;
+}
+.category-expand:hover{background:var(--blue-soft);}
+@media(min-width:761px){.catalogue-category-rail{display:none;}}

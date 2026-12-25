@@ -28,5 +28,9 @@ export default function Navbar(){
   <ul className="store-nav-links">{routes.map(([path,label])=><li key={path}><Link className={active(path)?"active":""} aria-current={active(path)?"page":undefined} to={path}>{label}</Link></li>)}</ul>
   {!admin&&<span className="nav-retailer-note">Wholesale for local retailers</span>}
  </div></div>
- </nav></header>
+ </nav>
+ {!admin&&<nav className="mobile-store-nav" aria-label="Mobile shop navigation">
+  {[["/","Home","home"],["/products","Categories","grid"],["/cart","Cart","cart"],["/contact","Contact","phone"]].map(([path,label,icon])=><Link key={path} to={path} aria-current={active(path)?"page":undefined} className={active(path)?"active":""}><span className="mobile-nav-icon"><Icon name={icon} size={23}/>{path==="/cart"&&count>0&&<b>{count}</b>}</span>{label}</Link>)}
+ </nav>}
+ </header>
 }

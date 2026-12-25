@@ -21,6 +21,8 @@ const paths={
  list:<><path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></>,
  check:<path d="m4 12 5 5L20 6"/>,
  mail:<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></>,
+ home:<><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></>,
+ grid:<><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
  menu:<path d="M4 6h16M4 12h16M4 18h16"/>
 };
 export default function Icon({name,size=22,className=""}){

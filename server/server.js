@@ -6,6 +6,7 @@ import supplierRoutes from "./routes/supplierRoutes.js";
 import {productRoutes} from "./routes/productRoutes.js";
 import Product from "./models/Product.js";
 import ReferenceProduct from "./models/ReferenceProduct.js";
+import {shikharCatalogue} from "./catalogue/shikhar.js";
 import {combinedCatalogue} from "./catalogue/reference.js";
 import {reviewCatalogue,reviewRoutes,mountReviewPhotos} from "./catalogue/review.js";
 import {publicCatalogue} from "./catalogue/public.js";
@@ -50,7 +51,7 @@ app.get("/api", (req, res) => {
 mountImages(app,process.env.UPLOAD_DIR||"data/uploads");
 const localReferencePreviews=process.env.NODE_ENV!=="production"&&["127.0.0.1","localhost"].includes(process.env.HOST||"127.0.0.1");
 if(localReferencePreviews)app.use("/reference-previews",express.static(resolve("data/reference-previews"),{index:false,dotfiles:"deny",fallthrough:false,setHeaders:res=>res.setHeader("X-Content-Type-Options","nosniff")}));
-const catalogue=combinedCatalogue(Product,ReferenceProduct,localReferencePreviews);
+const catalogue=shikharCatalogue(combinedCatalogue(Product,ReferenceProduct,localReferencePreviews),ReferenceProduct);
 const review=reviewCatalogue(catalogue,localReferencePreviews);
 if(localReferencePreviews)mountReviewPhotos(app);
 else app.use("/catalogue-review-images",(_req,res)=>res.sendStatus(404));

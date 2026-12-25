@@ -38,13 +38,14 @@ export default function ProductDetails(){
  return <main className="product-details-page">
    <Link className="back-to-products" to="/products">← All products</Link>
    <div className="product-detail-grid">
-    <div><ProductPhoto image={group.image} title={group.title} category={group.category} className="product-details-image"/>
-    {group.referencePhoto&&<p className="mrp-note">Reference photo; actual pack may differ.</p>}{group.image&&group.hasTypes&&group.variants.length>1&&<p className="mrp-note">Image may vary by pack.</p>}</div>
+    <div><ProductPhoto image={variant.image} title={variant.name} category={group.category} className="product-details-image"/>
+    {variant.referencePhoto&&<p className="mrp-note">Reference photo; actual pack may differ.</p>}</div>
     <div><h1>{group.title}</h1><p className="product-category">{group.category}</p>
     {variant.description&&<p>{variant.description}</p>}
+    {variant.sourceName&&<div className="supplier-pack-note"><strong>Supplier pack</strong><span>{variant.sourceName}</span>{variant.sourcePack&&<small>{variant.sourcePack}</small>}</div>}
     <VariantFields group={group} variant={variant} onSelect={select} quantity={quantity} onQuantity={v=>{setQuantity(v);setAdded("");setSubmitted(false);}}/>
     <p className="mrp-note">Wholesale price and stock confirmed on enquiry. MRP may vary by batch.</p>
-    <div className="action-row product-detail-actions"><button className="store-btn store-btn-gold" disabled={!valid} onClick={()=>{addToCart({...variant,name:cartProductName(group,variant),image:group.image},Number(quantity));setAdded("Added to cart");}}>Add to cart</button><Link to="/cart" className="store-btn store-btn-light">View cart</Link></div>
+    <div className="action-row product-detail-actions"><button className="store-btn store-btn-gold" disabled={!valid} onClick={()=>{addToCart({...variant,name:cartProductName(group,variant),image:variant.image},Number(quantity));setAdded("Added to cart");}}>Add to cart</button><Link to="/cart" className="store-btn store-btn-light">View cart</Link></div>
     <p role="status" className="cart-feedback">{added}</p>
     {!publicDemo&&<a className="whatsapp-button" href={whatsappUrl("Hi, I am interested in "+group.title+" ("+variantLabel(variant)+")"+". Quantity: "+(quantityValid(quantity)?quantity:1)+". Please confirm price and availability.")} target="_blank" rel="noreferrer">Enquire on WhatsApp</a>}
     </div>

@@ -1,20 +1,44 @@
 import {formatRupees} from "../lib/money.js";
-import {statusLabel,canEnquire,variantType,variantTypeKey,typeOptions,variantsOfType,chooseTypeVariant} from "../lib/variants.js";
-export default function VariantFields({group,variant,onSelect,quantity,onQuantity}){
+import {statusLabel,canEnquire,variantType,variantTypeKey,typeOptions,variantsOfType,chooseTypeVariant,quantityValid} from "../lib/variants.js";
+
+export function VariantPrice({variant}){
+ return <div className="variant-status-price">
+  <strong className="product-price">{typeof variant.price==="number"?<><small>{variant.priceKind==="MRP"?"MRP":"Listed price"}</small>{formatRupees(variant.price)}</>:"Price on enquiry"}</strong>
+  {typeof variant.sourceMRP==="number"&&variant.sourceMRP!==variant.price&&<small className="supplier-mrp">Supplier MRP {formatRupees(variant.sourceMRP)}</small>}
+  <span className={"availability-badge "+(variant.stockStatus||"enquire")}>{statusLabel(variant)}</span>
+ </div>;
+}
+
+export function QuantityStepper({label,quantity,onChange,disabled}){
+ const valid=quantityValid(quantity),value=valid?Number(quantity):1;
+ const changeAmount=amount=>onChange(String(Math.min(9999,Math.max(1,value+amount))));
+ return <div className="quantity-control">
+   <span>Qty</span>
+   <div className="quantity-stepper">
+    <button type="button" aria-label={"Decrease quantity for "+label} disabled={disabled||value<=1} onClick={()=>changeAmount(-1)}>−</button>
+    <input inputMode="numeric" aria-label={"Quantity for "+label} type="number" min="1" max="9999" step="1" value={quantity} onChange={e=>onChange(e.target.value)} disabled={disabled}/>
+    <button type="button" aria-label={"Increase quantity for "+label} disabled={disabled||value>=9999} onClick={()=>changeAmount(1)}>+</button>
+   </div>
+ </div>;
+}
+
+export default function VariantFields({group,variant,onSelect,quantity,onQuantity,showPrice=true,showQuantity=true}){
  const type=variantType(variant),types=typeOptions(group),choices=variantsOfType(group,type);
- const sizeLabels=v=>v.packSize||(v.reviewPending?"Size to confirm":"Standard");
- return <div className="variant-fields">
-  {group.hasTypes&&(types.length>1?<label>Type
-    <select aria-label={"Type for "+group.title} value={variantTypeKey(variant)} onChange={e=>{const selected=chooseTypeVariant(group,e.target.value,variant);if(selected)onSelect(selected._id);}}>
-     {types.map(t=><option key={t.key} value={t.key}>{t.type||"Standard"}{t.variants.length===1&&t.variants[0].packSize?" · "+t.variants[0].packSize:""}{!t.variants.some(canEnquire)?" · Unavailable":""}</option>)}
-    </select></label>:<p className="variant-single">Type: {type||"Standard"}</p>)}
-  {variant.packSize||choices.length>1?<label>Size
-    <select aria-label={"Size for "+group.title} value={variant._id} onChange={e=>onSelect(e.target.value)} disabled={choices.length===1}>
-     {choices.map(v=><option key={v._id} value={v._id}>{sizeLabels(v)}{!canEnquire(v)?" · "+statusLabel(v):""}{choices.filter(x=>sizeLabels(x)===sizeLabels(v)).length>1?" · "+formatRupees(v.price):""}</option>)}
-    </select></label>:null}
+ const sizeLabel=v=>v.packSize||(v.reviewPending?"Size to confirm":"Standard");
+ const selectType=e=>{const chosen=chooseTypeVariant(group,e.target.value,variant);if(chosen)onSelect(chosen._id);};
+ return <div className="variant-fields pack-fields">
+  {showPrice&&<VariantPrice variant={variant}/>}
+  {group.hasTypes&&(types.length>1?<label className="product-type-label">Choose type
+    <select aria-label={"Type for "+group.title} value={variantTypeKey(variant)} onChange={selectType}>
+     {types.map(t=><option key={t.key} value={t.key}>{t.type||"Standard"}{!t.variants.some(canEnquire)?" · Unavailable":""}</option>)}
+    </select></label>:<p className="variant-single">{type||"Standard"}</p>)}
+  {variant.packSize||choices.length>1?<div className="size-choice" role="group" aria-label={"Size for "+group.title}>
+    <span className="pack-field-label">Pack size</span>
+    <div className="pack-chips">{choices.map(v=><button type="button" key={v._id} className={"pack-chip"+(!canEnquire(v)?" pack-unavailable":"")} aria-pressed={v._id===variant._id} title={!canEnquire(v)?statusLabel(v):undefined} onClick={()=>onSelect(v._id)}>
+     {sizeLabel(v)}{choices.filter(x=>sizeLabel(x)===sizeLabel(v)).length>1?" · "+formatRupees(v.price):""}{!canEnquire(v)&&<small>{statusLabel(v)}</small>}
+    </button>)}</div>
+  </div>:null}
   {variant.reviewPending&&<small className="mrp-note">Pack and stock to confirm</small>}
-  <div className="variant-status-price"><span className={"availability-badge "+(variant.stockStatus||"enquire")}>{statusLabel(variant)}</span>
-    <strong className="product-price">{typeof variant.price==="number"?(variant.priceKind==="MRP"?"MRP ":"")+formatRupees(variant.price):"Price on enquiry"}</strong></div>
-  <label className="variant-quantity">Quantity <input aria-label={"Quantity for "+group.title} type="number" min="1" max="9999" step="1" value={quantity} onChange={e=>onQuantity(e.target.value)} disabled={!canEnquire(variant)}/></label>
+  {showQuantity&&<QuantityStepper label={group.title} quantity={quantity} onChange={onQuantity} disabled={!canEnquire(variant)}/>}
  </div>
 }

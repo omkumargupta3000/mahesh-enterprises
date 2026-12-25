@@ -8,7 +8,7 @@ export function validatedProduct(body) {
       !validRupeeAmount(price) ||
       typeof description!=="string" || description.length>2000 ||
       typeof image!=="string" || image.length>1000 ||
-      (image && !/^\/(?:images|uploads)\/[\w .-]+$/.test(image) && !/^https:\/\//.test(image)) ||
+      (image && !/^\/(?:images|uploads)\/[\w .-]+$/.test(image) && !/^\/images\/catalogue\/[a-f0-9]{24}\.jpg$/.test(image) && !/^https:\/\//.test(image)) ||
       typeof availability!=="boolean") throw new Error("Invalid product details");
   return {name:name.trim(),category:category.trim(),price:Number(price),packSize:packSize.trim(),priceKind,description:description.trim(),image,availability};
 }

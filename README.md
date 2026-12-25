@@ -67,3 +67,29 @@ Only distinct named lines observed in shop photos enter the public unpriced enqu
 
 ### Shopping assistant
 The visitor can search the public catalogue in English, Hindi or Hinglish, compare packs and listed prices, and explicitly add an item to the enquiry cart. `server/shopping/search.js` is the deterministic retrieval layer; its output is limited to public catalogue fields. `server/shopping/assistant.js` optionally calls a separate, owner-configured OpenRouter free model to translate unfamiliar product requests into English search terms. The model cannot return records, prices or actions: results come from the catalogue and explicit user size/budget constraints take priority. No conversation history is sent. Obvious personal or private-data requests are rejected, provider calls enforce zero prompt, completion and request prices and time out after 7 seconds, and per-IP and global call limits bound usage. The live fallback is labelled catalogue search, not AI. To enable AI, set the server-only `MAHESH_CHAT_API_KEY` and `MAHESH_CHAT_MODEL=openrouter/free` (or a verified `:free` model) in the deployment environment. Never copy another app's key or commit secrets.
+
+### Wholesale catalogue layout and supplier reference snapshot
+
+The customer-facing catalogue uses reusable product cards, category and
+subcategory navigation, pack-size buttons, quantity controls, and a mobile
+bottom navigation. On laptops, the catalogue uses a multi-column layout and a
+filter sidebar. The selected pack ID, photo and MRP remain tied together
+through the enquiry cart. The responsive rules live in
+`client/src/wholesale.css`; product-family and size-selection logic remains
+in `client/src/lib/variants.js`.
+
+The 25 December 2026 Shikhar supplier snapshot is in
+`server/catalogue/shikharPacks.json`. It contains 164 verified normal-stock,
+non-food supplier pack references (not actual shop inventory), with 137
+approved matching product crops. 22 existing exact pack aliases are reconciled
+without replacing the existing record ID or established shop price. A separate
+supplier MRP and original pack label are available for comparison; a shop owner
+must confirm prices, pack details and actual availability. Missing or uncertain
+photos are not replaced with invented pictures. No supplier credentials,
+wholesale rates, or real stock counts are included.
+
+The public demo's 380 catalogue packs/references include these captures and
+previous valid catalogue entries. Its operations remain fictional and isolated.
+The production catalogue uses a read-only reference overlay until an admin
+explicitly edits/adopts a reference, rather than modifying the existing
+inventory or adding made-up stock.
