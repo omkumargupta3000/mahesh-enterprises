@@ -28,7 +28,7 @@ export function useCatalogueBrowser(departmentSlug=""){
  },[products,matched,filters.sort]);
  const categories=categoryOptions(products);
  const brands=brandOptions(availableProducts);
- const subcategories=filters.category==="All"?[]:subcategoryOptions(products,filters.category);
+ const subcategories=filters.category==="All"?(categories.length===1?subcategoryOptions(products,categories[0]):[]):subcategoryOptions(products,filters.category);
  const pageSize=perPage||Math.max(1,filtered.length),totalPages=Math.max(1,Math.ceil(filtered.length/pageSize)),current=Math.min(page,totalPages);
  const visible=filtered.slice((current-1)*pageSize,current*pageSize);
  useEffect(()=>{setPage(1);},[departmentSlug,savedView,filters.search,filters.category,filters.subcategory,filters.brand,filters.sort]);

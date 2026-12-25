@@ -27,7 +27,7 @@ export default function ProductCard({group}){
      {variant.referencePhoto&&<small className="product-photo-note">Reference photo</small>}
     </Link>
     <div className="wholesale-card-summary">
-     <div className="wholesale-summary-label"><p className="product-category">{group.category}</p><button type="button" className="save-pack-button" aria-label={(saved?"Remove saved ":"Save ")+variant.name+" "+(variant.packSize||"")} aria-pressed={saved} onClick={()=>toggleSaved(variant._id)}><Icon name="heart" size={21}/></button></div>
+     <div className="wholesale-summary-label"><p className="product-category">{variant.subcategory||group.category}</p><button type="button" className="save-pack-button" aria-label={(saved?"Remove saved ":"Save ")+variant.name+" "+(variant.packSize||"")} aria-pressed={saved} onClick={()=>toggleSaved(variant._id)}><Icon name="heart" size={21}/></button></div>
      <Link to={"/products/"+variant._id} className="product-card-link"><h3>{group.title}</h3></Link>
      <VariantPrice variant={variant}/>
     </div>

@@ -108,7 +108,7 @@ export function resultWording(lang,kind,products,base,{cheap=false,compare=false
   const detail=price?item+" ka catalogue price "+price+" hai.":item+" ka price enquiry par milega.";
   return [kind==="alternatives"?base:"Zaroor! "+detail,compare?"Price aur pack size compare karein; best option aapki zaroorat par depend karta hai.":cheap?"Neeche kam listed-price wale options hain.":"Aapka budget ya preferred pack size kya hai?"].join(" ");
  }
- const detail=price?item+" has a listed "+(first.priceKind==="MRP"?"MRP":"price")+" of "+price+".":item+" is listed with price on enquiry.";
+ const detail=price?item+" has a listed "+(first.priceKind==="MRP"?"MRP":first.priceKind==="Supplier"?"supplier reference price":"price")+" of "+price+".":item+" is listed with price on enquiry.";
  const lead=kind==="alternatives"?base:(cheap?"Let's look at lower listed prices. ":compare?"Let's compare the options. ":"Sure! ")+detail;
  return lead+" "+(priceQuestion?"Final wholesale rates are confirmed on enquiry.":compare?"The best choice depends on your preference and pack size. Compare the listed prices below; I can't guarantee product performance.":cheap?"Compare the pack sizes as well as the listed prices below; actual wholesale rates are confirmed on enquiry.":products.some(p=>p.availability)?"Would you prefer a different pack size or budget? You can add any suitable pack to your enquiry cart.":"These packs are currently unavailable in the catalogue. Would you like a different size or product?");
 }

@@ -12,7 +12,9 @@ export const categoryPalette={
  "Talc & Grooming":["#6250a4","#f2eeff","#dcd3f7"],
  "Feminine Hygiene":["#8b3d83","#f9edf8","#eccde8"],
  "Baby Care":["#246b8a","#e6f5fb","#c7e7f3"],
- "Stationery":["#866512","#fff7dd","#ead49a"]
+ "Stationery":["#866512","#fff7dd","#ead49a"],
+ "Toys":["#a34e23","#fff1d9","#efc486"],
+ "Electronics":["#315b9c","#eaf2ff","#c4d8f4"]
 };
 const neutral=["#435a78","#eef4fc","#d3e1f3"];
 export function categoryStyle(category){

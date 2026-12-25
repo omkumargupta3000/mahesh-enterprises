@@ -45,7 +45,7 @@ const categoryHints=[
 ];
 const productText=p=>normalized([p.name,p.sourceName,p.category,p.subcategory,p.brand].filter(Boolean).join(" "));
 const hasTerm=(haystack,t)=>{const words=haystack.split(/[^\p{L}\p{M}\p{N}]+/u);return words.includes(t)||(t.endsWith("s")&&words.includes(t.slice(0,-1)))||words.includes(t+"s");};
-const publicCard=p=>({_id:String(p._id),name:p.name,packSize:p.packSize||"",category:p.category,image:p.image||"",price:typeof p.price==="number"&&Number.isFinite(p.price)?p.price:null,priceKind:p.priceKind,sourceMRP:typeof p.sourceMRP==="number"&&Number.isFinite(p.sourceMRP)?p.sourceMRP:undefined,stockStatus:p.stockStatus,availability:p.availability!==false&&p.stockStatus!=="sold-out"&&p.stockStatus!=="unavailable",reviewPending:!!p.reviewPending});
+const publicCard=p=>({_id:String(p._id),name:p.name,packSize:p.packSize||"",category:p.category,cataloguePublished:p.cataloguePublished===true,image:p.image||"",price:typeof p.price==="number"&&Number.isFinite(p.price)?p.price:null,priceKind:p.priceKind,supplierDiscountPercent:p.supplierDiscountPercent,sourceMRP:typeof p.sourceMRP==="number"&&Number.isFinite(p.sourceMRP)?p.sourceMRP:undefined,stockStatus:p.stockStatus,availability:p.availability!==false&&p.stockStatus!=="sold-out"&&p.stockStatus!=="unavailable",reviewPending:!!p.reviewPending});
 export function searchProducts(products,message,translated=""){
  const text=normalized(translated||message),raw=normalized(message);
  // AI may help with language, but the user's explicit size and price constraints win.

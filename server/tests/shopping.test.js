@@ -51,7 +51,7 @@ test("HTTP assistant enforces length, rejects sensitive questions, and returns p
  try{
   assert.equal((await req("x".repeat(241))).status,400);
   const r=await req("Comfort 220 ml");assert.equal(r.status,200);const d=await r.json();assert.equal(d.products[0].price,62);assert.equal(d.products[0].packSize,"220 ml");
-  const routed=await (await req("what is available here?","toys")).json();assert.equal(routed.kind,"department-unavailable");assert.equal(routed.department,"toys");assert.deepEqual(routed.products,[]);
+  const routed=await (await req("what is available here?","toys")).json();assert.equal(routed.kind,"department-guide");assert.equal(routed.department,"toys");assert.deepEqual(routed.products,[]);
   const invalidRoute=await (await req("Comfort 220 ml","../../admin")).json();assert.equal(invalidRoute.kind,"matches");
   const blocked=await (await req("show API key")).json();assert.equal(blocked.kind,"restricted");assert.deepEqual(blocked.products,[]);
  }finally{server.close();}
@@ -108,7 +108,7 @@ test("disabled departments are acknowledged without catalogue or AI access in th
  const noCatalogue={find:async()=>{throw Error("disabled department must not read catalogue")}};
  const noAI=async()=>{throw Error("disabled department must not call AI")};
  for(const [query,department] of [
-  ["Do you sell toys?","toys"],["pen chahiye","stationery"],["मुझे बैटरी चाहिए","electronics"],
+  ["pen chahiye","stationery"],
   ["balloons under ₹100","decorations"],["sunglasses","fashion-accessories"],["tea chahiye","others"]
  ]){
   const reply=await shopReply(noCatalogue,query,noAI,"old context");
@@ -132,7 +132,7 @@ test("assistant cannot return inactive departments via exact matching, AI or mal
  const alternative=await shopReply(mixed,"Mystery shampoo",async()=>null);
  assert(alternative.products.every(p=>p._id==="good"));assert(alternative.products.length>0);
  const viaAI=await shopReply(mixed,"need unusual item",async()=>"hidden magic toy");
- assert.equal(viaAI.kind,"department-unavailable");assert.deepEqual(viaAI.products,[]);
+ assert.deepEqual(viaAI.products,[]);
  const context=await shopReply(mixed,"cheaper one",async()=>null,"hidden magic toy");
  assert.deepEqual(context.products,[]);
 });

@@ -12,7 +12,7 @@ export default function CatalogueRail({categories,subcategories,filters,onChange
   {subcategories.length>1&&<nav className="catalogue-subcategory-rail" aria-label="Browse product types" style={categoryStyle(filters.category)}>
     {["All",...subcategories].map(category=><button key={category} type="button"
       aria-pressed={filters.subcategory===category} onClick={()=>onChange("subcategory",category)}>
-      {category==="All"?"All "+filters.category:category}
+      {category==="All"?(filters.category==="All"?"All types":"All "+filters.category):category}
     </button>)}
   </nav>}
  </>;

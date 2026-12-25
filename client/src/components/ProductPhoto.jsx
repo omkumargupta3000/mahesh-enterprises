@@ -6,7 +6,7 @@ const categoryIcons={
   "Stationery":"pen","Toys":"toy","Detergent":"bottles","Personal Care":"soap",
   "Skin Care":"skin","Hair Care":"bottles","Bath & Hygiene":"soap",
   "Oral Care":"tooth","Cosmetics":"skin","Baby Care":"baby",
-  "Fragrance & Deodorant":"bottles","Feminine Hygiene":"box","Electrical":"spark","Accessories":"box","Household":"box","Party & Gifts":"toy","Shaving":"soap"
+  "Fragrance & Deodorant":"bottles","Feminine Hygiene":"box","Electrical":"spark","Electronics":"spark","Accessories":"box","Household":"box","Party & Gifts":"toy","Shaving":"soap"
 };
 // Never substitute invented branded product photography. A clearly labeled
 // line icon is useful when the owner has not supplied an authorized image.

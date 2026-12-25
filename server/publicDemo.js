@@ -15,15 +15,16 @@ import { publicCatalogue } from "./catalogue/public.js";
 import { OperationsStore } from "./operations/store.js";
 import { WholesaleService } from "./operations/service.js";
 import {mergeShikharRows} from "./catalogue/shikhar.js";
+import {mergeDepartmentRows} from "./catalogue/departments.js";
 import demoPacks from "./catalogue/demoPacks.json" with {type:"json"};
 
 const CUSTOMER = {name:"Sample Retailer",phone:"0000000000"};
 // Snapshot of public-facing catalogue labels, sizes, prices and owner-authorized product crops.
 // Never import private inventory, supplier IDs or wholesale prices.
-const catalogueSeeds=mergeShikharRows(demoPacks.map(p=>{
+const catalogueSeeds=mergeDepartmentRows(mergeShikharRows(demoPacks.map(p=>{
  const id=p.name==="Notebook Set"?"demo-notebook":p.name==="Toy Car"?"demo-toy":"demo-"+createHash("sha256").update(p.name+"|"+p.packSize).digest("hex").slice(0,20);
  return {...p,_id:id,description:"Catalogue reference. Availability and all transactions are simulated.",enquiryOnly:true,availability:true};
-}),p=>"demo-shikhar-"+p.id);
+}),p=>"demo-shikhar-"+p.id),p=>"demo-department-"+p.id);
 const stockFixtures=[
  {name:"Notebook Set",packSize:"",qty:100,reorder:20,unitPrice:"80",sku:"DEMO-N01"},
  {name:"Toy Car",packSize:"",qty:25,reorder:10,unitPrice:"200",sku:"DEMO-T01"},

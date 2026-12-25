@@ -27,13 +27,28 @@ export function departmentGuide(language,message,currentDepartment=""){
  const excluded=explicitlyExcluded||(!explicitPersonal&&routeGuide&&active?.enabled===false?active.slug:null);
  if(excluded){
   const slug=excluded,[en,hi,hinglish]=labels[slug];
-  const copy={en:`The ${en} catalogue is not stocked here yet. Our online catalogue currently covers personal care and household cleaning. Would you like help finding something from those sections?`,hi:`अभी ${hi} की ऑनलाइन कैटलॉग सूची उपलब्ध नहीं है। फिलहाल पर्सनल केयर और घरेलू सफाई के उत्पाद देख सकते हैं। इनमें कुछ ढूँढने में मैं आपकी मदद करूँ?`,hinglish:`Abhi online catalogue mein ${hinglish} stocked nahi hain. Filhaal personal care aur household cleaning mein madad kar sakta hoon. Kya aap inmein kuch dhoondhna chahenge?`};
+  const copy={en:`The ${en} catalogue is not stocked here yet. Our online catalogue currently includes Personal Care, Toys and Electronics. Would you like help finding something from those sections?`,hi:`अभी ${hi} की ऑनलाइन कैटलॉग सूची उपलब्ध नहीं है। फिलहाल पर्सनल केयर, खिलौने और इलेक्ट्रॉनिक्स देख सकते हैं। इनमें कुछ ढूँढने में मैं आपकी मदद करूँ?`,hinglish:`Abhi online catalogue mein ${hinglish} stocked nahi hain. Filhaal personal care, toys aur electronics mein madad kar sakta hoon. Kya aap inmein kuch dhoondhna chahenge?`};
   return {mode:"catalogue",kind:"department-unavailable",department:slug,message:copy[language],products:[],context:""};
+ }
+ const explicitOpen= /^(?:(?:do you (?:sell|have)|show (?:me )?) )?(?:toys?|khilone|khilona|खिलौने|खिलौना)$/iu.test(q)?"toys":/^(?:(?:do you (?:sell|have)|show (?:me )?) )?(?:electronics?|electricals?|इलेक्ट्रॉनिक्स)$/iu.test(q)?"electronics":null;
+ const selected=explicitOpen||(!explicitPersonal&&routeGuide&&active?.enabled?active.slug:null);
+ if(selected==="toys"||selected==="electronics"){
+  const toys=selected==="toys";
+  const copy={
+   en:toys?"Let's find something fun! Browse RC cars, toy vehicles, fidgets, puzzles and games. Tell me the toy or budget you have in mind.":"Of course! You can browse torches and calculators. Tell me the model or type you need. Shop price and stock are confirmed on enquiry.",
+   hi:toys?"रिमोट कार, खिलौने, पज़ल और गेम देख सकते हैं। आपको कौन-सा खिलौना चाहिए?":"टॉर्च और कैलकुलेटर देख सकते हैं। मॉडल बताइए; कीमत और उपलब्धता दुकान से पक्की होगी।",
+   hinglish:toys?"RC cars, toy vehicles, puzzles aur games browse kar sakte hain. Kaunsa toy ya budget chahiye?":"Torches aur calculators browse kar sakte hain. Model batayein; price aur stock enquiry par confirm hoga."
+  };
+  return {mode:"catalogue",kind:"department-guide",department:selected,message:copy[language],products:[],context:""};
  }
  const kind=cleaningPrompt.test(q)?"cleaning":personalPrompt.test(q)?"personal":generalPrompt.test(q)||(routeGuide&&active?.enabled)?"general":null;
  if(!kind)return null;
  const enabled=departments.filter(d=>d.enabled);
  if(!enabled.length)return {mode:"catalogue",kind:"department-unavailable",message:language==="hi"?"अभी कोई ऑनलाइन विभाग उपलब्ध नहीं है।":language==="hinglish"?"Filhaal online catalogue available nahi hai.":"No online catalogue department is available yet.",products:[],context:""};
+ if(kind==="general"&&!active&&!explicitPersonal){
+  const copy={en:"You can browse Personal Care, Toys and Electronics. Tell me what you need, a product name or your budget.",hi:"पर्सनल केयर, खिलौने और इलेक्ट्रॉनिक्स देख सकते हैं। उत्पाद या बजट बताइए।",hinglish:"Personal Care, Toys aur Electronics browse kar sakte hain. Product ya budget batayein."};
+  return {mode:"catalogue",kind:"department-guide",message:copy[language],products:[],context:""};
+ }
  const copy=kind==="cleaning"?{
   en:"Of course! We have household cleaning catalogue references such as detergent, dishwash and fabric conditioner. Which product or brand do you need, and what pack size or budget?",
   hi:"ज़रूर! घरेलू सफाई में डिटर्जेंट, बर्तन धोने और फैब्रिक कंडीशनर के कैटलॉग उत्पाद देख सकते हैं। कौन-सा उत्पाद या ब्रांड, पैक साइज़ और बजट चाहिए?",

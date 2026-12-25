@@ -15,11 +15,13 @@ const productSchema = new mongoose.Schema({
     required: true,
   },
   packSize: {type:String,default:""},
-  priceKind: {type:String,enum:["Listed","MRP"],default:"Listed"},
+  priceKind: {type:String,enum:["Listed","MRP","Enquiry","Supplier"],default:"Listed"},
   price: {
     type: Number,
-    required: true,
+    required: function(){return this.priceKind!=="Enquiry";},
+    default:null,
   },
+  cataloguePublished:{type:Boolean},
   image: {
     type: String,
   },

@@ -2,8 +2,8 @@
 // catalogue records for owner review, but never expose them to customers.
 export const departments=[
  {slug:"personal-care",name:"Personal Care",enabled:true,description:"Hair, skin, bath & household essentials",types:["Hair care","Skin care","Bath & hygiene","Household cleaning"],theme:"aqua"},
- {slug:"toys",name:"Toys",enabled:false,description:"Play, learning & fun",types:["Games","Learning toys","Play sets"],theme:"playful"},
- {slug:"electronics",name:"Electronics",enabled:false,description:"Everyday electrical essentials",types:["Lighting","Batteries","Electrical accessories"],theme:"technical"},
+ {slug:"toys",name:"Toys",enabled:true,description:"Play, learning & fun",types:["Games","Learning toys","Play sets"],theme:"playful"},
+ {slug:"electronics",name:"Electronics",enabled:true,description:"Everyday electrical essentials",types:["Torches","Calculators","Electrical accessories"],theme:"technical"},
  {slug:"stationery",name:"Stationery",enabled:false,description:"School, office & everyday writing",types:["Writing","Paper","Office supplies"],theme:"paper"},
  {slug:"decorations",name:"Decorations",enabled:false,description:"Celebrate and decorate",types:["Party décor","Home décor","Festive supplies"],theme:"warm"},
  {slug:"fashion-accessories",name:"Fashion Accessories",enabled:false,description:"Style and everyday accessories",types:["Sunglasses","Hair accessories","Fashion essentials"],theme:"style"},

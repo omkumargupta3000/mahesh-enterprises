@@ -21,7 +21,7 @@ export function CartProvider({ children }) {
         );
       }
 
-      return [...prevItems, {_id:product._id,name:product.name,category:product.category,packSize:product.packSize||"",image:product.image||"",price:product.price,priceKind:product.priceKind,quantity}];
+      return [...prevItems, {_id:product._id,name:product.name,category:product.category,packSize:product.packSize||"",image:product.image||"",price:product.price,priceKind:product.priceKind,cataloguePublished:product.cataloguePublished===true,quantity}];
     });
   };
 

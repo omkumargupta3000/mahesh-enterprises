@@ -38,7 +38,7 @@ export default function Cart(){
    <section className="cart-list" aria-label="Selected product packs"><div className="cart-list-header"><strong>{cartItems.length} {cartItems.length===1?"pack":"packs"}</strong><span>{totalItems} requested units</span></div>
     {cartItems.map(item=><article className="cart-line" key={item._id}>
      <Link to={"/products/"+item._id} className="cart-image-link"><ProductPhoto image={item.image} title={item.name} category={item.category} className="cart-pack-image"/></Link>
-     <div className="cart-product-name">{!isPublicProduct(item)&&<small>Catalogue not open yet</small>}<Link to={"/products/"+item._id}>{item.name}</Link><span>{item.packSize||"Standard pack"}</span>{typeof item.price==="number"?<small>{item.priceKind==="MRP"?"MRP ":"Listed price "}{formatRupees(item.price)}</small>:<small>Price on enquiry · pack and stock to confirm</small>}</div>
+     <div className="cart-product-name">{!isPublicProduct(item)&&<small>Catalogue not open yet</small>}<Link to={"/products/"+item._id}>{item.name}</Link><span>{item.packSize||"Standard pack"}</span>{typeof item.price==="number"?<small>{item.priceKind==="MRP"?"MRP ":item.priceKind==="Supplier"?"Reference price ":"Listed price "}{formatRupees(item.price)}</small>:<small>Price on enquiry · pack and stock to confirm</small>}</div>
      <QuantityStepper label={item.name+" "+(item.packSize||"")} quantity={item.quantity} onChange={value=>updateQuantity(item._id,Number(value))}/>
      <button type="button" className="cart-remove" aria-label={"Remove "+item.name+" "+(item.packSize||"")} onClick={()=>removeFromCart(item._id)}>Remove</button>
     </article>)}

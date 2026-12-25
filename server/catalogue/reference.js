@@ -8,7 +8,7 @@ export function toReference(row){
  return {name,category,packSize,price,key,description:"",image:"",availability:true,sourceUrl:row.sourceUrl||"",sourceLabel:row.sourceLabel||"",observedAt:"2026-12-22"};
 }
 const isRef=id=>String(id).startsWith("ref-");
-const serialize=(r,showPreview)=>{if(!r)return null;const {previewImage,previewSource,...safe}=r;const canPreview=!!showPreview&&!r.image&&!!previewImage;return {...safe,_id:"ref-"+String(r._id),priceKind:"MRP",enquiryOnly:true,...(canPreview?{image:previewImage,referencePhoto:true}:{})};};
+const serialize=(r,showPreview)=>{if(!r)return null;const {previewImage,previewSource,...safe}=r;const canPreview=!!showPreview&&!r.image&&!!previewImage;return {...safe,_id:"ref-"+String(r._id),priceKind:r.priceKind||"MRP",enquiryOnly:true,...(canPreview?{image:previewImage,referencePhoto:true}:{})};};
 // Public catalogue reads both collections. Admin edits keep reference price semantics and provenance.
 export function combinedCatalogue(products,references,showPreview=false){
  return {

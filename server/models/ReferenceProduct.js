@@ -3,7 +3,9 @@ import mongoose from "mongoose";
 const schema=new mongoose.Schema({
  key:{type:String,required:true,unique:true},
  name:{type:String,required:true},category:{type:String,required:true},
- packSize:{type:String,required:true},price:{type:Number,required:true,min:0},
+ packSize:{type:String,default:""},price:{type:Number,default:null,min:0},
+ priceKind:{type:String,enum:["Listed","MRP","Supplier","Enquiry"]},
+ catalogueSource:String,cataloguePublished:Boolean,brand:String,subcategory:String,sourceMRP:Number,supplierDiscountPercent:Number,
  image:{type:String,default:""},previewImage:{type:String,default:""},previewSource:{type:String,default:""},description:{type:String,default:""},
  availability:{type:Boolean,default:true}, // available for ENQUIRIES, not physical stock
  sourceUrl:{type:String,default:""},sourceLabel:String,observedAt:String

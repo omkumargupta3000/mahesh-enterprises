@@ -69,3 +69,13 @@
 @media(min-width:1001px){.department-tile:first-child,.department-tile:last-child{grid-column:span 2;}}
 @media(min-width:601px) and (max-width:1000px){.department-tile:first-child{grid-column:span 2;}}
 @media(max-width:600px){.department-page .department-empty{min-height:194px;padding:16px 12px;margin-top:11px;}.department-page .department-planning{margin-top:15px;}}
+
+/* Supplier reference discounts are informational, not a checkout promise. */
+.supplier-offer {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.78rem;color:#5a6678}
+.supplier-offer span {color:#137345;background:#e2f7e9;border-radius:7px;padding:3px 6px;font-size:.75rem;font-weight:700}
+
+.department-shop-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 22px;background:var(--dept-bg);border:1px solid var(--dept-line);border-radius:15px;margin:0 0 10px;min-height:106px}
+.department-shop-heading h1 {font-size:clamp(1.6rem,3vw,2.15rem);margin:0 0 4px;color:var(--dept-accent);text-align:left}
+.department-shop-heading p {margin:0;font-size:.92rem;color:#435269}
+.department-shop-heading>svg {height:86px;width:auto;max-width:32%}
+@media(max-width:600px){.department-shop-heading{min-height:80px;padding:9px 12px;gap:8px}.department-shop-heading>svg{height:64px}.department-shop-heading p{font-size:.8rem}}

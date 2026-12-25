@@ -1,5 +1,6 @@
 import express from "express";
-import {isPublicProduct,departmentBySlug} from "../../shared/departments.js";
+import {departmentBySlug} from "../../shared/departments.js";
+import {canPublishProduct} from "../catalogue/public.js";
 import {departmentGuide} from "./departments.js";
 import {rateLimit} from "../middleware/rateLimit.js";
 import {searchProducts,wording,languageOf,rejectQuestion,hasProductIntent,hasShoppingCue,followupQuery} from "./search.js";
@@ -45,7 +46,7 @@ export async function shopReply(catalogue,message,translate=translateIntent,prev
  if(guide)return guide;
  const conversational=conversationKind(message);
  if(conversational)return dialogue(lang,conversational);
- const products=(await catalogue.find()).filter(isPublicProduct);
+ const products=(await catalogue.find()).filter(canPublishProduct);
  const sales=salesIntent(message);
  const prior=typeof previous==="string"&&previous.length<=180&&!rejectQuestion(previous)&&hasProductIntent(products,previous)?previous:"";
  if(sales&&!prior)return dialogue(lang,sales==="compare"?"compare":"clarify");

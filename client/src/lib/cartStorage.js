@@ -14,7 +14,7 @@ export function parseCart(raw) {
     first.quantity=Math.min(9999,first.quantity+row.quantity);
     continue;
    }
-   unique.set(row._id,{_id:row._id,name:row.name,category:row.category,packSize:typeof row.packSize==="string"?row.packSize:"",image:typeof row.image==="string"?row.image:"",price:typeof row.price==="number"&&Number.isFinite(row.price)&&row.price>=0?row.price:null,priceKind:row.priceKind==="MRP"?"MRP":"Listed",quantity:row.quantity});
+   unique.set(row._id,{_id:row._id,name:row.name,category:row.category,packSize:typeof row.packSize==="string"?row.packSize:"",image:typeof row.image==="string"?row.image:"",price:typeof row.price==="number"&&Number.isFinite(row.price)&&row.price>=0?row.price:null,priceKind:["MRP","Supplier","Enquiry"].includes(row.priceKind)?row.priceKind:"Listed",...(row.cataloguePublished===undefined?{}:{cataloguePublished:row.cataloguePublished===true}),quantity:row.quantity});
   }
   return [...unique.values()];
  }catch{return [];}

@@ -2,6 +2,7 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import ProductCard from "../components/ProductCard.jsx";
 import Icon from "../components/Icon.jsx";
+import DepartmentArt from "../components/DepartmentArt.jsx";
 import CatalogueRail from "../components/catalogue/CatalogueRail.jsx";
 import CatalogueSidebar from "../components/catalogue/CatalogueSidebar.jsx";
 import CatalogueToolbar from "../components/catalogue/CatalogueToolbar.jsx";
@@ -13,11 +14,12 @@ export default function Products({department}={}){
  const allProducts=!department&&!savedView&&filters.category==="All";
  const title=savedView?"Saved products":department&&filters.category==="All"?department.name:allProducts?"Products":filters.category;
  return <main className={"products-page catalogue-page retailer-catalogue"+(department?" theme-"+department.theme:"")}>
-   <nav className="catalogue-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><span>›</span>{!savedView&&<><Link to={department?"/departments/"+department.slug:"/departments/personal-care"}>{department?.name||"Personal Care"}</Link><span>›</span></>}<span>{savedView?"Saved":"Products"}</span>
+   <nav className="catalogue-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><span>›</span>{!savedView&&department&&<><Link to={"/departments/"+department.slug}>{department.name}</Link><span>›</span></>}<span>{savedView?"Saved":"Products"}</span>
     {filters.category!=="All"&&<><span>›</span><span>{filters.category}</span></>}
    </nav>
-   <header className={"catalogue-title"+(allProducts?" is-all":"")}>
-    <div><h1 className={allProducts?"shop-sr-only":""}>{title}</h1>{savedView&&<p>Keep frequently requested packs handy on this device.</p>}</div>
+   {department&&department.slug!=="personal-care"&&<section className="department-shop-heading"><div><h1>{department.name}</h1><p>{department.description}</p></div><DepartmentArt slug={department.slug}/></section>}
+   <header className={"catalogue-title"+(allProducts||department&&department.slug!=="personal-care"?" is-all":"")}>
+    <div><h1 className={allProducts||department&&department.slug!=="personal-care"?"shop-sr-only":""}>{title}</h1>{savedView&&<p>Keep frequently requested packs handy on this device.</p>}</div>
     <button className="filter-toggle" type="button" aria-expanded={showFilters} aria-controls="catalog-filter-panel" onClick={()=>setShowFilters(x=>!x)}><Icon name="filter" size={18}/> Filters</button>
    </header>
    <CatalogueRail {...{categories,subcategories,filters}} onChange={update}/>

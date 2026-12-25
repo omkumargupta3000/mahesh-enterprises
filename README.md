@@ -39,7 +39,7 @@ Run `npm --prefix server test`, `npm --prefix client test`, and `npm --prefix cl
 ### Résumé / portfolio demo
 
 The public demonstration is a separate runtime, not the real shop server.
-It uses 380 underlying catalogue records/references (358 publicly visible Personal Care and cleaning packs, preserving 164 captured supplier references), owner-authorized product crops and no private stock. An isolated, in-memory SQLite database is created
+It uses 587 underlying catalogue records/references (565 public: 358 Personal Care and cleaning, 182 Toys, 25 Electronics; preserving 164 captured Shikhar references), owner-authorized product crops and no private stock. An isolated, in-memory SQLite database is created
 for each browser. Demonstration admin access requires no account; only a
 randomly scoped, HttpOnly browser cookie can access that session. The sample
 workspace expires after 20 minutes, contains no business data, and is limited
@@ -90,7 +90,7 @@ must confirm prices, pack details and actual availability. Missing or uncertain
 photos are not replaced with invented pictures. No supplier credentials,
 wholesale rates, or real stock counts are included.
 
-The public demo's 380 catalogue packs/references include these captures and
+The public demo's catalogue packs/references include these captures and
 previous valid catalogue entries. Its operations remain fictional and isolated.
 The production catalogue uses a read-only reference overlay until an admin
 explicitly edits/adopts a reference, rather than modifying the existing
@@ -125,33 +125,40 @@ the current catalogue. Unpictured categories use neutral illustrations.
 `homeDiscovery.css` controls the responsive category grid and round brand shortcuts.
 
 ### Departments and releasing products
-The shared registry `shared/departments.js` defines seven stable slugs, related
-category mapping, visual theme and one publication flag per department. Only
-Personal Care (including detergent and dishwashing) is currently open. All
-remaining departments are honest previews; they have no public product cards.
-The original 338 demo catalogue rows and 42 review-only observations remain
-unchanged. Of these, 358 are visible via the public API; 22 non-personal-care
-records remain in the protected management/review flow. Existing saved IDs and
-cart lines are retained; hidden packs cannot be added or submitted for enquiry.
-The department gate is enforced on the server public list and detail API, and
-therefore also on enquiries, search and shopping suggestions.
+The shared registry `shared/departments.js` defines seven stable slugs,
+category mappings, visual themes and department flags. Personal Care, Toys
+and Electronics are open. The other four departments remain previews.
 
-- `client/src/pages/Home.jsx` renders the seven department tiles through
-  `components/DepartmentGrid.jsx` and original `DepartmentArt.jsx` illustrations.
-- `pages/PersonalCare.jsx` retains the photo-led category and brand storefront.
-  `pages/Department.jsx` renders unopened department pages. `departments.css`
-  defines department-specific colours, responsive tiles and distinct treatments.
-- Catalogue product records live in MongoDB on the real server; the public demo
-  uses `server/catalogue/demoPacks.json` plus supplier and review overlays.
-  Manage products and their verified pack/MRP/image through the protected admin
-  product form. Operations inventory is kept separately in SQLite; use the
-  admin stock/sales screen to configure actual stock, never infer it from a
-  supplier catalogue reference.
-- Add the exact product details and cleared images, confirm stock and check
-  the entire department's records with the owner before changing its
-  publication flag. The department route automatically mounts the scoped category browser once
-  its flag is enabled; inspect its presentation before rollout.
-  Do not switch on a department merely because candidate data exists.
+The new catalogue references are in
+`server/catalogue/departmentPacks.json`: 182 toys (75 supplier website
+references with displayed MRP, reference price and discount, and 107 distinct
+products from the owner's supplied PDF) and 25 electronics. Three supplier
+out-of-stock records and 19 ambiguous PDF pages are not included. All 25
+electronics and 168 toys have matching owner-supplied image crops; 14 toys
+are clearly labelled photo pending. Do not copy website photography without
+permission. The private source CSV contains supplier catalogue rates that
+are not verified MRPs or shop selling prices; those are not published.
+Prices that have not been confirmed are null, not zero. Reference offers
+are clearly distinguished from the final wholesale quote.
+
+`server/catalogue/departments.js` merges the snapshot with existing rows
+using stable identities. `server/catalogue/public.js` requires an explicit
+publication flag for Toys and Electronics, so 22 historic non-personal
+records remain hidden and the fictional demo fixtures are not exposed.
+The public catalogue, detail, assistant and enquiries all share this gate.
+The demo seeds are isolated from real shop stock. The normal server reads
+the same snapshot without a database migration; an explicit protected
+admin update adopts a row into MongoDB while preserving its identity.
+Use the admin product editor to adjust the name, size, price, price kind,
+image, enquiry availability, and the department publication checkbox.
+Use Operations to set real stock and wholesale pricing separately.
+Never infer shop stock from a supplier's website.
+
+The storefront uses scoped category rails, subcategory filters, product
+cards, enquiry cart, saved items and the department-specific visual styles.
+Keep different designs separate; only group actual sizes of an exact product.
+When launching other departments, review the exact product data and cleared
+images before changing the flag and adding published records.
 
 Optional assistant speech is implemented in `client/src/components/ShoppingVoice.js`
 with native browser speech recognition after a visitor's explicit click. Text is

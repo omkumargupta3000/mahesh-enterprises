@@ -27,13 +27,15 @@ test("public demo: isolated sessions, atomic sale, reports, resets and guarded r
     const a=browser(),b=browser(),c=browser();
     assert.equal((await a.request("/health")).status,200);
     const products=await a.request("/api/products");
-    assert.equal(products.data.length,358);
-    assert(products.data.every(p=>p.department==="personal-care"));
-    assert.equal(new Set(products.data.map(p=>p._id)).size,358);
+    assert.equal(products.data.length,565);
+    assert.equal(products.data.filter(p=>p.department==="personal-care").length,358);
+    assert.equal(products.data.filter(p=>p.department==="toys").length,182);
+    assert.equal(products.data.filter(p=>p.department==="electronics").length,25);
+    assert.equal(new Set(products.data.map(p=>p._id)).size,565);
     assert.equal(products.data.filter(p=>p.sourceName).length,164);
     const groups=groupCatalogue(products.data);
     assert(groups.length>114);
-    assert.equal(groups.flatMap(g=>g.variants).length,358);
+    assert.equal(groups.flatMap(g=>g.variants).length,565);
     assert(products.data.every(p=>!p.referencePhoto&&p.enquiryOnly));
     const review=products.data.filter(p=>p.reviewPending);
     assert.equal(review.length,22);
@@ -41,7 +43,7 @@ test("public demo: isolated sessions, atomic sale, reports, resets and guarded r
     assert.equal((await a.request("/api/catalogue-review")).status,401);
     assert.equal((await a.request("/api/products/review-ME-056")).status,404);
     const pictured=products.data.filter(p=>p.image);
-    assert.equal(pictured.length,300);
+    assert.equal(pictured.filter(p=>p.department==="personal-care").length,300);
     assert(groups.filter(g=>g.image).length>=67);
     assert(pictured.every(p=>/^\/images\/catalogue\/[a-f0-9]{24}\.jpg$/.test(p.image)&&existsSync(new URL("../../client/public"+p.image,import.meta.url))));
     assert(products.data.every(p=>p.qty===undefined&&p.sku===undefined&&p.unitPrice===undefined));
@@ -56,7 +58,7 @@ test("public demo: isolated sessions, atomic sale, reports, resets and guarded r
     assert.deepEqual(staging.candidates,[]);assert.deepEqual(staging.observations,[]);
     assert.equal(staging.observedLines.length,42);
     const adminPacks=(await a.request("/api/products/admin")).data;
-    assert.equal(adminPacks.length,338);
+    assert.equal(adminPacks.length,545);
     assert(adminPacks.some(p=>p._id==="demo-notebook"));
     assert(adminPacks.some(p=>p._id==="demo-toy"));
     assert.equal((await a.request("/api/products/demo-notebook")).status,404);

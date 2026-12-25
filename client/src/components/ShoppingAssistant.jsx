@@ -11,14 +11,14 @@ import {whatsappUrl} from "../lib/shop.js";
 import {departmentBySlug} from "../../../shared/departments.js";
 import {speechConstructor,createSpeechSession} from "./ShoppingVoice.js";
 import "./shoppingAssistant.css";
-const prompts=["Personal care","Home cleaning","Soap under ₹100","मुझे टूथपेस्ट चाहिए"];
-const initial={role:"assistant",text:"Namaste! Welcome to Mahesh Enterprises. What are you shopping for today? I can help with personal care, household cleaning, pack sizes and prices in English, Hindi or Hinglish.",products:[]};
+const prompts=["Personal care","Toys","Electronics","Soap under ₹100"];
+const initial={role:"assistant",text:"Namaste! Welcome to Mahesh Enterprises. What are you shopping for today? I can help with personal care, toys, electronics, pack sizes and prices in English, Hindi or Hinglish.",products:[]};
 export default function ShoppingAssistant(){
  const [open,setOpen]=useState(false),[messages,setMessages]=useState([initial]),[input,setInput]=useState(""),[busy,setBusy]=useState(false),[configured,setConfigured]=useState(false),[docked,setDocked]=useState(false);
  const [listening,setListening]=useState(false),[voiceLanguage,setVoiceLanguage]=useState("en-IN"),[voiceNote,setVoiceNote]=useState("");
  const voiceSession=useRef(null),Recognition=speechConstructor();
  const [added,setAdded]=useState({});const {addToCart}=useCart();const location=useLocation();
- const routeDepartment=location.pathname.match(/^\/departments\/([a-z-]+)\/?$/)?.[1]||(location.pathname.startsWith("/products")?"personal-care":"");
+ const routeDepartment=location.pathname.match(/^\/departments\/([a-z-]+)\/?$/)?.[1]||"";
  const department=departmentBySlug(routeDepartment)?.slug||"";
  const inputRef=useRef(null),endRef=useRef(null),launcherRef=useRef(null),pending=useRef(false),searchContext=useRef(""),dockRef=useRef(null);
  useEffect(()=>{const el=dockRef.current;if(!el||!globalThis.IntersectionObserver)return;const observer=new IntersectionObserver(([entry])=>setDocked(entry.isIntersecting),{threshold:0.6});observer.observe(el);return()=>observer.disconnect();},[location.pathname]);
@@ -66,7 +66,7 @@ export default function ShoppingAssistant(){
       <Link to={"/products/"+p._id} className="shopping-photo" aria-label={"View "+p.name} onClick={close}><ProductPhoto image={p.image} title={p.name} category={p.category}/></Link>
       <div className="shopping-result-detail"><Link to={"/products/"+p._id} onClick={close}>{p.name}</Link>
        <small>{p.packSize||(p.reviewPending?"Pack size to confirm":"Standard pack")}</small>
-       <strong>{typeof p.price==="number"?(p.priceKind==="MRP"?"MRP ":"Listed price ")+formatRupees(p.price):"Price on enquiry"}</strong>
+       <strong>{typeof p.price==="number"?(p.priceKind==="MRP"?"MRP ":p.priceKind==="Supplier"?"Reference price ":"Listed price ")+formatRupees(p.price):"Price on enquiry"}</strong>
        {typeof p.sourceMRP==="number"&&p.sourceMRP!==p.price&&<small>Supplier snapshot MRP {formatRupees(p.sourceMRP)}</small>}
        <small>{statusLabel(p)}{p.reviewPending?" · reference only":""}</small>
        {canEnquire(p)?<button type="button" onClick={()=>{addToCart(p,1);setAdded(a=>({...a,[p._id]:(a[p._id]||0)+1}));}}>{added[p._id]?"Add another · "+added[p._id]+" added":"Add to enquiry cart"}</button>:<button disabled>Unavailable</button>}

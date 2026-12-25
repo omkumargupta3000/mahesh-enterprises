@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {existsSync} from "node:fs";
+import {departmentPacks,departmentCatalogue,mergeDepartmentRows} from "../catalogue/departments.js";
+import {publicCatalogue,publicProduct,canPublishProduct} from "../catalogue/public.js";
+import {validatedProduct} from "../controllers/productController.js";
+import {shopReply} from "../shopping/assistant.js";
+import {groupCatalogue} from "../../client/src/lib/variants.js";
+
+test("new departments contain only approved unique references, verified pictures and known reference prices",async()=>{
+ const rows=mergeDepartmentRows([{_id:"old",name:"Old fictional toy",category:"Toys",price:1}]);
+ assert.equal(rows.length,208);
+ assert.equal(departmentPacks.length,207);
+ assert.equal(new Set(departmentPacks.map(p=>p.name)).size,207);
+ assert.equal(departmentPacks.filter(p=>p.category==="Toys").length,182);
+ assert.equal(departmentPacks.filter(p=>p.category==="Electronics").length,25);
+ assert.equal(departmentPacks.filter(p=>p.image).length,193);
+ assert(departmentPacks.filter(p=>p.image).every(p=>existsSync(new URL("../../client/public"+p.image,import.meta.url))));
+ const offers=departmentPacks.filter(p=>p.priceKind==="Supplier");
+ assert.equal(offers.length,75);
+ for(const p of offers){assert(p.price>0&&p.sourceMRP>=p.price);assert(p.supplierDiscountPercent>=0);}
+ assert(departmentPacks.filter(p=>p.priceKind==="Enquiry").every(p=>p.price===null));
+ assert.equal(canPublishProduct(rows[0]),false);
+ const base={find:async()=>rows,findById:async id=>rows.find(p=>p._id===id)};
+ const view=publicCatalogue(base);
+ const published=await view.find();
+ assert.equal(published.length,207);
+ assert(published.every(p=>p.stockStatus==="enquire"&&p.enquiryOnly));
+ assert.equal(await view.findById("old"),null);
+ assert.equal(groupCatalogue(published).length,207);
+ const torch=await shopReply(view,"Globeam 180 LED torch",async()=>null);
+ assert(torch.products.some(p=>p.name.includes("Globeam 180")));
+ assert(torch.products.every(p=>p.price===null));
+ const toy=await shopReply(view,"Alloy Monster Car",async()=>null);
+ assert.equal(toy.products[0].price,1199);assert.equal(toy.products[0].sourceMRP,1999);
+ const guide=await shopReply(view,"what is available here?",async()=>null,"","electronics");
+ assert.equal(guide.department,"electronics");assert.match(guide.message,/torches and calculators/i);
+ assert.equal((await shopReply(view,"show old fictional toy",async()=>null)).products.length,0);
+});
+test("snapshot remains read only until an explicit admin edit adopts it without changing identity",async()=>{
+ const stored=new Map();let writes=0;
+ const base={find:async()=>[...stored.values()],findById:async id=>stored.get(id),findByIdAndUpdate:async(id,data)=>{const row={...stored.get(id),...data};stored.set(id,row);return row;}};
+ const references={findOneAndUpdate:async(filter,update)=>{writes++;stored.set("ref-"+filter._id,{...update.$set,_id:"ref-"+filter._id});}};
+ const catalogue=departmentCatalogue(base,references);
+ const item=(await catalogue.find()).find(p=>p.name==="Flair FC-837 Desktop Calculator");
+ assert.equal(item.price,null);assert.equal(writes,0);
+ const updated=await catalogue.findByIdAndUpdate(item._id,{price:420,priceKind:"Listed",cataloguePublished:false},{new:true});
+ assert.equal(writes,1);assert.equal(updated._id,item._id);assert.equal(updated.price,420);
+ assert.equal(updated.priceKind,"Listed");assert.equal(canPublishProduct(updated),false);
+ assert.equal((await catalogue.find()).length,207);
+ assert.equal(validatedProduct({...item,priceKind:"Enquiry",price:null}).price,null);
+ assert.throws(()=>validatedProduct({...item,priceKind:"Listed",price:null}));
+});
