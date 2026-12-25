@@ -2,22 +2,25 @@ import {useMemo,useState} from "react";
 import {Link} from "react-router-dom";
 import {brandOf} from "../../lib/catalogue.js";
 import {brandStyle} from "../../lib/categoryPalette.js";
+import Icon from "../Icon.jsx";
 
+const priority=["Surf Excel","Sunsilk","Comfort","Clinic Plus","Dove","LUX","Pond's","Vim","Rin"];
 export default function BrandDirectory({products}){
  const [expanded,setExpanded]=useState(false);
  const brands=useMemo(()=>{
-  const counts=new Map();
-  for(const p of products){const brand=brandOf(p);if(brand!=="Other")counts.set(brand,(counts.get(brand)||0)+1);}
-  return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const names=new Set(products.map(brandOf).filter(name=>name!=="Other"));
+  return [...priority.filter(name=>names.has(name)),...[...names].filter(name=>!priority.includes(name)).sort((a,b)=>a.localeCompare(b))];
  },[products]);
  if(!brands.length)return null;
- return <section className="store-container store-section brand-directory">
-  <div className="section-heading"><h2>Shop by brand</h2><Link className="section-link" to="/products">All products</Link></div>
-  <div className="brand-tiles">
-   {(expanded?brands:brands.slice(0,12)).map(([brand])=><Link key={brand} to={"/products?brand="+encodeURIComponent(brand)} style={brandStyle(brand)}>
-    <strong>{brand}</strong>
+ const shown=expanded?brands:brands.slice(0,8);
+ return <section className="store-container store-section brand-directory" aria-label="Shop by brand">
+  <div className={"brand-shortcuts"+(expanded?" brand-shortcuts-expanded":"")}>
+   <button type="button" className="brand-shortcut brand-shortcut-all" aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}>
+    <span className="brand-circle"><Icon name="box" size={26}/></span><strong>{expanded?"Fewer brands":"All brands"}</strong>
+   </button>
+   {shown.map(brand=><Link className="brand-shortcut" key={brand} to={"/products?brand="+encodeURIComponent(brand)} style={brandStyle(brand)}>
+    <span className="brand-circle" aria-hidden="true"><span>{brand}</span></span><strong>{brand}</strong>
    </Link>)}
   </div>
-  {brands.length>12&&<button type="button" className="category-expand" aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}>{expanded?"Show fewer brands":"Show all brands"}</button>}
  </section>;
 }

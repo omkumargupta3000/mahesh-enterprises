@@ -9,6 +9,7 @@ import "./storefront.css";
 import "./blueTheme.css";
 import "./wholesale.css";
 import "./retailFeatures.css";
+import "./homeDiscovery.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

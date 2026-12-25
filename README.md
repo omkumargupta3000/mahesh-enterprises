@@ -116,3 +116,8 @@ inventory or adding made-up stock.
   existing administrator workflow. The public sample store remains isolated.
   Run the client and server test suites and the production build before pushing
   visual or grouping changes.
+
+Homepage discovery uses `lib/categoryVisuals.js` for hand-reviewed, full-product
+photo groups. A photo appears only when its exact image is in that category in
+the current catalogue. Unpictured categories use neutral illustrations.
+`homeDiscovery.css` controls the responsive category grid and round brand shortcuts.
