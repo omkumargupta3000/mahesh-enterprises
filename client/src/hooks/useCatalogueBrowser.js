@@ -4,10 +4,12 @@ import {brandOptions,categoryOptions,filterCatalogue,subcategoryOptions} from ".
 import {groupCatalogue} from "../lib/variants.js";
 import {useSavedProducts} from "../context/SavedProductsContext.jsx";
 import {usePublicCatalogue} from "./usePublicCatalogue.js";
+import {departmentOf} from "../../../shared/departments.js";
 
 const DEFAULT_PAGE_SIZE=36;
-export function useCatalogueBrowser(){
- const {products,status}=usePublicCatalogue();
+export function useCatalogueBrowser(departmentSlug=""){
+ const {products:allProducts,status}=usePublicCatalogue();
+ const products=useMemo(()=>departmentSlug?allProducts.filter(p=>departmentOf(p)===departmentSlug):allProducts,[allProducts,departmentSlug]);
  const {savedIds}=useSavedProducts();
  const [params,setParams]=useSearchParams();
  const [page,setPage]=useState(1),[perPage,setPerPage]=useState(DEFAULT_PAGE_SIZE);
@@ -29,7 +31,7 @@ export function useCatalogueBrowser(){
  const subcategories=filters.category==="All"?[]:subcategoryOptions(products,filters.category);
  const pageSize=perPage||Math.max(1,filtered.length),totalPages=Math.max(1,Math.ceil(filtered.length/pageSize)),current=Math.min(page,totalPages);
  const visible=filtered.slice((current-1)*pageSize,current*pageSize);
- useEffect(()=>{setPage(1);},[savedView,filters.search,filters.category,filters.subcategory,filters.brand,filters.sort]);
+ useEffect(()=>{setPage(1);},[departmentSlug,savedView,filters.search,filters.category,filters.subcategory,filters.brand,filters.sort]);
  function update(key,value){
   const next=new URLSearchParams(params),param=key==="search"?"q":key;
   if(key==="category")next.delete("subcategory");

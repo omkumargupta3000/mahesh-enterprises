@@ -25,7 +25,7 @@ test("shop catalogue, protected edits, photo upload, enquiry tracking",async()=>
  const auth={Authorization:"Bearer "+jwt.sign({id:"test-admin"},process.env.JWT_SECRET)};
  const json=(body,method="POST",admin=true)=>({method,headers:{"Content-Type":"application/json",...(admin?auth:{})},body:JSON.stringify(body)});
  try{
-  const p={name:"Notebook",category:"Stationery",price:"50.25",description:"Pack",availability:true};
+  const p={name:"Sample shampoo",category:"Hair Care",price:"50.25",description:"Pack",availability:true};
   assert.equal((await fetch(base+"/api/products",json(p,"POST",false))).status,401);
   assert.equal((await fetch(base+"/api/products",json({...p,price:-5}))).status,400);
   // Valid 1x1 PNG; check stored bytes and returned content type.

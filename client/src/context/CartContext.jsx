@@ -1,3 +1,4 @@
+import {isPublicProduct} from "../../../shared/departments.js";
 import {publicDemo} from "../lib/demo.js";
 const storageKey=publicDemo?"mahesh-demo-cart":"mahesh-cart";
 import { createContext, useContext, useState, useEffect } from "react";
@@ -9,7 +10,7 @@ export function CartProvider({ children }) {
   useEffect(()=>{localStorage.setItem(storageKey,JSON.stringify(cartItems));},[cartItems]);
 
   const addToCart = (product,quantity=1) => {
-    if(!Number.isInteger(quantity)||quantity<1||quantity>9999||product.availability===false)return;
+    if(!Number.isInteger(quantity)||quantity<1||quantity>9999||product.availability===false||!isPublicProduct(product))return;
     setCartItems((prevItems) => {
       const existingItem = prevItems.find((item) => item._id === product._id);
 

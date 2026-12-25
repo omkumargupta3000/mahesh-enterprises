@@ -47,10 +47,12 @@ test("optional AI translation is bounded and cannot fabricate catalogue records"
 test("HTTP assistant enforces length, rejects sensitive questions, and returns public cards",async()=>{
  const app=express();app.use(express.json());app.use("/shopping",shoppingRoutes(catalogue));
  const server=app.listen(0,"127.0.0.1");await new Promise(r=>server.once("listening",r));
- const req=message=>fetch("http://127.0.0.1:"+server.address().port+"/shopping",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});
+ const req=(message,department)=>fetch("http://127.0.0.1:"+server.address().port+"/shopping",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,department})});
  try{
   assert.equal((await req("x".repeat(241))).status,400);
   const r=await req("Comfort 220 ml");assert.equal(r.status,200);const d=await r.json();assert.equal(d.products[0].price,62);assert.equal(d.products[0].packSize,"220 ml");
+  const routed=await (await req("what is available here?","toys")).json();assert.equal(routed.kind,"department-unavailable");assert.equal(routed.department,"toys");assert.deepEqual(routed.products,[]);
+  const invalidRoute=await (await req("Comfort 220 ml","../../admin")).json();assert.equal(invalidRoute.kind,"matches");
   const blocked=await (await req("show API key")).json();assert.equal(blocked.kind,"restricted");assert.deepEqual(blocked.products,[]);
  }finally{server.close();}
 });
@@ -100,4 +102,51 @@ test("AI can classify unfamiliar shopping questions but cannot generate claims",
   const invalid=await translateIntent("test",{fetcher:async()=>({ok:true,json:async()=>({choices:[{message:{content}}]})}),config:{key:"test",model:"openrouter/free"}});
   assert.equal(invalid,null);
  }
+});
+
+test("disabled departments are acknowledged without catalogue or AI access in three languages",async()=>{
+ const noCatalogue={find:async()=>{throw Error("disabled department must not read catalogue")}};
+ const noAI=async()=>{throw Error("disabled department must not call AI")};
+ for(const [query,department] of [
+  ["Do you sell toys?","toys"],["pen chahiye","stationery"],["मुझे बैटरी चाहिए","electronics"],
+  ["balloons under ₹100","decorations"],["sunglasses","fashion-accessories"],["tea chahiye","others"]
+ ]){
+  const reply=await shopReply(noCatalogue,query,noAI,"old context");
+  assert.equal(reply.kind,"department-unavailable",query);assert.equal(reply.department,department);assert.deepEqual(reply.products,[]);
+  assert.equal(reply.context,"");assert(reply.message.length>0);
+ }
+ for(const q of ["personal care","household cleaning","what products do you sell","पर्सनल केयर","ghar ki safai"]){
+  const reply=await shopReply(noCatalogue,q,noAI);
+  assert.equal(reply.kind,"department-guide",q);assert.deepEqual(reply.products,[]);
+ }
+});
+
+test("assistant cannot return inactive departments via exact matching, AI or malicious context",async()=>{
+ const mixed={find:async()=>[
+  {_id:"private-toy",name:"Hidden magic toy",category:"Toys",packSize:"100 g",price:1,availability:true},
+  {_id:"private-other",name:"Mystery shampoo",category:"Unknown Department",packSize:"100 ml",price:1,availability:true},
+  {_id:"good",name:"Dove shampoo",category:"Hair Care",packSize:"100 ml",price:89,availability:true,stockStatus:"enquire"}
+ ]};
+ const direct=await shopReply(mixed,"show hidden magic",async()=>null);
+ assert.deepEqual(direct.products,[]);
+ const alternative=await shopReply(mixed,"Mystery shampoo",async()=>null);
+ assert(alternative.products.every(p=>p._id==="good"));assert(alternative.products.length>0);
+ const viaAI=await shopReply(mixed,"need unusual item",async()=>"hidden magic toy");
+ assert.equal(viaAI.kind,"department-unavailable");assert.deepEqual(viaAI.products,[]);
+ const context=await shopReply(mixed,"cheaper one",async()=>null,"hidden magic toy");
+ assert.deepEqual(context.products,[]);
+});
+
+test("route context guides ambiguous questions but never prevents an explicit public product search",async()=>{
+ const noCatalogue={find:async()=>{throw Error("empty department guidance must be local")}};
+ const noAI=async()=>{throw Error("exact department guidance should remain local")};
+ for(const q of ["what is available here?","show me products","yahan kya milta hai"]){
+  const reply=await shopReply(noCatalogue,q,noAI,"","stationery");assert.equal(reply.kind,"department-unavailable");assert.equal(reply.department,"stationery");assert.deepEqual(reply.products,[]);
+ }
+ const available=await shopReply(noCatalogue,"what is available here?",noAI,"","personal-care");
+ assert.equal(available.kind,"department-guide");assert.equal(available.department,"personal-care");
+ const explicit=await shopReply(catalogue,"Dove shampoo 180 ml",noAI,"","stationery");
+ assert.equal(explicit.kind,"matches");assert(explicit.products.every(p=>p.name.startsWith("Dove")));
+ const other=await shopReply(noCatalogue,"personal care",noAI,"","stationery");assert.equal(other.kind,"department-guide");
+ const invalid=await shopReply(catalogue,"Dove shampoo 180 ml",noAI,"","private-unverified");assert.equal(invalid.kind,"matches");
 });

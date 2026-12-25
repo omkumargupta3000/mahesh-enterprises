@@ -38,14 +38,14 @@ const protectedRequest=/(?:password|api\s*key|secret|jwt|admin token|customer (?
 const personalData=/(?:\b\d[\d\s-]{8,}\d\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b(?:otp|aadhaar|aadhar|credit card|debit card|upi id|bank account|my name is|my address|my phone|my mobile|my number|my email|phone number|contact number|delivery address|shipping address|customer name|customer address)\b)/iu;
 export function rejectQuestion(text){return protectedRequest.test(text)||personalData.test(text);}
 const categoryHints=[
- ["shampoo",/\bshampoo\b/],["conditioner",/\bconditioner\b/],["soap",/\b(?:soap|bathing bar)\b/],
+ ["fabric conditioner",/\bfabric conditioner\b/],["shampoo",/\bshampoo\b/],["conditioner",/\bconditioner\b/],["soap",/\b(?:soap|bathing bar)\b/],
  ["toothpaste",/\btoothpaste\b/],["face wash",/\b(?:face wash|facewash)\b/],["lotion",/\blotion\b/],
  ["sunscreen",/\bsunscreen\b/],["oil",/\boil\b/],["deodorant",/\b(?:deodorant|fragrance|body spray)\b/],
- ["cream",/\bcream\b/],["torch",/\btorch\b/],["pen",/\bpen\b/],["battery",/\bbattery\b/]
+ ["cream",/\bcream\b/],["detergent",/\bdetergent\b/],["dishwash",/\b(?:dishwash|dish wash|dishwashing)\b/]
 ];
-const productText=p=>normalized([p.name,p.category,p.brand].filter(Boolean).join(" "));
+const productText=p=>normalized([p.name,p.sourceName,p.category,p.subcategory,p.brand].filter(Boolean).join(" "));
 const hasTerm=(haystack,t)=>{const words=haystack.split(/[^\p{L}\p{M}\p{N}]+/u);return words.includes(t)||(t.endsWith("s")&&words.includes(t.slice(0,-1)))||words.includes(t+"s");};
-const publicCard=p=>({_id:String(p._id),name:p.name,packSize:p.packSize||"",category:p.category,image:p.image||"",price:typeof p.price==="number"&&Number.isFinite(p.price)?p.price:null,priceKind:p.priceKind,stockStatus:p.stockStatus,availability:p.availability!==false&&p.stockStatus!=="sold-out"&&p.stockStatus!=="unavailable",reviewPending:!!p.reviewPending});
+const publicCard=p=>({_id:String(p._id),name:p.name,packSize:p.packSize||"",category:p.category,image:p.image||"",price:typeof p.price==="number"&&Number.isFinite(p.price)?p.price:null,priceKind:p.priceKind,sourceMRP:typeof p.sourceMRP==="number"&&Number.isFinite(p.sourceMRP)?p.sourceMRP:undefined,stockStatus:p.stockStatus,availability:p.availability!==false&&p.stockStatus!=="sold-out"&&p.stockStatus!=="unavailable",reviewPending:!!p.reviewPending});
 export function searchProducts(products,message,translated=""){
  const text=normalized(translated||message),raw=normalized(message);
  // AI may help with language, but the user's explicit size and price constraints win.

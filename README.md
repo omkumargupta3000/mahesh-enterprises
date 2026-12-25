@@ -121,3 +121,40 @@ Homepage discovery uses `lib/categoryVisuals.js` for hand-reviewed, full-product
 photo groups. A photo appears only when its exact image is in that category in
 the current catalogue. Unpictured categories use neutral illustrations.
 `homeDiscovery.css` controls the responsive category grid and round brand shortcuts.
+
+### Departments and releasing products
+The shared registry `shared/departments.js` defines seven stable slugs, related
+category mapping, visual theme and one publication flag per department. Only
+Personal Care (including detergent and dishwashing) is currently open. All
+remaining departments are honest previews; they have no public product cards.
+The original 338 demo catalogue rows and 42 review-only observations remain
+unchanged. Of these, 358 are visible via the public API; 22 non-personal-care
+records remain in the protected management/review flow. Existing saved IDs and
+cart lines are retained; hidden packs cannot be added or submitted for enquiry.
+The department gate is enforced on the server public list and detail API, and
+therefore also on enquiries, search and shopping suggestions.
+
+- `client/src/pages/Home.jsx` renders the seven department tiles through
+  `components/DepartmentGrid.jsx` and original `DepartmentArt.jsx` illustrations.
+- `pages/PersonalCare.jsx` retains the photo-led category and brand storefront.
+  `pages/Department.jsx` renders unopened department pages. `departments.css`
+  defines department-specific colours, responsive tiles and distinct treatments.
+- Catalogue product records live in MongoDB on the real server; the public demo
+  uses `server/catalogue/demoPacks.json` plus supplier and review overlays.
+  Manage products and their verified pack/MRP/image through the protected admin
+  product form. Operations inventory is kept separately in SQLite; use the
+  admin stock/sales screen to configure actual stock, never infer it from a
+  supplier catalogue reference.
+- Add the exact product details and cleared images, confirm stock and check
+  the entire department's records with the owner before changing its
+  publication flag. The department route automatically mounts the scoped category browser once
+  its flag is enabled; inspect its presentation before rollout.
+  Do not switch on a department merely because candidate data exists.
+
+Optional assistant speech is implemented in `client/src/components/ShoppingVoice.js`
+with native browser speech recognition after a visitor's explicit click. Text is
+editable before sending, and typing remains available when voice is unsupported
+or denied. `server/shopping/departments.js` handles the validated active department
+and multilingual directory/closed department responses without calling an AI
+provider. Existing free-only model integration and catalogue retrieval safeguards
+continue to apply; the assistant does not expose unpublished records.

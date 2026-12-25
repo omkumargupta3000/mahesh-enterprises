@@ -19,3 +19,26 @@
 @media(max-width:760px){.shopping-assistant{right:12px;bottom:72px}.shopping-launcher{padding:12px 14px}.shopping-panel{height:min(580px,calc(100dvh - 150px));right:0}}
 @media(max-height:500px){.shopping-panel{height:calc(100dvh - 80px);min-height:200px;bottom:54px}.shopping-assistant{bottom:10px}}
 @media(prefers-reduced-motion:reduce){.shopping-conversation{scroll-behavior:auto}}
+
+/* A small welcoming accent, not a distraction or a competing checkout CTA. */
+.app .shopping-assistant .shopping-launcher{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,#1747aa,#2864d7 55%,#4b78d9);font-weight:750;box-shadow:0 7px 23px #183e9e40}
+.app .shopping-launcher:after{content:"";position:absolute;inset:-40% -50%;background:linear-gradient(105deg,transparent 38%,#ffffff28 50%,transparent 62%);z-index:-1;pointer-events:none;transform:translateX(-70%);animation:shopping-shine 6s ease-in-out infinite}
+@keyframes shopping-shine{0%,66%{transform:translateX(-75%)}91%,100%{transform:translateX(75%)}}
+.app .shopping-launcher-icon{display:grid;place-items:center;flex:none}
+.app .shopping-header{background:linear-gradient(115deg,#edf4ff,#f5f3ff);padding:15px}
+.app .shopping-header strong{font-size:15px}
+.app .shopping-mark{background:linear-gradient(145deg,#245abe,#6875d9)}
+.app .shopping-conversation{background:#f6f8fc}
+.app .shopping-message{font-size:14px;line-height:1.6}
+.app .shopping-prompts button{font-size:12px;min-height:36px}
+.shopping-voice-options{display:flex;justify-content:space-between;align-items:center;margin:0 1px 7px;color:#53647a;font-size:11px;font-weight:600}
+.shopping-voice-options select{font:inherit;color:#214da5;background:#f3f7ff;border:1px solid #c9daf5;border-radius:8px;padding:5px 7px;max-width:150px}
+.app .shopping-controls form .shopping-mic{background:#edf3ff;color:#235ac9;border:1px solid #c9daf5;flex:none}
+.app .shopping-controls form .shopping-mic.listening{background:#dbebff;border-color:#295bd0;outline:2px solid #8caafd;outline-offset:2px}
+.shopping-voice-note{margin:6px 1px 0;color:#53647a;line-height:1.4;font-size:11px}
+.app .shopping-assistant .shopping-launcher:focus-visible,.shopping-controls button:focus-visible,.shopping-controls select:focus-visible{outline:3px solid #8faeff;outline-offset:3px}
+@media(max-width:760px){.app .shopping-assistant:not(.is-docked) .shopping-launcher .shopping-launcher-icon{display:grid}.app .shopping-assistant:not(.is-docked) .shopping-launcher .shopping-launcher-label{display:none}.app .shopping-assistant .shopping-panel{width:min(390px,calc(100vw - 24px))}}
+@media(prefers-reduced-motion:reduce){.app .shopping-launcher:after{animation:none;display:none}.app .shopping-launcher:active{transform:none}}
+.shopping-department-link{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-top:7px;min-height:40px;border:1px solid #c9daf5;border-radius:10px;background:#eef4ff;font-weight:650;color:#1948a8;text-decoration:none}
+.shopping-department-link:hover{background:#e2edff}
+.shopping-department-link:focus-visible{outline:3px solid #8faeff;outline-offset:2px}

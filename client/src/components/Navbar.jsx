@@ -9,12 +9,12 @@ import SearchBar from "./catalogue/SearchBar.jsx";
 
 const savedPath="/products?view=saved";
 export default function Navbar(){
- const {pathname,search}=useLocation();
+ const {pathname,search,hash}=useLocation();
  const {cartItems}=useCart(),count=cartItems.reduce((sum,item)=>sum+item.quantity,0);
  const {savedIds}=useSavedProducts(),savedCount=savedIds.size;
  const admin=pathname.startsWith("/admin"),savedView=pathname==="/products"&&new URLSearchParams(search).get("view")==="saved";
- const routes=[["/","Home"],["/products","Products"],[savedPath,"Saved"],["/about","About us"],["/contact","Contact"]];
- const active=path=>path===savedPath?savedView:path==="/products"?!savedView&&(pathname==="/products"||pathname.startsWith("/products/")):path==="/"?pathname==="/":pathname===path||pathname.startsWith(path+"/");
+ const routes=[["/","Home"],["/#departments","Departments"],["/products","Products"],[savedPath,"Saved"],["/about","About us"],["/contact","Contact"]];
+ const active=path=>path===savedPath?savedView:path==="/products"?!savedView&&(pathname==="/products"||pathname.startsWith("/products/")):path==="/#departments"?(pathname.startsWith("/departments/")||(pathname==="/"&&hash==="#departments")):path==="/"?pathname==="/"&&hash!=="#departments":pathname===path||pathname.startsWith(path+"/");
  return <header className="store-header">
   {!admin&&<div className="store-topbar"><div className="header-container"><span><Icon name="pin" size={14}/> Station Road, Silapathar, Assam</span><span className="header-hours"><Icon name="clock" size={14}/> {shopHours}</span>{!publicDemo&&<a href={"tel:"+shopPhone.replace(/\s/g,"")}><Icon name="phone" size={14}/> {shopPhone}</a>}</div></div>}
   <nav className="store-nav" aria-label="Main navigation">
@@ -29,7 +29,7 @@ export default function Navbar(){
    </div></div>
   </nav>
   {!admin&&<nav className="mobile-store-nav" aria-label="Mobile shop navigation">
-    {[["/","Home","home",0],["/products","Categories","grid",0],[savedPath,"Saved","heart",savedCount],["/cart","Cart","cart",count],["/contact","Contact","phone",0]].map(([path,label,icon,badge])=><Link key={path} to={path} aria-current={active(path)?"page":undefined} className={active(path)?"active":""}><span className="mobile-nav-icon"><Icon name={icon} size={23}/>{badge>0&&<b>{badge}</b>}</span>{label}</Link>)}
+    {[["/","Home","home",0],["/#departments","Departments","grid",0],[savedPath,"Saved","heart",savedCount],["/cart","Cart","cart",count],["/contact","Contact","phone",0]].map(([path,label,icon,badge])=><Link key={path} to={path} aria-current={active(path)?"page":undefined} className={active(path)?"active":""}><span className="mobile-nav-icon"><Icon name={icon} size={23}/>{badge>0&&<b>{badge}</b>}</span>{label}</Link>)}
   </nav>}
  </header>;
 }

@@ -7,6 +7,7 @@ import ShoppingAssistant from "./components/ShoppingAssistant.jsx";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import Home from "./pages/Home.jsx";
+import Department from "./pages/Department.jsx";
 import Products from "./pages/Products.jsx";
 import About from "./pages/About.jsx";
 import Contact from "./pages/Contact.jsx";
@@ -22,8 +23,8 @@ import AdminOperations from "./pages/AdminOperations.jsx";
 function App() {
   const {clearCart}=useCart();
   const {clearSaved}=useSavedProducts();
-  const {pathname}=useLocation();
-  useEffect(()=>{window.scrollTo({top:0,behavior:"instant"});},[pathname]);
+  const {pathname,hash}=useLocation();
+  useEffect(()=>{if(hash==="#departments")document.getElementById("departments")?.scrollIntoView({block:"start"});else window.scrollTo({top:0,behavior:"instant"});},[pathname,hash]);
   async function resetDemo(){await request("/demo/reset",{method:"POST",body:{}});clearAdminSession();clearCart();clearSaved();window.location.assign("/");}
   return (
     <div className="app">
@@ -31,6 +32,7 @@ function App() {
 
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/departments/:slug" element={<Department />} />
         <Route path="/products" element={<Products />} />
          <Route path="/products/:id" element={<ProductDetails />} />
         <Route path="/about" element={<About />} />

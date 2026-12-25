@@ -7,13 +7,13 @@ import CatalogueSidebar from "../components/catalogue/CatalogueSidebar.jsx";
 import CatalogueToolbar from "../components/catalogue/CatalogueToolbar.jsx";
 import {useCatalogueBrowser} from "../hooks/useCatalogueBrowser.js";
 
-export default function Products(){
- const browser=useCatalogueBrowser(),[showFilters,setShowFilters]=useState(false);
+export default function Products({department}={}){
+ const browser=useCatalogueBrowser(department?.slug||""),[showFilters,setShowFilters]=useState(false);
  const {savedView,savedCount,status,filters,filtered,visible,categories,brands,subcategories,current,totalPages,hasFilters,update,reset,changePage}=browser;
- const allProducts=!savedView&&filters.category==="All";
- const title=savedView?"Saved products":allProducts?"Products":filters.category;
- return <main className="products-page catalogue-page retailer-catalogue">
-   <nav className="catalogue-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><span>›</span><span>{savedView?"Saved":"Products"}</span>
+ const allProducts=!department&&!savedView&&filters.category==="All";
+ const title=savedView?"Saved products":department&&filters.category==="All"?department.name:allProducts?"Products":filters.category;
+ return <main className={"products-page catalogue-page retailer-catalogue"+(department?" theme-"+department.theme:"")}>
+   <nav className="catalogue-breadcrumb" aria-label="Breadcrumb"><Link to="/">Home</Link><span>›</span>{!savedView&&<><Link to={department?"/departments/"+department.slug:"/departments/personal-care"}>{department?.name||"Personal Care"}</Link><span>›</span></>}<span>{savedView?"Saved":"Products"}</span>
     {filters.category!=="All"&&<><span>›</span><span>{filters.category}</span></>}
    </nav>
    <header className={"catalogue-title"+(allProducts?" is-all":"")}>

@@ -1,0 +1,71 @@
+/* Department routes and original illustrations; these styles do not touch
+   the customer catalogue or administrative screen components. */
+.theme-aqua{--dept-bg:#dff5f5;--dept-accent:#176778;--dept-line:#b6e4e7}
+.theme-playful{--dept-bg:#fff0d9;--dept-accent:#8a4c28;--dept-line:#f2d393}
+.theme-technical{--dept-bg:#e6eef9;--dept-accent:#2c5384;--dept-line:#bfcfe7}
+.theme-paper{--dept-bg:#fdf6df;--dept-accent:#6e591d;--dept-line:#e6d9a8}
+.theme-warm{--dept-bg:#fbe8dd;--dept-accent:#954e32;--dept-line:#edcdb9}
+.theme-style{--dept-bg:#f5e9f2;--dept-accent:#8a3c74;--dept-line:#e5cade}
+.theme-neutral{--dept-bg:#e8eef0;--dept-accent:#435e71;--dept-line:#cddde4}
+.department-block{padding-top:26px;padding-bottom:14px;}
+.department-heading{margin-bottom:16px;}
+.department-heading h1{margin:0 0 5px;font-size:clamp(24px,3vw,34px);letter-spacing:-.025em;color:#193858;}
+.department-heading p{margin:0;color:#526579;font-size:15px;}
+.department-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;}
+.department-tile{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.85fr);align-items:center;text-decoration:none;background:var(--dept-bg);border:2px solid var(--dept-line);border-radius:17px;padding:19px 13px 19px 19px;min-height:172px;color:#21334c;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;overflow:hidden;}
+.department-tile:hover,.department-tile:focus-visible{border-color:var(--dept-accent);transform:translateY(-2px);box-shadow:0 6px 17px #23344b18;outline-color:var(--dept-accent);}
+.department-tile-copy{min-width:0;}
+.department-tile h2{font-size:clamp(18px,2vw,25px);line-height:1.15;margin:0 0 8px;color:var(--dept-accent);overflow-wrap:anywhere;}
+.department-tile p{margin:0 0 13px;font-size:13px;line-height:1.4;color:#435269;}
+.department-tile-copy>span{font-size:12px;font-weight:750;display:flex;align-items:center;gap:5px;color:var(--dept-accent);line-height:1.3;}
+.department-tile svg:not(.department-tile-copy svg){width:100%;height:auto;max-height:145px;}
+.department-tile-copy svg{flex:none;}
+.department-breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:#435a78;padding-top:18px;padding-bottom:10px;}
+.department-breadcrumb a{color:#2756ac;text-decoration:none;}
+.department-page{padding-bottom:35px;}
+.department-hero{min-height:210px;display:grid;grid-template-columns:1fr minmax(125px,230px);align-items:center;gap:18px;background:var(--dept-bg);border:1px solid var(--dept-line);padding:20px 24px;border-radius:17px;}
+.department-hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;color:var(--dept-accent);margin:7px 0;}
+.department-hero p{margin:0;color:#435269;font-size:15px;}
+.department-hero svg{width:100%;height:auto;max-height:182px;}
+.department-kicker{color:var(--dept-accent);font-size:12px;letter-spacing:.04em;font-weight:700;}
+.department-planning{margin:24px 0;}
+.department-planning h2{margin:0 0 12px;font-size:19px;}
+.department-type-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.department-type-grid>div{display:flex;align-items:center;gap:10px;min-height:70px;border:1px solid var(--dept-line);border-radius:12px;background:var(--dept-bg);color:var(--dept-accent);padding:12px;font-size:13px;}
+.department-empty{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px dashed #b8c9d7;border-radius:15px;background:white;padding:25px;gap:10px;}
+.department-empty h2,.department-empty p{margin:0;}
+.department-empty>svg{color:var(--dept-accent,#3157ae);}
+.department-empty p{color:#526579;max-width:46ch;}
+.department-empty a:not(.store-btn){color:#2756ac;font-weight:600;text-decoration:none;font-size:13px;}
+@media(max-width:1000px){.department-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.department-tile{min-height:160px;}}
+@media(max-width:600px){
+ .department-block{padding-top:18px;}
+ .department-grid{grid-template-columns:1fr;gap:10px;}
+ .department-tile{min-height:126px;padding:12px 13px 12px 15px;grid-template-columns:1fr minmax(90px,126px);border-radius:14px;}
+ .department-tile h2{font-size:21px;margin-bottom:4px;}
+ .department-tile p{font-size:12px;margin-bottom:8px;}
+ .department-tile svg:not(.department-tile-copy svg){max-height:104px;}
+ .department-heading p{font-size:13px;}
+ .department-hero{grid-template-columns:minmax(0,1fr) minmax(90px,114px);gap:6px;padding:14px;min-height:155px;}
+ .department-hero p{font-size:13px;}
+ .department-type-grid{grid-template-columns:1fr;gap:7px;}
+ .department-type-grid>div{min-height:45px;padding:9px;}
+}
+@media(prefers-reduced-motion:reduce){.department-tile{transition:none;}.department-tile:hover{transform:none;}}
+
+/* Each future department has a distinct atmosphere without fabricated goods. */
+.department-page.theme-playful .department-hero{background:radial-gradient(circle at 90% 22%,#fff5bc 0 12%,transparent 13%),radial-gradient(circle at 76% 75%,#f9d4ba 0 10%,transparent 11%),var(--dept-bg);}
+.department-page.theme-technical .department-hero{background:linear-gradient(90deg,#ffffff00 95%,#c6d8ea80 95%) 0 0/24px 24px,linear-gradient(#ffffff00 95%,#c6d8ea80 95%) 0 0/24px 24px,var(--dept-bg);}
+.department-page.theme-paper .department-hero{background:repeating-linear-gradient(0deg,var(--dept-bg) 0px,var(--dept-bg) 23px,#e8dfbd 24px);}
+.department-page.theme-warm .department-hero{background:linear-gradient(130deg,#f8e9d0,#f7d9cd);}
+.department-page.theme-style .department-hero{background:linear-gradient(135deg,#f9edf7,#e6d6e8);}
+.department-page.theme-neutral .department-hero{background:#ecf1f3;}
+.department-planning .department-type-grid>div{cursor:default;}
+
+.department-tile h2{text-align:left;}
+.department-page .department-empty{margin:16px 0 0;min-height:220px;}
+.department-page .department-planning{margin:18px 0;padding:0;}
+.department-planning h2{text-align:left;}
+@media(min-width:1001px){.department-tile:first-child,.department-tile:last-child{grid-column:span 2;}}
+@media(min-width:601px) and (max-width:1000px){.department-tile:first-child{grid-column:span 2;}}
+@media(max-width:600px){.department-page .department-empty{min-height:194px;padding:16px 12px;margin-top:11px;}.department-page .department-planning{margin-top:15px;}}

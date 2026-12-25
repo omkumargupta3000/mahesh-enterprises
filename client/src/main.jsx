@@ -10,6 +10,7 @@ import "./blueTheme.css";
 import "./wholesale.css";
 import "./retailFeatures.css";
 import "./homeDiscovery.css";
+import "./departments.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

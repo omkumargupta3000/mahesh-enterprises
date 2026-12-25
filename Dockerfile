@@ -3,6 +3,7 @@ WORKDIR /app/client
 COPY client/package*.json ./
 RUN npm ci
 COPY client/ .
+COPY shared/ /app/shared/
 ARG VITE_SHOP_ADDRESS=""
 ARG VITE_SHOP_EMAIL=""
 ARG VITE_SHOP_HOURS=""
@@ -17,6 +18,7 @@ WORKDIR /app/server
 COPY server/package*.json ./
 RUN npm ci --omit=dev
 COPY server/ .
+COPY shared/ /app/shared/
 COPY --from=frontend /app/client/dist /app/client/dist
 RUN mkdir -p /app/server/data/uploads && chown -R node:node /app/server/data
 USER node

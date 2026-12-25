@@ -1,4 +1,6 @@
 import express from "express";
+import {isPublicProduct,departmentBySlug} from "../../shared/departments.js";
+import {departmentGuide} from "./departments.js";
 import {rateLimit} from "../middleware/rateLimit.js";
 import {searchProducts,wording,languageOf,rejectQuestion,hasProductIntent,hasShoppingCue,followupQuery} from "./search.js";
 import {conversationKind,dialogue,salesIntent,resultWording} from "./conversation.js";
@@ -36,12 +38,14 @@ export async function translateIntent(message,{fetcher=fetch,config=configured()
   return null;
  }catch{console.warn("Shopping AI unavailable: timeout or invalid response");return null;}finally{inFlight--;}
 }
-export async function shopReply(catalogue,message,translate=translateIntent,previous=""){
+export async function shopReply(catalogue,message,translate=translateIntent,previous="",currentDepartment=""){
  const lang=languageOf(message),strings=wording[lang];
  if(rejectQuestion(message))return {mode:"catalogue",kind:"restricted",message:strings.restricted,products:[]};
+ const guide=departmentGuide(lang,message,currentDepartment);
+ if(guide)return guide;
  const conversational=conversationKind(message);
  if(conversational)return dialogue(lang,conversational);
- const products=await catalogue.find();
+ const products=(await catalogue.find()).filter(isPublicProduct);
  const sales=salesIntent(message);
  const prior=typeof previous==="string"&&previous.length<=180&&!rejectQuestion(previous)&&hasProductIntent(products,previous)?previous:"";
  if(sales&&!prior)return dialogue(lang,sales==="compare"?"compare":"clarify");
@@ -54,6 +58,8 @@ export async function shopReply(catalogue,message,translate=translateIntent,prev
  // may need translation; ordinary conversation and exact matches stay local.
  const translated=!sales&&!followup&&local.kind!=="matches"?await translate(message):null;
  if(translated?.intent&&dialogueIntents.has(translated.intent))return {...dialogue(lang,translated.intent),mode:"ai-dialogue"};
+ const translatedGuide=typeof translated==="string"&&translated?departmentGuide(lang,translated):null;
+ if(translatedGuide?.kind==="department-unavailable")return translatedGuide;
  const assisted=typeof translated==="string"&&translated&&hasProductIntent(products,translated)?searchProducts(products,message,translated):null;
  const useAI=local.kind!=="matches"&&assisted?.kind==="matches";
  const result=useAI?assisted:local;
@@ -69,7 +75,7 @@ export function shoppingRoutes(catalogue){
   res.set("Cache-Control","no-store");
   const m=req.body?.message;
   if(typeof m!=="string"||m.trim().length<1||m.length>240)return res.status(400).json({message:"Enter a product question of 1–240 characters."});
-  try{res.json(await shopReply(catalogue,m.trim(),translateIntent,typeof req.body?.context==="string"?req.body.context.slice(0,180):""));}
+  try{const department=typeof req.body?.department==="string"&&departmentBySlug(req.body.department)?req.body.department:"";res.json(await shopReply(catalogue,m.trim(),translateIntent,typeof req.body?.context==="string"?req.body.context.slice(0,180):"",department));}
   catch{res.status(503).json({message:"Catalogue temporarily unavailable. Please try again."});}
  });
  return router;
