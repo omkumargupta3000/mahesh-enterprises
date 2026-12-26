@@ -47,6 +47,7 @@ export default function ProductDetails(){
     {variant.description&&<p>{variant.description}</p>}
     {variant.sourceName&&<div className="supplier-pack-note"><strong>Supplier pack</strong><span>{variant.sourceName}</span>{variant.sourcePack&&<small>{variant.sourcePack}</small>}</div>}
     <VariantFields group={group} variant={variant} onSelect={select} quantity={quantity} onQuantity={v=>{setQuantity(v);setAdded("");setSubmitted(false);}}/>
+    {typeof variant.retailMarginPercent==="number"&&<p className="mrp-note">Retail margin is a supplier reference, not a discount off MRP.</p>}
     <p className="mrp-note">{variant.priceKind==="Supplier"?"Reference offer; final wholesale price and stock confirmed on enquiry.":"Wholesale price and stock confirmed on enquiry. MRP may vary by batch."}</p>
     <div className="action-row product-detail-actions"><button className="store-btn store-btn-gold" disabled={!valid} onClick={()=>{addToCart({...variant,name:cartProductName(group),image:variant.image},Number(quantity));setAdded("Added to cart");}}>Add to cart</button><Link to="/cart" className="store-btn store-btn-light">View cart</Link></div>
     <p role="status" className="cart-feedback">{added}</p>

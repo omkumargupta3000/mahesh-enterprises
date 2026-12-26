@@ -33,6 +33,8 @@ test("public demo: isolated sessions, atomic sale, reports, resets and guarded r
     assert.equal(products.data.filter(p=>p.department==="electronics").length,25);
     assert.equal(new Set(products.data.map(p=>p._id)).size,565);
     assert.equal(products.data.filter(p=>p.sourceName).length,164);
+    assert.equal(products.data.filter(p=>typeof p.retailMarginPercent==="number").length,156);
+    assert(products.data.filter(p=>typeof p.retailMarginPercent==="number").every(p=>p.department==="personal-care"&&p.priceKind==="MRP"));
     const groups=groupCatalogue(products.data);
     assert(groups.length>114);
     assert.equal(groups.flatMap(g=>g.variants).length,565);
@@ -67,6 +69,8 @@ test("public demo: isolated sessions, atomic sale, reports, resets and guarded r
     const captured=products.data.find(p=>p.sourceName==="Surf Excel Detergent Powder Easy Wash 1kg");
     assert.equal(captured.price,150);assert.equal(captured.stockStatus,"enquire");assert.equal(captured.priceKind,"MRP");
     assert.equal((await a.request("/api/products/"+captured._id)).data.sourceMRP,150);
+    assert.equal(captured.retailMarginPercent,9.6);
+    assert.equal((await a.request("/api/products/"+captured._id)).data.retailMarginPercent,9.6);
     assert.equal((await a.request("/api/enquiries",{items:[{productId:captured._id,quantity:2}]})).status,201);
     const reviewEnquiry=await a.request("/api/enquiries",{name:"Sample Retailer",phone:"0000000000",items:[{productId:review[0]._id,quantity:2}]});
     assert.equal(reviewEnquiry.status,201);

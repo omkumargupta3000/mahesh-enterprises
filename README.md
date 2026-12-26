@@ -167,3 +167,7 @@ or denied. `server/shopping/departments.js` handles the validated active departm
 and multilingual directory/closed department responses without calling an AI
 provider. Existing free-only model integration and catalogue retrieval safeguards
 continue to apply; the assistant does not expose unpublished records.
+
+### Retail margin references
+
+Verified pack-level standard retail margins are stored alongside the Shikhar snapshot in `server/catalogue/shikharPacks.json`. They are reference percentages, not discounts off MRP or final wholesale price. The catalogue overlay exposes only the public percentage on matched Personal Care packs; supplier purchase rates and quantity schemes are not part of the repository. Unknown or held-for-review packs have no margin badge. Existing MRPs, inventory, and Toys supplier discounts are unchanged.

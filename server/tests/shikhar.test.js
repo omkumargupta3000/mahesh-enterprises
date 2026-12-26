@@ -9,6 +9,7 @@ test("supplier snapshot preserves all verified pack identities and excludes ques
  assert.equal(shikharPacks.length,164);
  assert.equal(new Set(shikharPacks.map(x=>x.id)).size,164);
  assert.equal(shikharPacks.filter(x=>x.image).length,137);
+ assert.equal(shikharPacks.filter(x=>typeof x.retailMarginPercent==="number").length,156);
  for(const p of shikharPacks){
   assert(p.sourceName&&p.sourcePack&&p.price>0);
   assert.equal(p.priceKind,"MRP");assert.equal(p.enquiryOnly,true);
@@ -24,6 +25,14 @@ test("supplier snapshot preserves all verified pack identities and excludes ques
  const newPack=rows.find(p=>p.sourceName==="Surf Excel Detergent Powder Easy Wash 3kg");
  assert.equal(publicProduct(newPack).stockStatus,"enquire");
  assert.equal(publicProduct(newPack).sourceMRP,400);assert.equal(publicProduct(newPack).qty,undefined);
+ const small=rows.find(p=>p.sourceName==="Surf Excel Detergent Powder Easy Wash 1kg");
+ assert.equal(publicProduct(small).retailMarginPercent,9.6);
+ const held=rows.find(p=>p.sourceName==="Clear Hair Oil 150ml");
+ assert.equal(publicProduct(held).retailMarginPercent,undefined);
+ assert.equal(publicProduct(held).sourceMRP,164);
+ assert.equal(publicProduct({...small,retailMarginPercent:Infinity}).retailMarginPercent,undefined);
+ assert.equal(publicProduct({...small,sourceName:undefined}).retailMarginPercent,undefined);
+ assert.equal(publicProduct({...small,supplierRate:136.9}).supplierRate,undefined);
 });
 
 test("real catalogue snapshot is read only until explicitly adopted by administrator",async()=>{

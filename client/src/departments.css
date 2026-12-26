@@ -73,6 +73,7 @@
 /* Supplier reference discounts are informational, not a checkout promise. */
 .supplier-offer {display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.78rem;color:#5a6678}
 .supplier-offer span {color:#137345;background:#e2f7e9;border-radius:7px;padding:3px 6px;font-size:.75rem;font-weight:700}
+.retail-margin-badge {display:inline-flex;align-items:center;color:#11653d;background:#e5f6ec;border-radius:7px;padding:4px 7px;font-size:.75rem;font-weight:700;line-height:1.25;max-width:100%}
 
 .department-shop-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 22px;background:var(--dept-bg);border:1px solid var(--dept-line);border-radius:15px;margin:0 0 10px;min-height:106px}
 .department-shop-heading h1 {font-size:clamp(1.6rem,3vw,2.15rem);margin:0 0 4px;color:var(--dept-accent);text-align:left}

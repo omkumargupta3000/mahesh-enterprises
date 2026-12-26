@@ -1,10 +1,17 @@
 import {formatRupees} from "../lib/money.js";
 import {statusLabel,canEnquire,quantityValid} from "../lib/variants.js";
 
+export function RetailMargin({variant}){
+ const margin=variant.retailMarginPercent;
+ if(typeof margin!=="number"||!Number.isFinite(margin)||margin<0||margin>100)return null;
+ return <span className="retail-margin-badge" title="Supplier reference retail margin, not a discount off MRP. Actual wholesale price confirmed on enquiry.">Retail margin {margin}%</span>;
+}
+
 export function VariantPrice({variant}){
  return <div className="variant-status-price">
   <strong className="product-price">{typeof variant.price==="number"?<><small>{variant.priceKind==="MRP"?"MRP":variant.priceKind==="Supplier"?"Reference price":"Listed price"}</small>{formatRupees(variant.price)}</>:"Price on enquiry"}</strong>
   {variant.priceKind==="Supplier"&&typeof variant.sourceMRP==="number"?<div className="supplier-offer"><small>MRP <s>{formatRupees(variant.sourceMRP)}</s></small>{variant.supplierDiscountPercent>0&&<span>{variant.supplierDiscountPercent}% off</span>}</div>:typeof variant.sourceMRP==="number"&&variant.sourceMRP!==variant.price&&<small className="supplier-mrp">Supplier MRP {formatRupees(variant.sourceMRP)}</small>}
+  <RetailMargin variant={variant}/>
   <span className={"availability-badge "+(variant.stockStatus||"enquire")}>{statusLabel(variant)}</span>
  </div>;
 }

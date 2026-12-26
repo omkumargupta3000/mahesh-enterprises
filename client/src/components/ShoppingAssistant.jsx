@@ -1,3 +1,4 @@
+import {RetailMargin} from "./VariantFields.jsx";
 import {useEffect,useRef,useState} from "react";
 import {Link,useLocation} from "react-router-dom";
 import {request} from "../lib/api.js";
@@ -68,6 +69,7 @@ export default function ShoppingAssistant(){
        <small>{p.packSize||(p.reviewPending?"Pack size to confirm":"Standard pack")}</small>
        <strong>{typeof p.price==="number"?(p.priceKind==="MRP"?"MRP ":p.priceKind==="Supplier"?"Reference price ":"Listed price ")+formatRupees(p.price):"Price on enquiry"}</strong>
        {typeof p.sourceMRP==="number"&&p.sourceMRP!==p.price&&<small>Supplier snapshot MRP {formatRupees(p.sourceMRP)}</small>}
+       <RetailMargin variant={p}/>
        <small>{statusLabel(p)}{p.reviewPending?" · reference only":""}</small>
        {canEnquire(p)?<button type="button" onClick={()=>{addToCart(p,1);setAdded(a=>({...a,[p._id]:(a[p._id]||0)+1}));}}>{added[p._id]?"Add another · "+added[p._id]+" added":"Add to enquiry cart"}</button>:<button disabled>Unavailable</button>}
       </div>

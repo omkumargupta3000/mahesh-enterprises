@@ -12,7 +12,8 @@ const refId=product=>"ref-"+product.id;
 const captureKeys=product=>new Set([identity(product),...(product.aliases||[]).map(identity)]);
 const fields=product=>({
  sourceName:product.sourceName,sourcePack:product.sourcePack,sourceMRP:product.sourceMRP,
- subcategory:product.subcategory,sourceLabel:product.sourceLabel
+ subcategory:product.subcategory,sourceLabel:product.sourceLabel,
+ retailMarginPercent:product.retailMarginPercent
 });
 
 // Preserve original database identity, price, availability and existing photo when
